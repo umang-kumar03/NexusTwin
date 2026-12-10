@@ -1,4 +1,4 @@
-"""Ask OmniTwin: a grounded enterprise assistant.
+"""Ask NexusTwin: a grounded enterprise assistant.
 
 Deterministic intent routing -> analytical tools -> answer built ONLY from tool outputs.
 An optional LLM (see llm.py) may rephrase the grounded answer; it never adds numbers.
@@ -70,7 +70,7 @@ class OmniTwinAssistant:
                 question,
                 "blocked",
                 "This request was blocked by the safety screen (it looks like an attempt "
-                "to override instructions or trigger an unauthorised action). OmniTwin only answers "
+                "to override instructions or trigger an unauthorised action). NexusTwin only answers "
                 "analytical questions and cannot approve or execute actions.",
                 blocked=True,
             )

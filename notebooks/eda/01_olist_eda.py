@@ -1,5 +1,5 @@
 # %% [markdown]
-# # OmniTwin EDA (percent-format notebook; open with Jupytext/VS Code or run as a script)
+# # NexusTwin EDA (percent-format notebook; open with Jupytext/VS Code or run as a script)
 # Works on real Olist CSVs if present in data/raw/olist, otherwise on the labelled synthetic sample.
 # %%
 import sys

@@ -1,9 +1,9 @@
 # GitHub / GitLab repository analysis
 
-Method: existence checked with `git ls-remote` over HTTPS (the GitHub REST API was not available in the sandbox); the eight domain repositories were shallow-cloned into an isolated folder and their file trees, READMEs and LICENSE files were read. **No code was copied** into OmniTwin. Library licences were read from installed package metadata (`importlib.metadata`).
+Method: existence checked with `git ls-remote` over HTTPS (the GitHub REST API was not available in the sandbox); the eight domain repositories were shallow-cloned into an isolated folder and their file trees, READMEs and LICENSE files were read. **No code was copied** into NexusTwin. Library licences were read from installed package metadata (`importlib.metadata`).
 
 ## Domain repositories (inspected)
-| Repo | Exists | Licence | What we inspected | Architecture / strengths | Limitations | What OmniTwin takes (ideas only) |
+| Repo | Exists | Licence | What we inspected | Architecture / strengths | Limitations | What NexusTwin takes (ideas only) |
 |---|---|---|---|---|---|---|
 | samuelhtampubolon/process-mining-digital-twin | ✅ | README says **MIT**, but **no LICENSE file** at the root | tree, README | FastAPI + DuckDB + SimPy + Streamlit; DFG explorer, Little's-law framing, ADRs, Docker, 2 test files | process-only; README "enterprise-grade" claims not verified by us | ADR habit; Plotly-only process graph (no Graphviz binary) |
 | sohumdhole/ai-supply-chain-digital-twin | ✅ | **no licence found** → all rights reserved by default: do not reuse code | tree, README | SimPy (s,S) policies, disruption injection, SQLite ledgers, rule-based "AI decision engine", Streamlit | no tests folder found; single-domain supply chain | baseline-vs-disrupted-vs-mitigated comparison → our paired scenario comparison |

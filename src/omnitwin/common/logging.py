@@ -1,4 +1,4 @@
-"""Structured (JSON-lines) logging used across OmniTwin."""
+"""Structured (JSON-lines) logging used across NexusTwin."""
 
 from __future__ import annotations
 

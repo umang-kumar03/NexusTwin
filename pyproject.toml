@@ -3,9 +3,9 @@ requires = ["setuptools>=68", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "omnitwin"
+name = "nexustwin"
 version = "0.1.0"
-description = "OmniTwin: enterprise digital twin, predictive intelligence and decision optimization"
+description = "NexusTwin: enterprise digital twin, predictive intelligence and decision optimization"
 readme = "README.md"
 requires-python = ">=3.13,<3.14"
 license = { text = "MIT" }

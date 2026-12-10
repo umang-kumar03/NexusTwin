@@ -13,3 +13,6 @@ reports/junit.xml
 .ruff_cache/
 .env.*
 !.env.example
+
+data/raw/research/*
+data/raw/olist/*.part

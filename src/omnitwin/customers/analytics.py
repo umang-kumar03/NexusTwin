@@ -1,7 +1,7 @@
 """Customer intelligence: RFM segmentation, CLV proxy, satisfaction, sentiment.
 
 Churn note: in Olist-style marketplace data ~97% of customers buy once, so a
-supervised "churn" label is not meaningful. OmniTwin therefore uses (a) repeat-
+supervised "churn" label is not meaningful. NexusTwin therefore uses (a) repeat-
 purchase rate and (b) a satisfaction-driven *churn-risk proxy* (low review score +
 late delivery), and documents it as a proxy, not a trained churn model.
 """

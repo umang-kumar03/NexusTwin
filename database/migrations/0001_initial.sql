@@ -1,4 +1,4 @@
--- OmniTwin reference schema (PostgreSQL/SQLite compatible subset).
+-- NexusTwin reference schema (PostgreSQL/SQLite compatible subset).
 -- Olist tables are created by the loader (pandas.to_sql) from the validated frames; this DDL documents them
 -- and is used to initialise PostgreSQL in docker-compose. Governance tables are created by GovernanceStore.
 CREATE TABLE IF NOT EXISTS customers (customer_id TEXT PRIMARY KEY, customer_unique_id TEXT, customer_zip_code_prefix INTEGER, customer_city TEXT, customer_state TEXT);

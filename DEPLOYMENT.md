@@ -29,7 +29,7 @@ bash scripts/smoke_services.sh
 docker compose down
 ```
 
-The initialization service populates SQLite and trains the models before the two app services start. The artifact volume retains the database, models and governance state. Both ports bind to localhost. Set `OMNITWIN_DASHBOARD_PORT` and `OMNITWIN_API_PORT` to select alternate host ports. The optional `.env` file can set application configuration. Keep it local.
+The initialization service populates SQLite and trains the models before the two app services start. The artifact volume retains the database, models and governance state. Both ports bind to localhost. Set `NEXUSTWIN_DASHBOARD_PORT` and `NEXUSTWIN_API_PORT` to select alternate host ports. The optional `.env` file can set application configuration. Keep it local.
 
 When a managed network intercepts TLS, supply its verified CA bundle as a BuildKit secret, then use the prebuilt image.
 
@@ -42,9 +42,19 @@ docker compose up --no-build -d
 
 - **Streamlit Community Cloud** can use `dashboard/app.py`, Python 3.13 and `requirements.txt`. The dashboard trains models on first use if artifacts are absent. Keep this deployment private while it uses demo roles and treat locally stored state as disposable on restart. Compatibility with the hosted runtime still needs validation.
 - **Separate FastAPI service** can use the same image with `uvicorn api.main:app --host 0.0.0.0 --port 8000`. Initialize data and train models before startup, use persistent storage for `/app/artifacts`, and put it behind authenticated private ingress. Replace demo role headers with trusted identity and authorization before any public exposure.
-- **External PostgreSQL** requires `psycopg[binary]`, an explicit `OMNITWIN_DATABASE__URL` and database initialization. Interactive SQL is available with SQLite. PostgreSQL deployment still needs its own validation.
+- **External PostgreSQL** requires `psycopg[binary]`, an explicit `NEXUSTWIN_DATABASE__URL` and database initialization. Interactive SQL is available with SQLite. PostgreSQL deployment still needs its own validation.
 - The local synthetic demo has zero cloud service cost. A paid deployment would incur provider-specific compute, storage, database and egress charges. Pricing depends on the target and workload.
 
 ## Real data
 
 Use a separate private data and artifacts directory for real-data runs. Mount the nine Olist CSVs under `data/raw/olist/` and initialize the selected deployment. Olist is licensed CC BY-NC-SA 4.0 for noncommercial use. Keep dataset files and generated model artifacts outside Git and container images.
+
+## NexusTwin research and provider configuration
+
+For a local noncommercial Olist run, `python scripts/download_data.py --pinned-mirror` downloads and verifies the nine snapshots. Run `python scripts/run_real_data_experiments.py` to recreate `reports/real_data` and local model files. Select Olist in the dashboard sidebar. The API honors `NEXUSTWIN_DATASET__SOURCE=olist`; use an independent database and artifacts for a different dataset.
+
+Install the PostgreSQL driver with `pip install -r requirements-postgres.txt -e .`. Set `NEXUSTWIN_DATABASE__URL` privately and run the database initializer. PostgreSQL 16 was tested with real Olist tables. The interactive arbitrary-query tool remains SQLite-only by design, and governance storage remains SQLite.
+
+Optional assistant narration uses `NEXUSTWIN_LLM__PROVIDER`, `NEXUSTWIN_LLM__MODEL` and `NEXUSTWIN_LLM_API_KEY`. Store the key in the hosting platform's secrets or the process environment. The app sends only the generated analytical reply after explicit opt-in, uses no provider tools, and falls back to the offline response on request or validation failure. Provider calls need outbound HTTPS to the configured provider. Never commit secrets or a filled `.env`.
+
+For a private Streamlit Community Cloud instance, point the authorized host at this repository and `dashboard/app.py`, choose Python 3.13 and set optional provider credentials securely. The checked-in benchmark report and the synthetic enterprise sample work without fetching Olist. Olist use requires approved noncommercial access and privately mounted source files. Demo roles make a private test deployment the appropriate configuration until an identity provider is integrated.

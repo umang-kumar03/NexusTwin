@@ -10,7 +10,7 @@ from typing import Any
 import yaml
 
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
-DEFAULT_CONFIG = PROJECT_ROOT / "configs" / "omnitwin.yaml"
+DEFAULT_CONFIG = PROJECT_ROOT / "configs" / "nexustwin.yaml"
 
 
 def _coerce(value: str) -> Any:
@@ -26,7 +26,7 @@ def _coerce(value: str) -> Any:
     return value
 
 
-def _apply_env_overrides(cfg: dict[str, Any], prefix: str = "OMNITWIN_") -> dict[str, Any]:
+def _apply_env_overrides(cfg: dict[str, Any], prefix: str = "NEXUSTWIN_") -> dict[str, Any]:
     for key, value in os.environ.items():
         if not key.startswith(prefix) or "__" not in key:
             continue
@@ -41,6 +41,7 @@ def get_config(path: str | None = None) -> dict[str, Any]:
     cfg_path = Path(path) if path else DEFAULT_CONFIG
     with cfg_path.open("r", encoding="utf-8") as fh:
         cfg = yaml.safe_load(fh) or {}
+    _apply_env_overrides(cfg, prefix="OMNITWIN_")
     return _apply_env_overrides(cfg)
 
 

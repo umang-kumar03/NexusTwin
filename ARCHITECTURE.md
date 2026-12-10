@@ -1,4 +1,4 @@
-# OmniTwin architecture
+# NexusTwin architecture
 
 ## System overview
 ```mermaid

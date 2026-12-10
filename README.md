@@ -1,10 +1,10 @@
-# OmniTwin
+# NexusTwin
 
 **Enterprise digital twin · predictive intelligence · decision optimisation · governed AI agents**
 
-OmniTwin simulates an e-commerce enterprise (sales, inventory, suppliers, warehouse, delivery, customers, marketing, finance), predicts problems before they happen, tests decisions in a sandbox, recommends constrained optimal strategies and lets specialised AI agents debate them, while a human approves.
+NexusTwin simulates an e-commerce enterprise (sales, inventory, suppliers, warehouse, delivery, customers, marketing, finance), predicts problems before they happen, tests decisions in a sandbox, recommends constrained optimal strategies and lets specialised AI agents debate them, while a human approves.
 
-> **Data honesty.** The repository runs out of the box on a **synthetic dataset that follows the Olist schema**. It is not real data. Drop the real Kaggle Olist CSVs into `data/raw/olist/` and every engine switches to real data automatically. Costs, inventory, suppliers and capacities are always **synthetic assumptions** (Olist does not publish them), and every scenario result is **simulated**. Each number in the UI carries its provenance.
+> **Data honesty.** The repository runs out of the box on a **synthetic dataset that follows the Olist schema**. It is not real data. With the licensed Olist snapshot in `data/raw/olist/`, choose Brazilian Olist in the dashboard sidebar. The API and CLI support explicit dataset configuration. Costs, inventory, suppliers and capacities are always **synthetic assumptions** (Olist does not publish them), and every scenario result is **simulated**. Each number in the UI carries its provenance.
 
 ## Quick start (laptop, no GPU, no API key)
 ```bash
@@ -36,9 +36,17 @@ Or `make install db train app`, or `docker compose up --build`.
 | MLOps | registry with validated promotion & rollback, PSI/KS drift, pipeline health |
 | UI / API | 16-page Streamlit app, 16-endpoint FastAPI |
 
+## Real-data evaluation
+
+- Brazilian Olist, 99,441 orders. LightGBM demand forecast WAPE was **38.13%**, compared with **40.16%** for the moving average and **43.53%** for weekly seasonal naive.
+- U.S. retail, 293 monthly observations. Gradient boosting WAPE was **2.57%**, compared with **3.06%** for annual seasonal naive and **6.58%** for the previous-month baseline.
+- The Olist delivery classifier was held back from promotion because its Brier score was worse than the baseline. Simulated crisis metrics are tracked separately.
+
+See [dataset sources and terms](docs/datasets.md), [experiment output](reports/real_data/experiments.json), and the [reproduction notebook](notebooks/experiments/real_data_evaluation.ipynb).
+
 ## Measured results (synthetic sample; see `reports/benchmark_report.md`)
 - Forecast WAPE **0.338** (LightGBM) vs 0.350 moving average vs 0.455 seasonal naive; 80% interval coverage 0.74.
-- Peak-season (+80% demand) decision test on held-out seeds: OmniTwin was the **only policy meeting all service constraints**, with +6.5k expected profit vs status quo (simulated).
+- Peak-season (+80% demand) decision test on held-out seeds: NexusTwin was the **only policy meeting all service constraints**, with +6.5k expected profit vs status quo (simulated).
 - Supplier-outage context: **no policy met the constraints**. The current lever set lacks dual sourcing (documented gap).
 - Crisis early warning AUC 0.94 vs 0.90 for a simple rule; little lead time (median ≈0 days).
 - See [TEST_RESULTS.md](TEST_RESULTS.md) for independent validation of the application.

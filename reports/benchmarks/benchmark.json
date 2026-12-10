@@ -128,7 +128,7 @@
       "satisfaction": 4.2676,
       "constraints_met": true,
       "context": "business_as_usual",
-      "policy": "OmniTwin (twin + forecasting + constrained optimisation)",
+      "policy": "NexusTwin (twin + forecasting + constrained optimisation)",
       "is_ablation": false,
       "optimisation_seconds": 22.9253,
       "regret_vs_best_feasible": 437.5203
@@ -149,7 +149,7 @@
       "satisfaction": 4.2676,
       "constraints_met": true,
       "context": "business_as_usual",
-      "policy": "OmniTwin w/o risk term (risk_aversion=0)",
+      "policy": "NexusTwin w/o risk term (risk_aversion=0)",
       "is_ablation": true,
       "optimisation_seconds": NaN,
       "regret_vs_best_feasible": 437.5203
@@ -170,7 +170,7 @@
       "satisfaction": 4.265,
       "constraints_met": true,
       "context": "business_as_usual",
-      "policy": "OmniTwin w/o operational levers (pricing/marketing only)",
+      "policy": "NexusTwin w/o operational levers (pricing/marketing only)",
       "is_ablation": true,
       "optimisation_seconds": NaN,
       "regret_vs_best_feasible": 0.0
@@ -191,7 +191,7 @@
       "satisfaction": 4.2676,
       "constraints_met": true,
       "context": "business_as_usual",
-      "policy": "OmniTwin w/o refinement stage (screening only)",
+      "policy": "NexusTwin w/o refinement stage (screening only)",
       "is_ablation": true,
       "optimisation_seconds": NaN,
       "regret_vs_best_feasible": 437.5203
@@ -275,7 +275,7 @@
       "satisfaction": 4.2171,
       "constraints_met": true,
       "context": "peak_season_+80%",
-      "policy": "OmniTwin (twin + forecasting + constrained optimisation)",
+      "policy": "NexusTwin (twin + forecasting + constrained optimisation)",
       "is_ablation": false,
       "optimisation_seconds": 22.5225,
       "regret_vs_best_feasible": 0.0
@@ -296,7 +296,7 @@
       "satisfaction": 4.2171,
       "constraints_met": true,
       "context": "peak_season_+80%",
-      "policy": "OmniTwin w/o risk term (risk_aversion=0)",
+      "policy": "NexusTwin w/o risk term (risk_aversion=0)",
       "is_ablation": true,
       "optimisation_seconds": NaN,
       "regret_vs_best_feasible": 0.0
@@ -317,7 +317,7 @@
       "satisfaction": 4.1834,
       "constraints_met": false,
       "context": "peak_season_+80%",
-      "policy": "OmniTwin w/o operational levers (pricing/marketing only)",
+      "policy": "NexusTwin w/o operational levers (pricing/marketing only)",
       "is_ablation": true,
       "optimisation_seconds": NaN,
       "regret_vs_best_feasible": 6539.7814
@@ -338,7 +338,7 @@
       "satisfaction": 4.1834,
       "constraints_met": false,
       "context": "peak_season_+80%",
-      "policy": "OmniTwin w/o refinement stage (screening only)",
+      "policy": "NexusTwin w/o refinement stage (screening only)",
       "is_ablation": true,
       "optimisation_seconds": NaN,
       "regret_vs_best_feasible": 6539.7814
@@ -422,7 +422,7 @@
       "satisfaction": 4.1031,
       "constraints_met": false,
       "context": "supplier_outage",
-      "policy": "OmniTwin (twin + forecasting + constrained optimisation)",
+      "policy": "NexusTwin (twin + forecasting + constrained optimisation)",
       "is_ablation": false,
       "optimisation_seconds": 21.3527,
       "regret_vs_best_feasible": NaN
@@ -443,7 +443,7 @@
       "satisfaction": 4.1031,
       "constraints_met": false,
       "context": "supplier_outage",
-      "policy": "OmniTwin w/o risk term (risk_aversion=0)",
+      "policy": "NexusTwin w/o risk term (risk_aversion=0)",
       "is_ablation": true,
       "optimisation_seconds": NaN,
       "regret_vs_best_feasible": NaN
@@ -464,7 +464,7 @@
       "satisfaction": 4.1031,
       "constraints_met": false,
       "context": "supplier_outage",
-      "policy": "OmniTwin w/o operational levers (pricing/marketing only)",
+      "policy": "NexusTwin w/o operational levers (pricing/marketing only)",
       "is_ablation": true,
       "optimisation_seconds": NaN,
       "regret_vs_best_feasible": NaN
@@ -485,7 +485,7 @@
       "satisfaction": 4.1031,
       "constraints_met": false,
       "context": "supplier_outage",
-      "policy": "OmniTwin w/o refinement stage (screening only)",
+      "policy": "NexusTwin w/o refinement stage (screening only)",
       "is_ablation": true,
       "optimisation_seconds": NaN,
       "regret_vs_best_feasible": NaN
@@ -509,7 +509,7 @@
     },
     {
       "context": "supplier_outage",
-      "policy": "OmniTwin (twin + forecasting + constrained optimisation)",
+      "policy": "NexusTwin (twin + forecasting + constrained optimisation)",
       "recovery_days": 19.3
     }
   ],

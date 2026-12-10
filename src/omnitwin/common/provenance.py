@@ -1,4 +1,4 @@
-"""Data provenance labels. Every dataset and output in OmniTwin carries one of these."""
+"""Data provenance labels. Every dataset and output in NexusTwin carries one of these."""
 
 from __future__ import annotations
 

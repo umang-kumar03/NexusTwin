@@ -1,4 +1,4 @@
-"""OmniTwin FastAPI backend.
+"""NexusTwin FastAPI backend.
 
 Run:  uvicorn api.main:app --reload --port 8000     (docs at /docs)
 Auth: demo role header `X-Role` (viewer|analyst|manager|admin) and `X-User`.
@@ -44,7 +44,7 @@ class AnalyticsResponse(JSONResponse):
 
 
 app = FastAPI(
-    title="OmniTwin API",
+    title="NexusTwin API",
     default_response_class=AnalyticsResponse,
     version=__version__,
     description="Enterprise digital twin, predictive intelligence and decision optimization. "

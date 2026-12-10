@@ -1,0 +1,202 @@
+{
+  "olist": {
+    "provenance": "real_world_data",
+    "table_rows": {
+      "customers": 99441,
+      "orders": 99441,
+      "order_items": 112650,
+      "payments": 103886,
+      "reviews": 99224,
+      "products": 32951,
+      "sellers": 3095,
+      "geolocation": 1000163,
+      "category_translation": 71
+    },
+    "null_rates": {
+      "customers": {
+        "customer_id": 0.0,
+        "customer_unique_id": 0.0,
+        "customer_zip_code_prefix": 0.0,
+        "customer_city": 0.0,
+        "customer_state": 0.0
+      },
+      "orders": {
+        "order_id": 0.0,
+        "customer_id": 0.0,
+        "order_status": 0.0,
+        "order_purchase_timestamp": 0.0,
+        "order_approved_at": 0.0016089942780140988,
+        "order_delivered_carrier_date": 0.017930229985619613,
+        "order_delivered_customer_date": 0.02981667521444877,
+        "order_estimated_delivery_date": 0.0
+      },
+      "order_items": {
+        "order_id": 0.0,
+        "order_item_id": 0.0,
+        "product_id": 0.0,
+        "seller_id": 0.0,
+        "shipping_limit_date": 0.0,
+        "price": 0.0,
+        "freight_value": 0.0
+      },
+      "payments": {
+        "order_id": 0.0,
+        "payment_sequential": 0.0,
+        "payment_type": 0.0,
+        "payment_installments": 0.0,
+        "payment_value": 0.0
+      },
+      "reviews": {
+        "review_id": 0.0,
+        "order_id": 0.0,
+        "review_score": 0.0,
+        "review_comment_title": 0.8834153027493349,
+        "review_comment_message": 0.5870253164556962,
+        "review_creation_date": 0.0,
+        "review_answer_timestamp": 0.0
+      },
+      "products": {
+        "product_id": 0.0,
+        "product_category_name": 0.018512336499651,
+        "product_name_lenght": 0.018512336499651,
+        "product_description_lenght": 0.018512336499651,
+        "product_photos_qty": 0.018512336499651,
+        "product_weight_g": 6.069618524475737e-05,
+        "product_length_cm": 6.069618524475737e-05,
+        "product_height_cm": 6.069618524475737e-05,
+        "product_width_cm": 6.069618524475737e-05
+      },
+      "sellers": {
+        "seller_id": 0.0,
+        "seller_zip_code_prefix": 0.0,
+        "seller_city": 0.0,
+        "seller_state": 0.0
+      },
+      "geolocation": {
+        "geolocation_zip_code_prefix": 0.0,
+        "geolocation_lat": 0.0,
+        "geolocation_lng": 0.0,
+        "geolocation_city": 0.0,
+        "geolocation_state": 0.0
+      },
+      "category_translation": {
+        "product_category_name": 0.0,
+        "product_category_name_english": 0.0
+      }
+    },
+    "quality_exceptions": [
+      {
+        "table": "orders",
+        "check": "delivered_after_carrier",
+        "passed": false,
+        "severity": "warning",
+        "detail": "23 orders delivered before carrier pickup"
+      }
+    ],
+    "daily_first": "2016-10-04",
+    "daily_last": "2018-08-28",
+    "forecasts": [
+      {
+        "model": "seasonal_naive_7",
+        "MAE": 7.582589285714286,
+        "RMSE": 9.932248163000589,
+        "WAPE": 0.4353453799820582,
+        "coverage_80": 0.7477678571428571,
+        "total_WAPE": 0.301038062283737,
+        "n_points": 448.0
+      },
+      {
+        "model": "moving_average_28",
+        "MAE": 6.995535714285714,
+        "RMSE": 8.762263636219368,
+        "WAPE": 0.4016403947199795,
+        "coverage_80": 0.6696428571428571,
+        "total_WAPE": 0.32868310722982,
+        "n_points": 448.0
+      },
+      {
+        "model": "lightgbm_global",
+        "MAE": 6.641040912799936,
+        "RMSE": 8.39513658817415,
+        "WAPE": 0.3812874956983688,
+        "coverage_80": 0.4888392857142857,
+        "total_WAPE": 0.2971928412698679,
+        "n_points": 448.0
+      }
+    ],
+    "training": {
+      "demand_forecaster": {
+        "metrics": {
+          "MAE": 6.641040912799936,
+          "RMSE": 8.39513658817415,
+          "WAPE": 0.3812874956983688,
+          "coverage_80": 0.4888392857142857,
+          "total_WAPE": 0.29719284126986795,
+          "n_points": 448.0,
+          "best_baseline_WAPE": 0.4016403947199795
+        },
+        "promoted": false,
+        "provenance": "real_world_data"
+      },
+      "delivery_delay": {
+        "metrics": {
+          "train_rows": 77160.0,
+          "test_rows": 19291.0,
+          "late_rate_train": 0.08818040435458786,
+          "late_rate_test": 0.05292623503188015,
+          "auc": 0.6459650299378084,
+          "brier": 0.05706382426056724,
+          "brier_baseline": 0.05136790513186448,
+          "days_mae": 4.482936038935052,
+          "days_mae_baseline_median": 4.958961314897851
+        },
+        "promoted": false,
+        "provenance": "real_world_data"
+      },
+      "crisis_early_warning": {
+        "metrics": {
+          "train_rows": 5950.0,
+          "test_rows": 2550.0,
+          "positive_rate_test": 0.36,
+          "auc": 0.9794506786919561,
+          "brier": 0.04728117907081974,
+          "brier_climatology": 0.23121632653061222,
+          "crisis_histories_test": 23.0,
+          "detected_before_onset": 14.0,
+          "median_lead_days": 1.5
+        },
+        "promoted": false,
+        "provenance": "simulated_outcome"
+      }
+    }
+  },
+  "us_retail": {
+    "source": "https://raw.githubusercontent.com/facebook/prophet/e51b42b3360d39b9cfe6247799905404aeed6735/examples/example_retail_sales.csv",
+    "sha256": "6556f0683b78362c4bc4390b8feb66870beecd7189cc052e650ccac9b21cd65c",
+    "observations": 293,
+    "first": "1992-01-01",
+    "last": "2016-05-01",
+    "test_first": "2014-06-01",
+    "test_rows": 24,
+    "metrics": [
+      {
+        "model": "seasonal_naive_12",
+        "MAE": 13596.916666666666,
+        "RMSE": 15131.666841979659,
+        "WAPE": 0.03063587613690132
+      },
+      {
+        "model": "previous_month",
+        "MAE": 29192.958333333332,
+        "RMSE": 42820.47970159839,
+        "WAPE": 0.06577607831945144
+      },
+      {
+        "model": "hist_gradient_boosting",
+        "MAE": 11412.23782784456,
+        "RMSE": 17863.765708256768,
+        "WAPE": 0.025713469686537194
+      }
+    ]
+  }
+}

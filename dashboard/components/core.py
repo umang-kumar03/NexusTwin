@@ -14,6 +14,7 @@ import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
 
+from omnitwin.data_engineering.loader import load_enterprise_data
 from omnitwin.digital_twin.scenario import ScenarioConfig
 from omnitwin.platform import OmniTwinPlatform
 
@@ -50,13 +51,17 @@ CSS = """
 """
 
 
-@st.cache_resource(show_spinner="Loading OmniTwin (data, models, governance store)...")
-def get_platform() -> OmniTwinPlatform:
-    p = OmniTwinPlatform()
+@st.cache_resource(show_spinner="Loading NexusTwin (data, models, governance store)...")
+def _enterprise_platform(source: str) -> OmniTwinPlatform:
+    p = OmniTwinPlatform(data=load_enterprise_data(source=source), artifacts_dir=ROOT / "artifacts" / source)
     p.ensure_database()
     if not p.registry.index:
         p.train_models(early_warning_histories=80)
     return p
+
+
+def get_platform() -> OmniTwinPlatform:
+    return _enterprise_platform(st.session_state.get("enterprise_source", "synthetic"))
 
 
 def page_header(title: str, subtitle: str = "", provenance: list[str] | None = None) -> None:
@@ -125,7 +130,6 @@ def band_chart(x, mean, lo, hi, name: str, color: str = SERIES[0], title: str = 
     return style(fig, title)
 
 
-@st.cache_resource(show_spinner="Running baseline Monte Carlo...")
 def baseline_mc(horizon: int = 90, runs: int = 40):
     return get_platform().simulate(ScenarioConfig(name="baseline", horizon_days=horizon), runs)
 

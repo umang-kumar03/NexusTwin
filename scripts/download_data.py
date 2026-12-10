@@ -1,31 +1,59 @@
-"""Download the public Olist dataset with the Kaggle API (requires your own Kaggle token).
+"""Fetch the Olist source with Kaggle or verify and fetch a pinned public mirror."""
 
-Kaggle requires an authenticated account, so this cannot run anonymously:
-  1. Create an API token at https://www.kaggle.com/settings  -> ~/.kaggle/kaggle.json (chmod 600)
-  2. pip install kaggle
-  3. python scripts/download_data.py
-Manual alternative: download https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce and unzip the
-nine CSVs into data/raw/olist/. Licence: CC BY-NC-SA 4.0 (non-commercial, share-alike, attribution).
-Without these files OmniTwin runs on its synthetic Olist-schema sample and labels everything accordingly.
-"""
+from __future__ import annotations
 
+import argparse
+import hashlib
+import json
 import subprocess
-import sys
+from urllib.request import urlopen
 
 import _bootstrap  # noqa: F401
 
-from omnitwin.common.config import get_config, resolve_path
+from omnitwin.common.config import PROJECT_ROOT, get_config, resolve_path
 from omnitwin.data_engineering.loader import real_olist_available
 
-raw = resolve_path(get_config()["paths"]["raw_olist_dir"])
-if real_olist_available(raw):
-    print(f"Olist CSVs already present in {raw}")
-    sys.exit(0)
-try:
-    subprocess.run(
-        ["kaggle", "datasets", "download", "-d", "olistbr/brazilian-ecommerce", "-p", str(raw), "--unzip"], check=True
+
+def fetch_pinned_mirror(raw) -> None:
+    manifest = json.loads((PROJECT_ROOT / "docs/olist_snapshot.json").read_text())
+    for name, spec in manifest["files"].items():
+        target = raw / name
+        size = spec["size"]
+        prefix = f"blob {size}\0".encode()
+        if target.is_file():
+            payload = target.read_bytes()
+            if len(payload) == size and hashlib.sha1(prefix + payload).hexdigest() == spec["git_blob_sha1"]:
+                print(f"Verified {name}")
+                continue
+            raise ValueError(f"Existing {name} differs from the pinned snapshot. Use an empty raw Olist directory.")
+        with urlopen(manifest["snapshot"] + name, timeout=90) as response:
+            payload = response.read(size + 1)
+        if len(payload) != size or hashlib.sha1(prefix + payload).hexdigest() != spec["git_blob_sha1"]:
+            raise ValueError(f"Snapshot integrity check failed for {name}")
+        temporary = target.with_suffix(".part")
+        temporary.write_bytes(payload)
+        temporary.replace(target)
+        print(f"Fetched and verified {name}")
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--pinned-mirror", action="store_true", help="Use the Olist snapshot documented in docs/olist_snapshot.json."
     )
-except (FileNotFoundError, subprocess.CalledProcessError) as exc:
-    print(f"Kaggle download failed ({exc}). Follow the manual steps in this file's docstring.")
-    sys.exit(1)
-print("ok" if real_olist_available(raw) else "download finished but expected files are missing")
+    args = parser.parse_args()
+    raw = resolve_path(get_config()["paths"]["raw_olist_dir"])
+    if args.pinned_mirror:
+        fetch_pinned_mirror(raw)
+    elif not real_olist_available(raw):
+        subprocess.run(
+            ["kaggle", "datasets", "download", "-d", "olistbr/brazilian-ecommerce", "-p", str(raw), "--unzip"],
+            check=True,
+        )
+    if not real_olist_available(raw):
+        raise SystemExit("Only a partial Olist snapshot is present.")
+    print(f"All nine Olist CSVs are available in {raw}")
+
+
+if __name__ == "__main__":
+    main()

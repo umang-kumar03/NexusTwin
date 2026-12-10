@@ -1,9 +1,9 @@
-# OmniTwin default configuration.
-# Every value can be overridden by an environment variable named OMNITWIN_<SECTION>__<KEY>
-# e.g. OMNITWIN_DATABASE__URL=postgresql+psycopg://user:pass@localhost:5432/omnitwin
+# NexusTwin default configuration.
+# Every value can be overridden by an environment variable named NEXUSTWIN_<SECTION>__<KEY>
+# e.g. NEXUSTWIN_DATABASE__URL=postgresql+psycopg://user:pass@localhost:5432/omnitwin
 
 project:
-  name: OmniTwin
+  name: NexusTwin
   default_seed: 42
 
 paths:

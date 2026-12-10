@@ -6,7 +6,7 @@ from omnitwin.agents.llm import rephrase
 
 p = get_platform()
 page_header(
-    "Ask OmniTwin",
+    "Ask NexusTwin",
     "Questions answered from data, models and simulations — never from guesswork.",
     ["grounded: every number comes from a tool", "LLM optional (off by default)"],
 )
@@ -26,7 +26,7 @@ clicked = None
 for i, q in enumerate(EXAMPLES):
     if cols[i % 4].button(q, key=f"ex{i}"):
         clicked = q
-use_llm = st.toggle("Rephrase with LLM (requires OMNITWIN_LLM__PROVIDER + OMNITWIN_LLM_API_KEY)", value=False)
+use_llm = st.toggle("Rephrase with LLM (requires NEXUSTWIN_LLM__PROVIDER + NEXUSTWIN_LLM_API_KEY)", value=False)
 q = st.chat_input("Ask about revenue, suppliers, demand, discounts, profit, departments, deliveries...") or clicked
 if q:
     with st.spinner("Running analytical tools..."):

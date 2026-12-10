@@ -3,7 +3,7 @@
 Read with `AGENTS.md` (rules), `PROJECT_STATE.md` (state), `ARCHITECTURE.md` (design).
 
 ## Project objective
-OmniTwin: an open, laptop-scale enterprise digital twin for an e-commerce business. It forecasts demand, simulates decisions (SimPy + Monte Carlo with common random numbers), predicts crises, optimises strategies under constraints, and runs governed multi-agent analysis with human approval and sandbox execution. 16-page Streamlit UI and FastAPI backend.
+NexusTwin: an open, laptop-scale enterprise digital twin for an e-commerce business. It forecasts demand, simulates decisions (SimPy + Monte Carlo with common random numbers), predicts crises, optimises strategies under constraints, and runs governed multi-agent analysis with human approval and sandbox execution. 16-page Streamlit UI and FastAPI backend.
 
 ## Architecture (one paragraph)
 `src/omnitwin` holds all logic. `data_engineering` loads the Olist CSVs (or generates a labelled synthetic sample), validates them, builds facts and daily matrices, and derives synthetic enterprise parameters. Department modules compute analytics. `forecasting` trains a LightGBM global model. `digital_twin` + `scenario_engine` simulate. `crisis_prediction`, `optimization`, `dependency_graph` and `process_mining` build on those. `agents` orchestrate tools under `governance`. `monitoring` tracks models and drift. `platform.OmniTwinPlatform` is the single facade used by `api/main.py` and `dashboard/app.py` (pages in `dashboard/views/`).
@@ -39,7 +39,7 @@ python scripts/build_manifest.py
 ```
 
 ## Environment variables
-`OMNITWIN_<SECTION>__<KEY>` overrides `configs/omnitwin.yaml`, e.g. `OMNITWIN_DATABASE__URL`, `OMNITWIN_SAMPLE_DATA__N_ORDERS`, `OMNITWIN_LLM__PROVIDER`, `OMNITWIN_LLM__MODEL`; plus secret `OMNITWIN_LLM_API_KEY`. See `.env.example`.
+`NEXUSTWIN_<SECTION>__<KEY>` overrides `configs/nexustwin.yaml`, e.g. `NEXUSTWIN_DATABASE__URL`, `NEXUSTWIN_SAMPLE_DATA__N_ORDERS`, `NEXUSTWIN_LLM__PROVIDER`, `NEXUSTWIN_LLM__MODEL`; plus secret `NEXUSTWIN_LLM_API_KEY`. See `.env.example`.
 
 ## Dependency versions
 Pinned in `requirements.txt` (tested together on Python 3.13): numpy 2.5.3, pandas 3.0.5, scipy 1.18.1, scikit-learn 1.9.1, lightgbm 4.7.0, simpy 4.1.2, networkx 3.7, ortools 9.15.6755, SQLAlchemy 2.1.10, pydantic 2.13.5, PyYAML 6.0.3, fastapi 0.166.0, uvicorn 0.54.0, httpx 0.29.0, streamlit 1.68.0, plotly 7.2.0, tabulate 0.10.0; dev: pytest 9.1.1. Optional: pm4py 2.7.23.16 (AGPL).
@@ -50,7 +50,7 @@ See `KNOWN_ISSUES.md`.
 
 ## GitHub setup
 ```bash
-git remote add origin https://github.com/<owner>/OmniTwin.git
+git remote add origin https://github.com/<owner>/NexusTwin.git
 git push -u origin main
 ```
 The local repository already has the project history. Use the commands above after an authorized private repository exists and the GitHub integration has write access.

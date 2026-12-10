@@ -61,11 +61,17 @@ def real_olist_available(raw_dir: Path) -> bool:
 
 
 def load_raw_tables(
-    raw_dir: Path | None = None, seed: int | None = None, n_orders: int | None = None
+    raw_dir: Path | None = None, seed: int | None = None, n_orders: int | None = None, source: str | None = None
 ) -> tuple[dict[str, pd.DataFrame], Provenance]:
     cfg = get_config()
     raw_dir = raw_dir or resolve_path(cfg["paths"]["raw_olist_dir"])
-    if real_olist_available(raw_dir):
+    source = source or cfg.get("dataset", {}).get("source", "auto")
+    if source not in {"auto", "olist", "synthetic"}:
+        raise ValueError(f"Unknown enterprise dataset: {source}")
+    available = real_olist_available(raw_dir)
+    if source == "olist" and not available:
+        raise ValueError("Olist selection requires all nine source CSVs.")
+    if source != "synthetic" and available:
         tables = {k: pd.read_csv(raw_dir / f) for k, f in OLIST_FILES.items()}
         log_event(log, "loaded real Olist CSVs", source=str(raw_dir))
         return tables, Provenance.REAL
@@ -77,7 +83,7 @@ def load_raw_tables(
     )
     log_event(
         log,
-        "real Olist CSVs not found; generating synthetic Olist-schema sample",
+        "generating synthetic Olist-schema sample",
         n_orders=spec.n_orders,
         seed=spec.seed,
     )
@@ -166,13 +172,17 @@ def build_daily_matrices(fact: pd.DataFrame, top_n: int) -> tuple[pd.DataFrame, 
 
 
 def load_enterprise_data(
-    raw_dir: Path | None = None, seed: int | None = None, n_orders: int | None = None, trim_sparse_edges: bool = True
+    raw_dir: Path | None = None,
+    seed: int | None = None,
+    n_orders: int | None = None,
+    trim_sparse_edges: bool = True,
+    source: str | None = None,
 ) -> EnterpriseData:
     """Full ingestion pipeline: load -> validate -> clean -> join -> aggregate -> parameters."""
     cfg = get_config()
     seed = seed if seed is not None else int(cfg["project"]["default_seed"])
     lineage: list[LineageStep] = []
-    tables, prov = load_raw_tables(raw_dir, seed, n_orders)
+    tables, prov = load_raw_tables(raw_dir, seed, n_orders, source)
     lineage.append(LineageStep("ingest", [prov.value], list(tables), sum(len(v) for v in tables.values())))
     tables = {k: v[OLIST_COLUMNS[k]] if set(OLIST_COLUMNS[k]) <= set(v.columns) else v for k, v in tables.items()}
     tables = coerce_timestamps(tables)

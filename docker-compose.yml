@@ -20,14 +20,14 @@ services:
     depends_on:
       initialize:
         condition: service_completed_successfully
-    ports: ["127.0.0.1:${OMNITWIN_DASHBOARD_PORT:-8501}:8501"]
+    ports: ["127.0.0.1:${NEXUSTWIN_DASHBOARD_PORT:-8501}:8501"]
   api:
     <<: *omnitwin
     depends_on:
       initialize:
         condition: service_completed_successfully
     command: uvicorn api.main:app --host 0.0.0.0 --port 8000
-    ports: ["127.0.0.1:${OMNITWIN_API_PORT:-8009}:8000"]
+    ports: ["127.0.0.1:${NEXUSTWIN_API_PORT:-8009}:8000"]
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=20)"]
       interval: 10s

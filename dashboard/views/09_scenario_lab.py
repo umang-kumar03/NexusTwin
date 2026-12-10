@@ -172,6 +172,12 @@ with b:
     show(style(fig, "Risk propagation through the dependency graph", 300, legend=False))
 st.markdown("#### Paired comparison (scenario − baseline)")
 st.dataframe(cmp_.round(4), width="stretch")
+st.download_button(
+    "Download paired comparison CSV",
+    cmp_.to_csv(index_label="metric"),
+    file_name="nexustwin-simulated-comparison.csv",
+    mime="text/csv",
+)
 
 if st.button("💾 Save scenario"):
     sid = p.gov.save_scenario(

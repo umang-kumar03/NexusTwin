@@ -13,4 +13,4 @@ Provide the smallest set of steps and whether you used the bundled synthetic dat
 
 ## Environment
 
-Include the OmniTwin commit, Python version, and whether you ran locally or with Docker. Remove credentials and private data from logs.
+Include the NexusTwin commit, Python version, and whether you ran locally or with Docker. Remove credentials and private data from logs.

@@ -1,4 +1,4 @@
-# OmniTwin – Technical project report
+# NexusTwin – Technical project report
 
 ## 1. Problem
 Business decisions such as a discount, a marketing push or a supplier change ripple across departments: stock, warehouse load, delivery, customer satisfaction and cash. Dashboards describe the past, and forecasts describe one variable. Neither tests a decision before it is executed.
@@ -16,7 +16,7 @@ See `reports/benchmark_report.md`:
 
 - **Forecasting:** WAPE 0.338 vs 0.350 (moving average) and 0.455 (seasonal naive).
 - **Decision tests:**
-  - Peak season (+80% demand): OmniTwin was the only policy that met all constraints.
+  - Peak season (+80% demand): NexusTwin was the only policy that met all constraints.
   - Business as usual: a small gain (+1.1k expected profit).
   - Supplier outage: no policy met the constraints, which exposes the missing dual-sourcing lever.
 - **Ablations:** removing the operational levers or the refinement stage makes the peak-season strategy infeasible. The risk term made no difference in these contexts.

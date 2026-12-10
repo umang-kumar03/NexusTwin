@@ -18,7 +18,7 @@ Start: `streamlit run dashboard/app.py` → http://localhost:8501. First launch 
 | 🚨 Crisis Center | Pick a context → **Predict crises** → probabilities with CIs, severity, horizon, mitigations, early-warning curve. |
 | 🎯 Optimization | Objective, budget, constraints, context, depth → **Optimise** → explanation, trade-off scatter, strategy table → **Submit for approval**. |
 | 🤖 War Room | Context + tool budget → **Convene** → structured messages with evidence, conflicts, supervisor decision, tool trace; recommendation goes to the approval queue. |
-| 💬 Ask OmniTwin | Click an example or type a question; answers cite the tools used; expand evidence tables. Injection attempts are blocked. |
+| 💬 Ask NexusTwin | Click an example or type a question; answers cite the tools used; expand evidence tables. Injection attempts are blocked. |
 | 🛠️ MLOps | Versions, backtest WAPE, PSI drift, model-drift check, data quality, lineage; admin can **Retrain** or **Roll back**. |
 | 📜 Audit | Approve/reject/execute-in-sandbox/monitor/close/rollback decisions (manager; not your own proposal), expected vs sandbox outcome, saved scenarios, audit log and incidents, chain validity. |
 | 📚 Docs | All documentation rendered in-app. |

@@ -1,0 +1,44 @@
+{
+  "publisher": "https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce",
+  "license": "CC-BY-NC-SA-4.0",
+  "snapshot": "https://raw.githubusercontent.com/tunguyenn99/ecommerce-data-modeling/63401c2739ae42dd9bbfa7e20227fe7b7de725a3/dataset/",
+  "independent_mirror": "https://github.com/antik1108/Olist_Ecommerce_Business_Insights_Sec-C_W-8/tree/914322d7ed22d2f2ae285c929b7897db7045d32f/data/raw",
+  "files": {
+    "olist_customers_dataset.csv": {
+      "size": 9033957,
+      "git_blob_sha1": "1e7c3f923dede48035a8637dd28c357e154e5e75"
+    },
+    "olist_geolocation_dataset.csv": {
+      "size": 61273883,
+      "git_blob_sha1": "6d0de13e907ff7a8235ae6b35d7d15c6feaadeca"
+    },
+    "olist_order_items_dataset.csv": {
+      "size": 15438671,
+      "git_blob_sha1": "dbdec13793b96ea5c00441f70d129d471c29bfda"
+    },
+    "olist_order_payments_dataset.csv": {
+      "size": 5777138,
+      "git_blob_sha1": "b6c294a50fc1470abf2b8b09a33698c46eb6190d"
+    },
+    "olist_order_reviews_dataset.csv": {
+      "size": 14451670,
+      "git_blob_sha1": "2c32975b59dfa8335963fd4e94e3bebd60bd16f6"
+    },
+    "olist_orders_dataset.csv": {
+      "size": 17654914,
+      "git_blob_sha1": "8133513ba3bcf576837c47aedd7fd81c5bb110fc"
+    },
+    "olist_products_dataset.csv": {
+      "size": 2379446,
+      "git_blob_sha1": "e5bd67eb7de63126b6b92aded29221303b124ed0"
+    },
+    "olist_sellers_dataset.csv": {
+      "size": 174703,
+      "git_blob_sha1": "2569f1ebddc19018c38dd0ecf6386985ac96bc44"
+    },
+    "product_category_name_translation.csv": {
+      "size": 2613,
+      "git_blob_sha1": "316c88942fc31f7a22a6233a125e5dafea2af5d7"
+    }
+  }
+}

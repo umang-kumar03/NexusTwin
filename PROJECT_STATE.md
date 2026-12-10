@@ -10,7 +10,7 @@ The synthetic demonstration is integrated on local `main`. Private GitHub reposi
 
 ## Architectural decisions (see ARCHITECTURE.md for rationale)
 1. One facade `OmniTwinPlatform` for API, UI and agents.
-2. SQLite default / Postgres optional via `OMNITWIN_DATABASE__URL`.
+2. SQLite default / Postgres optional via `NEXUSTWIN_DATABASE__URL`.
 3. SimPy day-level twin, aggregated cohorts, per-process RNG streams (CRN).
 4. Simulation-based optimisation (grid → refine) + OR-Tools LP.
 5. Deterministic agent graph (no mandatory LLM); LLM only rephrases.
@@ -26,7 +26,7 @@ See TEST_RESULTS.md for the independently executed checks. The supplied research
 
 ## Key research / benchmark findings
 - LightGBM WAPE 0.338 vs 0.350/0.455 baselines; coverage 0.74.
-- Peak +80%: only OmniTwin policy feasible (+6.5k profit vs status quo, simulated); BAU +1.1k; supplier outage: no feasible policy (missing dual-sourcing lever).
+- Peak +80%: only NexusTwin policy feasible (+6.5k profit vs status quo, simulated); BAU +1.1k; supplier outage: no feasible policy (missing dual-sourcing lever).
 - Early warning AUC 0.944 vs rule 0.898; median lead 0 days.
 - Twin demand calibration KS p=0.99; delivery days under-estimated by ~2.
 - PM4Py is AGPL-3.0; Kaggle/UCI blocked in sandbox.

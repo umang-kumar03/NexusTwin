@@ -18,6 +18,6 @@ print(
 )
 opt = p.optimize(screen_runs=5, final_runs=12, max_candidates=24)
 print("4) Optimisation:", opt.explanation[0])
-print("5) Ask OmniTwin:", OmniTwinAssistant(p, 8).ask("Which supplier creates the highest operational risk?").text)
+print("5) Ask NexusTwin:", OmniTwinAssistant(p, 8).ask("Which supplier creates the highest operational risk?").text)
 w = EnterpriseAgentGraph(p).run()
 print(f"6) War room: {w.status}; decision {w.decision_id} awaiting HUMAN approval; {len(w.trace)} tool calls")

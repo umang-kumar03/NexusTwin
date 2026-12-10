@@ -46,6 +46,6 @@ for p in sorted(ROOT.rglob("*")):
         }
     )
 (ROOT / "FILE_MANIFEST.json").write_text(
-    json.dumps({"project": "OmniTwin", "version": "0.1.0", "n_files": len(files), "files": files}, indent=1)
+    json.dumps({"project": "NexusTwin", "version": "0.1.0", "n_files": len(files), "files": files}, indent=1)
 )
 print(len(files), "files")

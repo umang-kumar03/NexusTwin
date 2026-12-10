@@ -1,4 +1,4 @@
-"""OmniTwin Streamlit entry point.  Run:  streamlit run dashboard/app.py"""
+"""NexusTwin Streamlit entry point.  Run:  streamlit run dashboard/app.py"""
 
 from __future__ import annotations
 
@@ -10,10 +10,14 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import streamlit as st
 from components.core import CSS, get_platform
 
-st.set_page_config(page_title="OmniTwin", page_icon="🧭", layout="wide")
+from omnitwin.common.config import resolve_path, get_config
+from omnitwin.data_engineering.loader import real_olist_available
+
+st.set_page_config(page_title="NexusTwin", page_icon="🧭", layout="wide")
 st.markdown(CSS, unsafe_allow_html=True)
 
 P = Path(__file__).resolve().parent / "views"
+dataset_labels = {"synthetic": "Synthetic enterprise demonstration", "olist": "Brazilian Olist e-commerce"}
 pages = {
     "Overview": [
         st.Page(P / "01_command_center.py", title="Executive Command Center", icon="🏛️", default=True),
@@ -32,7 +36,7 @@ pages = {
         st.Page(P / "10_crisis_center.py", url_path="crisis_center", title="Crisis Prediction Center", icon="🚨"),
         st.Page(P / "11_optimization.py", url_path="optimization", title="AI Decision Optimization", icon="🎯"),
         st.Page(P / "12_war_room.py", url_path="war_room", title="Multi-Agent War Room", icon="🤖"),
-        st.Page(P / "13_ask.py", url_path="ask", title="Ask OmniTwin", icon="💬"),
+        st.Page(P / "13_ask.py", url_path="ask", title="Ask NexusTwin", icon="💬"),
     ],
     "Operate": [
         st.Page(P / "14_mlops.py", url_path="mlops", title="Models & MLOps", icon="🛠️"),
@@ -42,7 +46,7 @@ pages = {
 }
 
 with st.sidebar:
-    st.markdown("<div class='ot-brand'>Omni<span>Twin</span></div>", unsafe_allow_html=True)
+    st.markdown("<div class='ot-brand'>Nexus<span>Twin</span></div>", unsafe_allow_html=True)
     st.caption("Enterprise digital twin · predictive intelligence · decision optimization")
     st.session_state.setdefault("role", "manager")
     st.selectbox(
@@ -52,12 +56,20 @@ with st.sidebar:
         help="Demo RBAC. Approvals need manager/admin. Not a real authentication system.",
     )
     st.text_input("User name", value="demo.user", key="user")
+    available = ["synthetic"]
+    if real_olist_available(resolve_path(get_config()["paths"]["raw_olist_dir"])):
+        available.append("olist")
+    source = st.selectbox("Enterprise dataset", available, format_func=dataset_labels.__getitem__)
+    if st.session_state.get("enterprise_source") != source:
+        for key in ("cc_risks", "opt_result", "opt_ctx", "war", "crisis", "lab", "chat", "roi"):
+            st.session_state.pop(key, None)
+        st.session_state["enterprise_source"] = source
+
 
 nav = st.navigation(pages, expanded=True)
 platform = get_platform()
 with st.sidebar:
     st.divider()
     st.caption(f"Data: **{platform.data.provenance.value}**")
-    if not platform.data.is_real:
-        st.caption("Synthetic Olist-schema sample. Put the Kaggle Olist CSVs in `data/raw/olist/` to use real data.")
+    st.caption("Enterprise parameters are estimated or synthetic. Scenario results are simulated.")
 nav.run()

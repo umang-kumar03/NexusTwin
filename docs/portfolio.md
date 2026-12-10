@@ -1,7 +1,7 @@
 # Portfolio kit: résumé, LinkedIn, interview guide, 5-minute demo
 
 ## Résumé entry (pick 3-4 bullets)
-**OmniTwin – Enterprise Digital Twin & Decision-Optimisation Platform** (Python, SimPy, LightGBM, OR-Tools, FastAPI, Streamlit)
+**NexusTwin – Enterprise Digital Twin & Decision-Optimisation Platform** (Python, SimPy, LightGBM, OR-Tools, FastAPI, Streamlit)
 - Built a SimPy discrete-event digital twin of an e-commerce enterprise (demand, inventory, suppliers, warehouse, carriers, finance, satisfaction feedback) with Monte Carlo + common random numbers for paired what-if analysis; 8 business invariants enforced by tests.
 - Developed a LightGBM global multi-horizon demand forecaster with quantile intervals and leakage-tested features (WAPE 0.338 vs 0.350 best baseline in a chronological backtest, on a synthetic Olist-schema sample).
 - Designed simulation-based constrained optimisation (CVaR-penalised objective, successive refinement, Pareto front); on held-out seeds it was the only policy meeting service constraints in a +80% demand peak (simulated).
@@ -9,9 +9,9 @@
 - Shipped a 16-page Streamlit app and 16-endpoint FastAPI service with 83 automated tests (unit, simulation, API, headless UI).
 
 ## LinkedIn post (draft)
-I built **OmniTwin**, an open-source digital twin of an e-commerce company. You can ask it "what if we cut prices 30%?" or "what if our main supplier goes down?". It simulates the whole business — inventory, suppliers, warehouse, delivery, customer satisfaction, cash — hundreds of times, and shows the range of outcomes rather than a single guess.
+I built **NexusTwin**, an open-source digital twin of an e-commerce company. You can ask it "what if we cut prices 30%?" or "what if our main supplier goes down?". It simulates the whole business — inventory, suppliers, warehouse, delivery, customer satisfaction, cash — hundreds of times, and shows the range of outcomes rather than a single guess.
 Under the hood: SimPy discrete-event simulation, LightGBM forecasting, OR-Tools/simulation optimisation, and AI agents that propose decisions but can never approve them — a human does, and execution happens only in a sandbox.
-What I learned: the honest benchmark matters more than the demo. OmniTwin beat the rule-based and status-quo policies in a demand peak, but no policy could rescue a long outage of the dominant supplier. That tells you the next lever to build: dual sourcing.
+What I learned: the honest benchmark matters more than the demo. NexusTwin beat the rule-based and status-quo policies in a demand peak, but no policy could rescue a long outage of the dominant supplier. That tells you the next lever to build: dual sourcing.
 (Results are simulated on a synthetic Olist-shaped dataset; the pipeline switches to the real Olist data when you add the CSVs.)
 
 ## Interview explanation guide

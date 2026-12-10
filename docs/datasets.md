@@ -42,3 +42,21 @@ Use only for **separate** experiments/benchmarks – never merged with Olist as 
 
 ## Data validation
 `validation.py` checks: table presence, exact schema, non-empty, primary-key uniqueness, six foreign keys, timestamp ordering, positive prices, review score range. Report → score in [0,1]; errors block `passed`.
+
+## Independently evaluated datasets
+
+| Dataset | Observations | Use | Provenance and terms |
+|---|---:|---|---|
+| Brazilian Olist E-Commerce | 99,441 orders, 112,650 raw order items, 9 tables | Enterprise dashboard, demand and delivery model evaluation | Original Olist/Kaggle dataset, CC BY-NC-SA 4.0. All nine files matched Git blob hashes across two independently hosted snapshots. The hashes and upstream links are in `docs/olist_snapshot.json`. |
+| U.S. retail sales | 293 months, January 1992 to May 2016 | Monthly forecasting benchmark | Historical retail series distributed as the Prophet retail example, pinned by commit and SHA-256. This aggregate series remains separate from enterprise customer or logistics views. |
+| Synthetic enterprise demonstration | 30,000 generated orders | Full offline dashboard and demo | Seeded generated sample using the Olist schema. |
+
+Olist source files, customer review text and fitted artifacts remain outside Git and Docker images. The new reports contain aggregate evaluation metrics and monthly retail forecast comparisons. Olist ingestion found 23 records where delivery preceded carrier pickup. This is a quality warning with all required schema checks passing. The modeling window trims sparse edges and includes 112,072 cleaned order items.
+
+M5 and DataCo were not evaluated. The M5 organizer links its data from Google Drive and Kaggle and the DataCo source is Mendeley Data DOI [10.17632/8gx2fvg2k6.5](https://doi.org/10.17632/8gx2fvg2k6.5). Cloud egress blocked those routes. Dataset access and applicable terms must be established before integrating an alternate copy.
+
+## Validation and user uploads
+
+Select Brazilian Olist or the synthetic sample in the sidebar. The About page displays the active provenance. The Datasets & uploads tab compares the U.S. retail benchmark or evaluates a session-local CSV with exactly `date,demand`, containing 60–3,000 unique, consecutive month starts in ISO format and finite, nonnegative demand. Limit uploads to 2 MB and use aggregate data without personal identifiers. Uploads are transient and never populate the enterprise governance or SQL stores.
+
+Both Olist and the demo use synthetic unit costs, stocking rules, supplier capacities and other enterprise assumptions. Statistical model outputs remain estimates. Crisis training uses simulated histories even when initialized from Olist. All scenario financial and service outcomes are simulated.
