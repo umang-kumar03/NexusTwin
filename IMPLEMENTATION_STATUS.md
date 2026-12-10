@@ -22,10 +22,10 @@ Legend: ✅ implemented + tested · 🟡 implemented, partial or untested · ❌
 | 16 Governance & safety | ✅ | auth is demo-grade |
 | 17 Continuous learning / self-healing | 🟡 | drift, validated promotion, rollback ✅; automatic retraining triggers ❌ |
 | FastAPI | ✅ | 16 endpoints |
-| Streamlit (16 pages) | ✅ | dark theme default, light via settings |
+| Streamlit (16 pages) | ✅ | light and dark palettes with browser preference |
 | Tests | ✅ | 87 passing. See TEST_RESULTS.md. |
 | Benchmarks + ablations | ✅ | simulated |
-| Docker / Compose / CI | 🟡 | local Docker and Compose verification in TEST_RESULTS.md. GitHub Actions pending repository access. |
+| Docker / Compose / CI | 🟡 | local image build and Compose config passed. Runtime verification blocked by VFS disk exhaustion. GitHub Actions pending repository access. |
 | Alembic migrations | ❌ | plain SQL migration 0001 provided |
 | MLflow, Kafka, Spark, Airflow, K8s | ❌ | optional per brief |
 | SHAP | ❌ | gain importance shown |

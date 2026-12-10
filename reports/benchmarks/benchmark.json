@@ -14,7 +14,7 @@
       "min_profit": null,
       "max_extra_delivery_capacity": 0.25
     },
-    "total_seconds": 312.04829454421997
+    "total_seconds": 387.7154953479767
   },
   "forecasting": {
     "MAE": {
@@ -130,7 +130,7 @@
       "context": "business_as_usual",
       "policy": "OmniTwin (twin + forecasting + constrained optimisation)",
       "is_ablation": false,
-      "optimisation_seconds": 22.9253,
+      "optimisation_seconds": 18.6395,
       "regret_vs_best_feasible": 437.5203
     },
     {
@@ -277,7 +277,7 @@
       "context": "peak_season_+80%",
       "policy": "OmniTwin (twin + forecasting + constrained optimisation)",
       "is_ablation": false,
-      "optimisation_seconds": 22.5225,
+      "optimisation_seconds": 21.0119,
       "regret_vs_best_feasible": 0.0
     },
     {
@@ -424,7 +424,7 @@
       "context": "supplier_outage",
       "policy": "OmniTwin (twin + forecasting + constrained optimisation)",
       "is_ablation": false,
-      "optimisation_seconds": 21.3527,
+      "optimisation_seconds": 17.2751,
       "regret_vs_best_feasible": NaN
     },
     {
@@ -557,7 +557,7 @@
     "assistant_task_success_rate": 1.0,
     "n_tasks": 12,
     "war_room_status": "completed",
-    "war_room_seconds": 14.420980215072632,
+    "war_room_seconds": 12.17003846168518,
     "war_room_tool_calls": 13,
     "llm_cost_per_decision_usd": 0.0,
     "note": "Offline deterministic agents: no paid LLM calls, so LLM cost per decision is $0; compute time is the cost."
@@ -565,19 +565,19 @@
   "system": {
     "api_latency": {
       "GET /health": {
-        "p50_ms": 2.9111559997545555,
-        "p95_ms": 470.47863719999276
+        "p50_ms": 3.5011319999966872,
+        "p95_ms": 477.9609310000507
       },
       "GET /kpis": {
-        "p50_ms": 40.37024599983852,
-        "p95_ms": 54.102128100157636
+        "p50_ms": 50.384979000000385,
+        "p95_ms": 91.30123899997214
       },
       "POST /simulate (10 runs, 30d)": {
-        "p50_ms": 177.3053379997691,
-        "p95_ms": 198.75145119976875
+        "p50_ms": 161.20867899996938,
+        "p95_ms": 209.42823929993892
       }
     },
-    "twin_replications_per_second_90d": 27.778591142642203,
-    "simulated_days_per_second": 2500.0732028377984
+    "twin_replications_per_second_90d": 38.434362588088135,
+    "simulated_days_per_second": 3459.0926329279323
   }
 }

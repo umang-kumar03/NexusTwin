@@ -1,6 +1,6 @@
 # Streamlit user manual
 
-Start: `streamlit run dashboard/app.py` → http://localhost:8501. First launch trains models if none are registered (~40 s). The theme is dark by default; switch to light in **⋮ → Settings → Theme**.
+Start: `streamlit run dashboard/app.py` → http://localhost:8501. First launch trains models if none are registered (~40 s). The app follows your browser theme preference. Use the theme controls in the Streamlit toolbar to change it.
 
 **Sidebar:** demo role (viewer/analyst/manager/admin) and user name drive permissions and the audit trail. The data-provenance line tells you whether you are looking at real Olist data or the synthetic sample.
 

@@ -6,7 +6,7 @@ OmniTwin runs locally with synthetic Olist-schema data and no LLM key. The publi
 
 ## Verification and release
 
-See TEST_RESULTS.md for commands, results, and gaps. The local Git history and v0.1.1 tag record the integration. GitHub denied repository creation to the connected integration. Once an authorized private repository is available, verify its current branch and contents before pushing or creating a release.
+See TEST_RESULTS.md for commands, results, and gaps. The local Git history and v0.1.1 tag record the integration. GitHub denied repository creation to the connected integration. Publication is authorized for the public `umang-kumar03/NexusTwin` repository. OmniTwin uses an independent `omnitwin` branch to preserve the existing sentiment-analysis project on `main`.
 
 ## Remaining engineering work
 
