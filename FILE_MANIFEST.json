@@ -95,8 +95,8 @@
   },
   {
    "path": "FINAL_VERIFICATION_REPORT.md",
-   "bytes": 4347,
-   "sha256": "d33e43a33449ada4",
+   "bytes": 4389,
+   "sha256": "429d58318cd8d3be",
    "role": "root"
   },
   {
@@ -479,26 +479,26 @@
   },
   {
    "path": "docs/screenshots/command_center.png",
-   "bytes": 250181,
-   "sha256": "3bb2bee4760f0468",
+   "bytes": 85571,
+   "sha256": "664334222b44f1ce",
    "role": "docs"
   },
   {
    "path": "docs/screenshots/digital_twin.png",
-   "bytes": 167232,
-   "sha256": "1f666abfc85d3b45",
+   "bytes": 167952,
+   "sha256": "a3f56e4667c8afd1",
    "role": "docs"
   },
   {
    "path": "docs/screenshots/sales.png",
-   "bytes": 295824,
-   "sha256": "9897a744a2490d76",
+   "bytes": 86994,
+   "sha256": "47ae9294a346fdd2",
    "role": "docs"
   },
   {
    "path": "docs/screenshots/scenario_lab.png",
-   "bytes": 150118,
-   "sha256": "239b801e299ab77b",
+   "bytes": 132451,
+   "sha256": "627cf96eaa3521f0",
    "role": "docs"
   },
   {
