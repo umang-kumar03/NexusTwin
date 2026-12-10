@@ -171,6 +171,31 @@ def build_daily_matrices(fact: pd.DataFrame, top_n: int) -> tuple[pd.DataFrame, 
     return daily_cat, daily_rev, top
 
 
+def observed_delivery_pairs(orders: pd.DataFrame) -> pd.DataFrame:
+    """Keep completed orders with consistent purchase, carrier, delivery and promise times."""
+    valid = (
+        orders.order_status.eq("delivered")
+        & orders.delivery_days.gt(0)
+        & orders.promised_days.gt(0)
+        & orders.order_delivered_customer_date.ge(orders.order_delivered_carrier_date)
+    )
+    return orders.loc[valid]
+
+
+def fit_delivery_profile(orders: pd.DataFrame, cutoff: pd.Timestamp) -> tuple[tuple[float, float], ...]:
+    """Sample a compact paired empirical distribution from deliveries known at cutoff."""
+    completed = observed_delivery_pairs(orders)
+    completed = completed[completed.order_delivered_customer_date < cutoff]
+    recent = completed[completed.purchase_date.ge(cutoff - pd.Timedelta(days=90))]
+    if len(recent) >= 100:
+        completed = recent
+    if len(completed) < 100:
+        return ()
+    completed = completed.sort_values(["delivery_days", "order_id"])
+    positions = np.linspace(0, len(completed), min(2048, len(completed)), endpoint=False).astype(int)
+    return tuple(completed.iloc[positions][["delivery_days", "promised_days"]].itertuples(index=False, name=None))
+
+
 def load_enterprise_data(
     raw_dir: Path | None = None,
     seed: int | None = None,
@@ -209,6 +234,8 @@ def load_enterprise_data(
     price = fact.groupby("category").price.median()
     deliv = float(np.nanmedian(orders.delivery_days))
     enterprise = generate_enterprise_params(daily_cat, price, deliv, seed=seed)
+    if prov == Provenance.REAL:
+        enterprise.delivery_profile = fit_delivery_profile(orders, daily_cat.index[-1] + pd.Timedelta(days=1))
     lineage.append(
         LineageStep("enterprise_parameters", ["daily_cat"], ["enterprise_params"], len(enterprise.categories))
     )

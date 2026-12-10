@@ -74,12 +74,7 @@ if submitted:
         st.error(f"Invalid scenario: {exc}")
         st.stop()
     with st.spinner(f"Running {runs} replications x 2 scenarios..."):
-        old = p.seed
-        p.seed = int(seed)
-        try:
-            st.session_state["lab"] = p.compare_to_baseline(sc, runs)
-        finally:
-            p.seed = old
+        st.session_state["lab"] = p.compare_to_baseline(sc, runs, seed=int(seed))
     p.gov.log(
         st.session_state.get("user", "demo"),
         st.session_state.get("role", "analyst"),

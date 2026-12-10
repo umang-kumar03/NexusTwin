@@ -1,7 +1,7 @@
 {
  "project": "NexusTwin",
  "version": "0.1.0",
- "n_files": 194,
+ "n_files": 199,
  "files": [
   {
    "path": ".dockerignore",
@@ -77,8 +77,8 @@
   },
   {
    "path": "CODEX_HANDOFF.md",
-   "bytes": 4585,
-   "sha256": "056651a9b359ff57",
+   "bytes": 4565,
+   "sha256": "9ced365e2d85a24e",
    "role": "root"
   },
   {
@@ -101,14 +101,14 @@
   },
   {
    "path": "IMPLEMENTATION_STATUS.md",
-   "bytes": 2728,
-   "sha256": "0115c8e0723d4671",
+   "bytes": 2880,
+   "sha256": "fec055cde0bb4ab9",
    "role": "root"
   },
   {
    "path": "KNOWN_ISSUES.md",
-   "bytes": 1910,
-   "sha256": "3de992fa957f031e",
+   "bytes": 2363,
+   "sha256": "f4422b6bf6ebb5b5",
    "role": "root"
   },
   {
@@ -125,8 +125,8 @@
   },
   {
    "path": "PROJECT_STATE.md",
-   "bytes": 2768,
-   "sha256": "ce80d4658a23e087",
+   "bytes": 2814,
+   "sha256": "caec37135ca15156",
    "role": "root"
   },
   {
@@ -137,8 +137,8 @@
   },
   {
    "path": "TEST_RESULTS.md",
-   "bytes": 3005,
-   "sha256": "cd23241f1bb72311",
+   "bytes": 4337,
+   "sha256": "95bf292d24f4b2b9",
    "role": "root"
   },
   {
@@ -149,8 +149,8 @@
   },
   {
    "path": "api/main.py",
-   "bytes": 9731,
-   "sha256": "3e03b8c775202b3c",
+   "bytes": 9776,
+   "sha256": "5e5fedea68babde0",
    "role": "backend"
   },
   {
@@ -209,8 +209,8 @@
   },
   {
    "path": "dashboard/views/03_sales.py",
-   "bytes": 3014,
-   "sha256": "5d534902c3b9e713",
+   "bytes": 3061,
+   "sha256": "2337c92f737d9512",
    "role": "ui"
   },
   {
@@ -245,8 +245,8 @@
   },
   {
    "path": "dashboard/views/09_scenario_lab.py",
-   "bytes": 7922,
-   "sha256": "a5bcad2c3e5d3f6a",
+   "bytes": 7831,
+   "sha256": "7ad6763eb2bcde1b",
    "role": "ui"
   },
   {
@@ -263,8 +263,8 @@
   },
   {
    "path": "dashboard/views/12_war_room.py",
-   "bytes": 3656,
-   "sha256": "271d6ac498aa065e",
+   "bytes": 3698,
+   "sha256": "d110b6c06d9b9ae3",
    "role": "ui"
   },
   {
@@ -275,8 +275,8 @@
   },
   {
    "path": "dashboard/views/14_mlops.py",
-   "bytes": 3828,
-   "sha256": "51cdd3bc47d7ffbe",
+   "bytes": 4311,
+   "sha256": "63c9db0b769afa4f",
    "role": "ui"
   },
   {
@@ -419,8 +419,8 @@
   },
   {
    "path": "docs/agents.md",
-   "bytes": 1842,
-   "sha256": "b2a7b2031770399b",
+   "bytes": 1750,
+   "sha256": "30c68ae4094ab003",
    "role": "docs"
   },
   {
@@ -431,8 +431,8 @@
   },
   {
    "path": "docs/datasets.md",
-   "bytes": 5999,
-   "sha256": "2b4005a38144ea3e",
+   "bytes": 6597,
+   "sha256": "5565d5c805eaa81d",
    "role": "docs"
   },
   {
@@ -475,6 +475,12 @@
    "path": "docs/roadmap.md",
    "bytes": 1106,
    "sha256": "9636b6df21b8f34f",
+   "role": "docs"
+  },
+  {
+   "path": "docs/scientific_followup.md",
+   "bytes": 3574,
+   "sha256": "4fb20dea0e90089a",
    "role": "docs"
   },
   {
@@ -598,6 +604,18 @@
    "role": "generated report"
   },
   {
+   "path": "reports/real_data/calibration.json",
+   "bytes": 788,
+   "sha256": "fdf23376a24a4c80",
+   "role": "generated report"
+  },
+  {
+   "path": "reports/real_data/eurostat_electrical_equipment.json",
+   "bytes": 804,
+   "sha256": "ed9a6e3da9aa2b32",
+   "role": "generated report"
+  },
+  {
    "path": "reports/real_data/experiments.json",
    "bytes": 6036,
    "sha256": "5793cba98c9ec4b3",
@@ -641,8 +659,8 @@
   },
   {
    "path": "requirements.txt",
-   "bytes": 341,
-   "sha256": "f2b8a64caf3e4db7",
+   "bytes": 358,
+   "sha256": "ffd36f302fba88b0",
    "role": "root"
   },
   {
@@ -688,9 +706,21 @@
    "role": "scripts"
   },
   {
+   "path": "scripts/benchmark_eurostat.py",
+   "bytes": 1837,
+   "sha256": "ca356938eec1f419",
+   "role": "scripts"
+  },
+  {
    "path": "scripts/build_manifest.py",
    "bytes": 1516,
    "sha256": "5fc1e6fed38b7378",
+   "role": "scripts"
+  },
+  {
+   "path": "scripts/check_calibration.py",
+   "bytes": 2422,
+   "sha256": "2e9d86f84c3596c6",
    "role": "scripts"
   },
   {
@@ -779,8 +809,8 @@
   },
   {
    "path": "src/omnitwin/agents/orchestrator.py",
-   "bytes": 17986,
-   "sha256": "c045efbb18cb0897",
+   "bytes": 20430,
+   "sha256": "93759e181650247e",
    "role": "library"
   },
   {
@@ -851,14 +881,14 @@
   },
   {
    "path": "src/omnitwin/data_engineering/enterprise_generator.py",
-   "bytes": 5447,
-   "sha256": "03517c93e6ad50d7",
+   "bytes": 5556,
+   "sha256": "db5805d620e5f711",
    "role": "library"
   },
   {
    "path": "src/omnitwin/data_engineering/loader.py",
-   "bytes": 9474,
-   "sha256": "38fa913fb2b39df3",
+   "bytes": 10826,
+   "sha256": "25ca21730dcc3ef1",
    "role": "library"
   },
   {
@@ -899,8 +929,8 @@
   },
   {
    "path": "src/omnitwin/digital_twin/engine.py",
-   "bytes": 20268,
-   "sha256": "2c265cf7c742d20f",
+   "bytes": 20568,
+   "sha256": "8ce33b16acfcefad",
    "role": "library"
   },
   {
@@ -929,8 +959,8 @@
   },
   {
    "path": "src/omnitwin/forecasting/models.py",
-   "bytes": 9648,
-   "sha256": "9e09cd26b672c265",
+   "bytes": 11870,
+   "sha256": "a287c30fb985d94e",
    "role": "library"
   },
   {
@@ -1013,8 +1043,8 @@
   },
   {
    "path": "src/omnitwin/monitoring/drift.py",
-   "bytes": 2915,
-   "sha256": "5e5d5ad299f24a89",
+   "bytes": 4195,
+   "sha256": "0ca09288a31615aa",
    "role": "library"
   },
   {
@@ -1037,8 +1067,8 @@
   },
   {
    "path": "src/omnitwin/platform.py",
-   "bytes": 15676,
-   "sha256": "db1b1356b04d5aa3",
+   "bytes": 16388,
+   "sha256": "f70da966e3f7e8e5",
    "role": "library"
   },
   {
@@ -1073,8 +1103,8 @@
   },
   {
    "path": "src/omnitwin/scenario_engine/monte_carlo.py",
-   "bytes": 4919,
-   "sha256": "0c05327a32c903fd",
+   "bytes": 5067,
+   "sha256": "0e7cb8629ff22d57",
    "role": "library"
   },
   {
@@ -1109,8 +1139,8 @@
   },
   {
    "path": "tests/integration/test_platform_agents.py",
-   "bytes": 3028,
-   "sha256": "bf3cb812788d946c",
+   "bytes": 3931,
+   "sha256": "2fd4f85dd49fa9f2",
    "role": "tests"
   },
   {
@@ -1145,8 +1175,8 @@
   },
   {
    "path": "tests/unit/test_forecasting.py",
-   "bytes": 1894,
-   "sha256": "a17d374f0ec08a86",
+   "bytes": 2682,
+   "sha256": "9f79e493685e6816",
    "role": "tests"
   },
   {

@@ -64,3 +64,20 @@ def test_assistant_grounding_and_safety(platform):
     ans = a.ask("Give me a KPI summary")
     assert f"{platform.kpis()['revenue']:,.0f}" in ans.text  # number comes from the tool, verbatim
     assert a.ask("Tell me a joke").intent == "unknown"
+
+
+def test_langgraph_and_sequential_have_same_bounded_failure(platform):
+    graph = EnterpriseAgentGraph(platform, backend="langgraph", max_steps=1).run()
+    fallback = EnterpriseAgentGraph(platform, backend="sequential", max_steps=1).run()
+    assert graph.backend == "langgraph"
+    assert fallback.backend == "sequential"
+    assert graph.status == fallback.status and graph.status.startswith("stopped:")
+    assert graph.decision_id is None and fallback.decision_id is None
+    assert [(r.agent, r.tool, r.status) for r in graph.trace] == [(r.agent, r.tool, r.status) for r in fallback.trace]
+
+
+def test_paired_comparison_seed_is_request_local(platform):
+    original = platform.seed
+    result = platform.compare_to_baseline(ScenarioConfig(horizon_days=14), 3, seed=17)
+    assert result["baseline"].seeds == result["scenario"].seeds == [17000, 17001, 17002]
+    assert platform.seed == original

@@ -36,3 +36,12 @@ Hosted GitHub Actions, PostgreSQL, Streamlit Community Cloud, real Olist data an
 | Security | SQL guard (10 cases), audit tamper detection, prompt-injection screen, execution budget |
 | Failure recovery | `test_agent_loop_respects_budget` (safe stop), registry rollback, LP infeasibility reported, API 409 on illegal transitions |
 | No data leakage | `test_features_do_not_leak_future`, `test_backtest_is_chronological_and_complete` |
+
+## Scientific follow-up on published main
+
+- Full local suite: 90 passed in 134.57 seconds on Python 3.13. The focused governance and monitoring suite passed again after the constant-reference PSI adjustment. No failures or skips.
+- Olist holdout: `python scripts/check_calibration.py` measured delivery and forecast interval calibration. `python scripts/benchmark_eurostat.py` reproduced the commit-pinned 24-month Eurostat evaluation. [Methods and exact evidence](docs/scientific_followup.md).
+- LangGraph and sequential execution were checked against the same budget stop and tool traces. A request-local scenario seed regression verifies both runs share the seed and leave the platform seed intact. The TreeSHAP regression verifies additivity and checks that future values cannot change fitted intervals.
+- Ruff format, lint and installed compatibility checks passed. PyPI dependency audit reported zero known advisories for 86 installed third-party packages.
+- Hosted [baseline CI](https://github.com/umang-kumar03/NexusTwin/actions/runs/48572138707) passed tests, dependency audit and Docker smoke. Follow-up verification was performed locally.
+- Headless Chromium verified the Sales chart, ran a paired Scenario Lab comparison, completed the War Room with the LangGraph backend and opened the TreeSHAP explanation in MLOps.

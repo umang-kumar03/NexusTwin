@@ -274,6 +274,7 @@ class EnterpriseTwin:
         shape = 4.0
         base = self.ent.base_delivery_days
         promise = self.ent.promised_delivery_days
+        profile = np.asarray(getattr(self.ent, "delivery_profile", ()))
         while True:
             day = self._day()
             cap = self.dl_cap
@@ -283,9 +284,13 @@ class EnterpriseTwin:
                 n = min(orders, cap - shipped)
                 waited = day - od
                 k = max(int(round(n)), 1)
-                transit = rng.gamma(shape, base / shape, size=min(k, 200))
-                total = waited + transit
-                frac_late = float((total > promise).mean())
+                if profile.size:
+                    draws = profile[rng.integers(len(profile), size=min(k, 200))]
+                    total = waited + draws[:, 0]
+                    frac_late = float((total > draws[:, 1]).mean())
+                else:
+                    total = waited + rng.gamma(shape, base / shape, size=min(k, 200))
+                    frac_late = float((total > promise).mean())
                 shipped += n
                 late += n * frac_late
                 dsum += n * float(total.mean())

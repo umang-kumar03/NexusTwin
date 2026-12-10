@@ -1,0 +1,29 @@
+{
+  "holdout_first": "2018-07-04",
+  "holdout_last": "2018-08-28",
+  "delivery_holdout_orders": 11933,
+  "delivery_observed": {
+    "avg_delivery_days": 8.370440008799129,
+    "on_time_rate": 0.9220648621469874
+  },
+  "delivery_simulated": {
+    "historical_gamma": {
+      "avg_delivery_days": 10.991029041717008,
+      "on_time_rate": 0.9316902926371302
+    },
+    "paired_empirical": {
+      "avg_delivery_days": 10.423582012325081,
+      "on_time_rate": 0.959009122806349
+    }
+  },
+  "forecast": {
+    "MAE": 6.723719756662187,
+    "RMSE": 8.595273572339407,
+    "WAPE": 0.38603440356076635,
+    "coverage_80": 0.7321428571428571,
+    "total_WAPE": 0.27676619975294825,
+    "n_points": 448.0,
+    "coverage_raw_80": 0.4888392857142857,
+    "interval_width": 18.229051074748742
+  }
+}

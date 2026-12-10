@@ -60,3 +60,7 @@ M5 and DataCo were not evaluated. The M5 organizer links its data from Google Dr
 Select Brazilian Olist or the synthetic sample in the sidebar. The About page displays the active provenance. The Datasets & uploads tab compares the U.S. retail benchmark or evaluates a session-local CSV with exactly `date,demand`, containing 60–3,000 unique, consecutive month starts in ISO format and finite, nonnegative demand. Limit uploads to 2 MB and use aggregate data without personal identifiers. Uploads are transient and never populate the enterprise governance or SQL stores.
 
 Both Olist and the demo use synthetic unit costs, stocking rules, supplier capacities and other enterprise assumptions. Statistical model outputs remain estimates. Crisis training uses simulated histories even when initialized from Olist. All scenario financial and service outcomes are simulated.
+
+### Euro-area electrical-equipment benchmark
+
+The [Eurostat series documented by fpp2](https://github.com/robjhyndman/fpp2/blob/master/man/elecequip.Rd) contains 195 monthly observations for January 1996 through March 2012. `python scripts/benchmark_eurostat.py` downloads a commit-pinned Rdatasets copy, checks SHA-256 and evaluates the last 24 months using trailing observations only. The resulting aggregate metrics are in [the Eurostat report](../reports/real_data/eurostat_electrical_equipment.json). This indexed series is a forecast benchmark and does not populate enterprise transactions.

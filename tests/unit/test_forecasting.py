@@ -54,3 +54,20 @@ def test_seasonal_naive_repeats_last_week(data):
     c = data.daily_cat.columns[0]
     expected = data.daily_cat.loc[:o, c].iloc[-7:].values
     assert np.allclose(fc[fc.category == c].yhat.values, expected)
+
+
+def test_calibration_cannot_use_holdout_and_shap_is_additive(data):
+    from omnitwin.forecasting.models import fit_calibrated
+
+    origin = data.daily_cat.index[-29]
+    horizon = 14
+    original = fit_calibrated(data.daily_cat, origin, horizon, 42)
+    changed = data.daily_cat.copy()
+    changed.loc[changed.index > origin] += 10_000
+    repeated = fit_calibrated(changed, origin, horizon, 42)
+    expected = original.predict(data.daily_cat, origin)
+    pd.testing.assert_frame_equal(expected, repeated.predict(changed, origin))
+    assert original.interval_adjustment >= 0
+    category = original.categories[0]
+    value = expected.loc[expected.category.eq(category), "yhat"].iloc[0]
+    assert np.isclose(np.exp(original.explain(data.daily_cat, origin, category, 1).sum()), value)

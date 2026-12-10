@@ -167,12 +167,46 @@ class LightGBMGlobal:
         out["yhat"] = np.clip(self.models["mean"].predict(f[FEATURES]), 0, None)
         lo = np.clip(self.models["lo"].predict(f[FEATURES]), 0, None)
         hi = np.clip(self.models["hi"].predict(f[FEATURES]), 0, None)
-        out["lo"], out["hi"] = np.minimum(lo, out.yhat), np.maximum(hi, out.yhat)
+        out["lo_raw"], out["hi_raw"] = np.minimum(lo, out.yhat), np.maximum(hi, out.yhat)
+        adjustment = getattr(self, "interval_adjustment", 0.0)
+        out["lo"] = (out.lo_raw - adjustment).clip(lower=0)
+        out["hi"] = out.hi_raw + adjustment
         return out.reset_index(drop=True)
+
+    def explain(self, daily: pd.DataFrame, origin: pd.Timestamp, category: str, horizon_day: int) -> pd.Series:
+        """Return exact LightGBM TreeSHAP contributions in raw Poisson log-mean units."""
+        if not 1 <= horizon_day <= self.horizon:
+            raise ValueError("Invalid forecast horizon")
+        f = make_features(_long(daily), origin, horizon_day)
+        row = f.loc[(f.category == category) & (f.h == horizon_day), FEATURES].copy()
+        if len(row) != 1:
+            raise ValueError("Invalid category or forecast horizon")
+        row["category"] = pd.Categorical(row.category.astype(str), categories=self.categories)
+        values = self.models["mean"].booster_.predict(row, pred_contrib=True)[0]
+        return pd.Series(values, index=[*FEATURES, "base_value"], name="log_mean_contribution")
 
     def feature_importance(self) -> pd.Series:
         m = self.models["mean"]
         return pd.Series(m.booster_.feature_importance("gain"), index=FEATURES).sort_values(ascending=False)
+
+
+def fit_calibrated(daily: pd.DataFrame, origin: pd.Timestamp, horizon: int, seed: int) -> LightGBMGlobal:
+    """Reserve two completed horizons for interval calibration before the forecast origin."""
+    cutoff = origin - pd.Timedelta(days=2 * horizon)
+    model = LightGBMGlobal(horizon=horizon, seed=seed)
+    if cutoff - daily.index[0] < pd.Timedelta(days=75 + horizon):
+        return model.fit(daily.loc[:origin], train_end=origin)
+    model.fit(daily.loc[:cutoff], train_end=cutoff)
+    scores = []
+    actuals = _long(daily.loc[:origin]).rename(columns={"y": "actual"})
+    for start in (cutoff, cutoff + pd.Timedelta(days=horizon)):
+        preds = model.predict(daily.loc[:start], start).merge(actuals, on=["date", "category"])
+        scores.extend(np.maximum(preds.lo_raw - preds.actual, preds.actual - preds.hi_raw))
+    scores = np.sort(scores)
+    if len(scores):
+        rank = min(len(scores), int(np.ceil(0.8 * (len(scores) + 1))))
+        model.interval_adjustment = max(0.0, float(scores[rank - 1]))
+    return model
 
 
 def seasonal_naive(daily: pd.DataFrame, origin: pd.Timestamp, horizon: int) -> pd.DataFrame:
@@ -224,7 +258,7 @@ def rolling_backtest(
     """
     first_origin = daily.index[-test_days - 1]
     origins = [first_origin + pd.Timedelta(days=k) for k in range(0, test_days, horizon)]
-    model = LightGBMGlobal(horizon=horizon, seed=seed).fit(daily, train_end=first_origin)
+    model = fit_calibrated(daily, first_origin, horizon, seed)
     results: dict[str, list[pd.DataFrame]] = {"seasonal_naive_7": [], "moving_average_28": [], "lightgbm_global": []}
     for o in origins:
         results["seasonal_naive_7"].append(seasonal_naive(daily, o, horizon))
@@ -235,13 +269,16 @@ def rolling_backtest(
         fc = pd.concat(parts, ignore_index=True)
         fc = fc[fc.date <= daily.index[-1]]
         met = evaluate(fc, daily)
+        raw = fc.assign(lo=fc.lo_raw, hi=fc.hi_raw) if name == "lightgbm_global" else fc
+        met["coverage_raw_80"] = evaluate(raw, daily)["coverage_80"]
+        met["interval_width"] = float((fc.hi - fc.lo).mean())
         out[name] = ForecastResult(name, fc, met)
         table.append({"model": name, **met})
     return pd.DataFrame(table).set_index("model"), out, model
 
 
 def forecast_future(daily: pd.DataFrame, horizon: int = 28, seed: int = 42) -> tuple[pd.DataFrame, LightGBMGlobal]:
-    """Refit on all data and forecast `horizon` days beyond the last observation."""
+    """Fit and calibrate on observed history and forecast `horizon` days beyond the last observation."""
     origin = daily.index[-1]
-    model = LightGBMGlobal(horizon=horizon, seed=seed).fit(daily, train_end=origin)
+    model = fit_calibrated(daily, origin, horizon, seed)
     return model.predict(daily, origin), model

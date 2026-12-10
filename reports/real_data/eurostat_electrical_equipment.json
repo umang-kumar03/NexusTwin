@@ -1,0 +1,28 @@
+{
+  "source": "https://raw.githubusercontent.com/vincentarelbundock/Rdatasets/cc03c29690889dbe83089f5206e2422db8c3f71f/csv/fpp2/elecequip.csv",
+  "sha256": "ef19e11be33838fe182d52a7d63fb82eb304dd1ff4f190f9a154d5b08c3143f0",
+  "observations": 195,
+  "held_out_months": 24,
+  "held_out_first": "2010-04-01",
+  "held_out_last": "2012-03-01",
+  "metrics": [
+    {
+      "model": "seasonal_naive_12",
+      "MAE": 7.614166666666667,
+      "RMSE": 8.872170910587029,
+      "WAPE": 0.0819700809653038
+    },
+    {
+      "model": "previous_month",
+      "MAE": 9.200833333333335,
+      "RMSE": 10.938484812806571,
+      "WAPE": 0.09905129297777382
+    },
+    {
+      "model": "hist_gradient_boosting",
+      "MAE": 3.879409274631058,
+      "RMSE": 4.531049122573331,
+      "WAPE": 0.0417636632162493
+    }
+  ]
+}

@@ -1,9 +1,7 @@
 """Multi-agent enterprise intelligence: a bounded, deterministic agent graph.
 
-Orchestration design (documented choice): a small explicit state graph rather than
-LangGraph. Reasons: (1) the core must run offline with no LLM, (2) deterministic agents
-make the loop unit-testable, (3) the node/edge structure maps 1:1 onto a LangGraph
-StateGraph if an LLM-backed variant is added later (see docs/agents.md).
+LangGraph executes the deterministic stages locally. The same stages have a
+sequential fallback for installations without LangGraph.
 
 Graph:  observe -> detect -> propose -> resolve_conflicts -> simulate -> optimize
         -> governance_check -> supervisor_decision -> approval_request   (END)
@@ -14,9 +12,10 @@ Agents never approve or execute: the workflow ends with a human approval request
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import Any
+from typing import Any, Literal, TypedDict
 
 import numpy as np
+from pydantic import BaseModel, ConfigDict, Field, FiniteFloat
 
 from omnitwin.agents.messages import AgentMessage, Evidence
 from omnitwin.agents.tools import ToolRegistry
@@ -52,6 +51,39 @@ AGENTS: dict[str, dict[str, Any]] = {
 }
 
 
+class RecommendationLevers(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    discount: FiniteFloat = Field(ge=0, le=0.7)
+    marketing_multiplier: FiniteFloat = Field(ge=0, le=5)
+    safety_stock_factor: FiniteFloat = Field(ge=0.3, le=3)
+    delivery_capacity_multiplier: FiniteFloat = Field(ge=0, le=5)
+
+
+class RecommendationMetrics(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    exp_profit: FiniteFloat
+    p05_profit: FiniteFloat
+    fill_rate: FiniteFloat = Field(ge=0, le=1)
+    stockout_rate: FiniteFloat = Field(ge=0, le=1)
+    on_time_rate: FiniteFloat = Field(ge=0, le=1)
+    status_quo_profit: FiniteFloat
+
+
+class Recommendation(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    levers: RecommendationLevers
+    expected: RecommendationMetrics
+    explanation: list[str]
+    conflicts_resolved: list[str]
+
+
+class WorkflowState(TypedDict, total=False):
+    recommendation: Recommendation | None
+
+
 @dataclass
 class WarRoomResult:
     messages: list[AgentMessage]
@@ -60,6 +92,7 @@ class WarRoomResult:
     decision_id: str | None
     status: str
     conflicts: list[str] = field(default_factory=list)
+    backend: str = "sequential"
 
 
 class EnterpriseAgentGraph:
@@ -72,9 +105,12 @@ class EnterpriseAgentGraph:
         timeout_s: float | None = None,
         risk_aversion: float = 0.5,
         context: ScenarioConfig | None = None,
+        backend: Literal["langgraph", "sequential"] = "langgraph",
     ):
         g = platform.cfg["governance"]
         self.p = platform
+        self.backend = backend
+        self.active_backend = "sequential"
         self.constraints = constraints or Constraints()
         self.risk_aversion = risk_aversion
         self.objective_note = objective_note
@@ -388,20 +424,50 @@ class EnterpriseAgentGraph:
         )
         return rec
 
-    # ------------------------------------------------------------------ run
+    def _recommendation(self, _state: WorkflowState) -> WorkflowState:
+        rec = self.supervisor_decision()
+        return {"recommendation": Recommendation.model_validate(rec) if rec else None}
+
+    def _workflow(self) -> Recommendation | None:
+        stages = (self.observe, self.detect, self.propose, self.resolve_conflicts, self.optimize, self.governance_check)
+        if self.backend == "langgraph":
+            try:
+                from langgraph.graph import END, START, StateGraph
+                from langsmith import tracing_context
+            except ImportError:
+                pass
+            else:
+
+                def wrap_stage(stage):
+                    def execute(_state: WorkflowState) -> WorkflowState:
+                        stage()
+                        return {}
+
+                    return execute
+
+                workflow = StateGraph(WorkflowState)
+                previous = START
+                for stage in stages:
+                    workflow.add_node(stage.__name__, wrap_stage(stage))
+                    workflow.add_edge(previous, stage.__name__)
+                    previous = stage.__name__
+                workflow.add_node("supervisor", self._recommendation)
+                workflow.add_edge(previous, "supervisor")
+                workflow.add_edge("supervisor", END)
+                self.active_backend = "langgraph"
+                with tracing_context(enabled=False):
+                    end_state = workflow.compile().invoke({})
+                return end_state.get("recommendation")
+
+        for stage in stages:
+            stage()
+        return self._recommendation({}).get("recommendation")
+
     def run(self, submit_for_approval: bool = True) -> WarRoomResult:
         status, rec, did = "completed", None, None
         try:
-            for node in (
-                self.observe,
-                self.detect,
-                self.propose,
-                self.resolve_conflicts,
-                self.optimize,
-                self.governance_check,
-            ):
-                node()
-            rec = self.supervisor_decision()
+            recommendation = self._workflow()
+            rec = recommendation.model_dump() if recommendation else None
             if rec and submit_for_approval:
                 did = self.p.gov.propose(
                     "War-room recommended strategy",
@@ -424,7 +490,9 @@ class EnterpriseAgentGraph:
         except Exception as exc:  # safe failure: never leave a half-made decision
             status = f"failed: {exc.__class__.__name__}: {exc}"
             self._say("Governance", "error", f"Agent loop failed safely: {exc}", confidence=1.0)
-        return WarRoomResult(self.msgs, self.tools.trace, rec, did, status, self.state.get("conflicts", []))
+        return WarRoomResult(
+            self.msgs, self.tools.trace, rec, did, status, self.state.get("conflicts", []), self.active_backend
+        )
 
 
 def summarize_numbers(values: list[float]) -> str:

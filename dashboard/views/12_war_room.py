@@ -42,6 +42,7 @@ r = st.session_state.get("war")
 if r is None:
     st.info("Convene the war room to watch the agents collaborate.")
     st.stop()
+st.caption(f"Orchestration: {r.backend}")
 ok = r.status == "completed"
 (st.success if ok else st.error)(
     f"Status: {r.status}" + (f" · decision **{r.decision_id}** awaiting human approval" if r.decision_id else "")

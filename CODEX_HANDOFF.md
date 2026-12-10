@@ -12,7 +12,7 @@ NexusTwin: an open, laptop-scale enterprise digital twin for an e-commerce busin
 See ARCHITECTURE.md › Package map and `FILE_MANIFEST.json`. Deviations from the brief's suggested tree: `platform.py` facade added; department code in `<dept>/analytics.py`; `dashboard/views/` instead of `pages/`; `simulation/` and `benchmarks/` folders exist but logic lives in `src/` and `scripts/run_benchmarks.py`.
 
 ## Implemented / unimplemented
-See `IMPLEMENTATION_STATUS.md` (✅/🟡/❌ per engine). Not implemented: LangGraph/LLM planner, SHAP, Alembic, MLflow, Kafka/Spark/Airflow/K8s, extra datasets, automatic retraining triggers, OIDC.
+See `IMPLEMENTATION_STATUS.md` (✅/🟡/❌ per engine). Open gaps include an identity provider, migrations, experiment-tracking integration, automatic retraining triggers and authorized access to M5 and DataCo.
 
 ## Commands
 ```bash
@@ -53,7 +53,7 @@ See `KNOWN_ISSUES.md`.
 git remote add origin https://github.com/<owner>/NexusTwin.git
 git push -u origin main
 ```
-The local repository already has the project history. Use the commands above after an authorized private repository exists and the GitHub integration has write access.
+NexusTwin is already published in the authorized public repository. Use the existing remote and preserve its history.
 
 `artifacts/` is git-ignored: CI regenerates DB and models. Do not commit Olist CSVs (licence: CC BY-NC-SA; size).
 
@@ -64,10 +64,10 @@ The local repository already has the project history. Use the commands above aft
 2 vCPU, ~1.5 GB RAM, no GPU; persistent volume for `artifacts/`; replace demo auth before public exposure. See DEPLOYMENT.md.
 
 ## Remaining development tasks (prioritised)
-1. Run CI on GitHub; fix any environment drift.
-2. Real Olist run; regenerate `reports/` and update README numbers from `reports/benchmarks/benchmark.json`.
+1. Maintain the published CI baseline and review changes on a branch.
+2. Extend out-of-time Olist validation across geography and season.
 3. Dual-sourcing / emergency-procurement lever (benchmark shows the gap).
 4. Regional transit model; automatic parameter calibration against history.
 5. OIDC authentication; Postgres as compose default; Alembic.
-6. SHAP explanations; MLflow tracking; drift-triggered retraining job.
-7. Optional LLM planner node (LangGraph) over `ToolRegistry`; MCP tool server.
+6. Extend TreeSHAP beyond the forecast point model and design reviewable retraining alerts.
+7. Evaluate whether any planner adds measurable benefit over deterministic LangGraph stages.

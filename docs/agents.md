@@ -1,6 +1,6 @@
 # Multi-agent design
 
-**Why not LangGraph (yet):** the brief requires an offline core with no paid AI service and testable behaviour. NexusTwin's agents are deterministic policies that call approved tools; orchestration is an explicit node sequence with a shared state dict, a step/time budget and safe failure. Each node maps 1:1 to a LangGraph `StateGraph` node, so an LLM-backed variant can be added without changing tools, permissions or messages.
+**Execution:** LangGraph's local StateGraph runs the bounded deterministic stages with tracing disabled. The same stages run in sequence when LangGraph is unavailable. Recommendations pass explicit lever and metric validation before the human approval request. Both paths use identical ToolRegistry permissions, budgets and audit events.
 
 ```mermaid
 flowchart LR

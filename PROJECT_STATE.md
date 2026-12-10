@@ -3,7 +3,7 @@
 _Last updated: 2026-12-10 · version 0.1.0_
 
 ## Completed phases
-0 research ✅ · 1 foundation/config/DB ✅ · 2 ingestion/validation/EDA ✅ (synthetic) · 3 BI & ML ✅ · 4 forecasting & evaluation ✅ · 5 dependency graph & process mining ✅ · 6 digital twin ✅ · 7 crisis & scenarios ✅ · 8 optimisation ✅ · 9 agents & assistant ✅ · 10 FastAPI ✅ · 11 Streamlit (16 pages) ✅ · 12 governance/monitoring/MLOps ✅ · 13 tests & benchmarks ✅ · 14 docs & packaging ✅ (Docker/CI written, not executed)
+0 research ✅ · 1 foundation/config/DB ✅ · 2 ingestion/validation/EDA ✅ (synthetic) · 3 BI & ML ✅ · 4 forecasting & evaluation ✅ · 5 dependency graph & process mining ✅ · 6 digital twin ✅ · 7 crisis & scenarios ✅ · 8 optimisation ✅ · 9 agents & assistant ✅ · 10 FastAPI ✅ · 11 Streamlit (16 pages) ✅ · 12 governance/monitoring/MLOps ✅ · 13 tests & benchmarks ✅ · 14 docs & packaging ✅ (published baseline Docker and hosted CI passed)
 
 ## Current phase
 NexusTwin continues the v0.1.0 Git history in the authorized existing repository. Independent Olist and U.S. retail experiments, the enterprise dataset selector, the monthly data upload, and PostgreSQL verification are recorded in FINAL_VERIFICATION_REPORT.md.
@@ -32,10 +32,10 @@ See TEST_RESULTS.md for the independently executed checks. The supplied research
 - PM4Py is AGPL-3.0; Kaggle/UCI blocked in sandbox.
 
 ## Outstanding issues
-KNOWN_ISSUES.md items 1-17 (top: real data run, dual-sourcing lever, delivery calibration, demo auth, hosted CI pending).
+Current gaps include regional delivery calibration, interval coverage under shift, dual sourcing, demo authentication and authorized hosting.
 
 ## Next actions (in order)
-1. Create GitHub repo, push, run CI (`.github/workflows/ci.yml`).
+1. Continue from the published repository and verify changes before merging.
 2. Run the real-data workflow in a separate private deployment with Kaggle access. Rebuild its database and models and capture a new benchmark report.
 3. Implement dual-sourcing lever in `digital_twin/engine.py` (+ ScenarioConfig field, optimiser search space, invariant tests).
 4. Regional transit-time model; re-check benchmark §7.

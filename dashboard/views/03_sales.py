@@ -36,7 +36,9 @@ with c2:
             hist=hist.tail(hist_days),
         )
     )
-st.caption("P10-P90 bands from quantile LightGBM models. Summing per-category bands overstates total-level width.")
+st.caption(
+    "Category bands use LightGBM quantiles with historical calibration when enough history is available. The sum of category bands is illustrative."
+)
 
 st.markdown("#### Forecast model performance (chronological backtest, last 56 days held out)")
 bt = p.backtest_table()

@@ -164,7 +164,7 @@ def simulate(req: SimRequest, c: Caller = Depends(caller)):
 @app.post("/compare")
 def compare_endpoint(req: SimRequest, c: Caller = Depends(caller)):
     guard(c, Permission.RUN_SIMULATION)
-    r = platform().compare_to_baseline(req.scenario, req.n_runs)
+    r = platform().compare_to_baseline(req.scenario, req.n_runs, seed=req.seed)
     return {
         "comparison": r["comparison"].reset_index().to_dict("records"),
         "health": r["health"],
@@ -238,6 +238,7 @@ def run_agents(c: Caller = Depends(caller)):
     return {
         "status": r.status,
         "decision_id": r.decision_id,
+        "backend": r.backend,
         "recommendation": r.recommendation,
         "messages": [m.model_dump() for m in r.messages],
         "tool_trace": [t.model_dump() for t in r.trace],

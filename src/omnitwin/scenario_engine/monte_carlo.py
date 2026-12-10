@@ -69,9 +69,12 @@ def run_monte_carlo(
     runs = pd.DataFrame(rows)
     stack = np.stack([d.values for d in dailies])
     idx, cols = dailies[0].index, dailies[0].columns
-    mean = pd.DataFrame(np.nanmean(stack, axis=0), index=idx, columns=cols)
-    p10 = pd.DataFrame(np.nanquantile(stack, 0.10, axis=0), index=idx, columns=cols)
-    p90 = pd.DataFrame(np.nanquantile(stack, 0.90, axis=0), index=idx, columns=cols)
+    flat = stack.reshape(n_runs, -1)
+    present = ~np.isnan(flat).all(axis=0)
+    moments = np.full((3, flat.shape[1]), np.nan)
+    moments[0, present] = np.nanmean(flat[:, present], axis=0)
+    moments[1:, present] = np.nanquantile(flat[:, present], [0.10, 0.90], axis=0)
+    mean, p10, p90 = (pd.DataFrame(values.reshape(len(idx), len(cols)), index=idx, columns=cols) for values in moments)
     cat = pd.concat(cats).groupby(level=0).mean(numeric_only=True)
     return MonteCarloResult(scenario, runs, mean, p10, p90, cat, seeds)
 

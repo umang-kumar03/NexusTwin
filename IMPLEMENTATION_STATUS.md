@@ -17,7 +17,7 @@ Legend: ✅ implemented + tested · 🟡 implemented, partial or untested · ❌
 | 11 Crisis prediction (incl. multiple simultaneous, data-pipeline failure) | ✅/🟡 | pipeline failure = rule-based health check |
 | 12 Scenario engine (all brief levers, CRN, distributions, save/compare) | ✅ | |
 | 13 Optimisation (multi-objective, constraints, trade-offs) | ✅ | |
-| 14 Multi-agent (11 agents) | ✅ | deterministic; LangGraph/LLM planner ❌ |
+| 14 Multi-agent (11 agents) | ✅ | LangGraph with deterministic tools, validated recommendations and sequential offline fallback |
 | 15 Closed loop observe→…→learn | 🟡 | "learn from feedback" = registry retraining + expected-vs-sandbox comparison; no automatic policy learning |
 | 16 Governance & safety | ✅ | auth is demo-grade |
 | 17 Continuous learning / self-healing | 🟡 | drift, validated promotion, rollback ✅; automatic retraining triggers ❌ |
@@ -25,10 +25,10 @@ Legend: ✅ implemented + tested · 🟡 implemented, partial or untested · ❌
 | Streamlit (16 pages) | ✅ | dark theme default, light via settings |
 | Tests | ✅ | Independent results in TEST_RESULTS.md |
 | Benchmarks + ablations | ✅ | simulated |
-| Docker / compose / CI | 🟡 | Hosted CI pending private GitHub access. See TEST_RESULTS.md for local checks. |
+| Docker / compose / CI | 🟡 | Published baseline passed hosted CI, including Docker. See TEST_RESULTS.md for follow-up checks. |
 | Alembic migrations | ❌ | plain SQL migration 0001 provided |
 | MLflow, Kafka, Spark, Airflow, K8s | ❌ | optional per brief |
-| SHAP | ❌ | gain importance shown |
-| Additional datasets (M5, DataCo, BPI…) | ❌ | documented only |
+| SHAP | ✅ | Exact LightGBM TreeSHAP for demand point forecasts |
+| Additional datasets | 🟡 | U.S. retail and Eurostat electrical-equipment benchmarks. M5 and DataCo remain blocked. |
 
 The local integration uses Python 3.13 and SQLite. Interactive SQL requires SQLite. The CI workflow now checks formatting, lint, dependencies, tests, and Docker service startup. See TEST_RESULTS.md for executed checks.

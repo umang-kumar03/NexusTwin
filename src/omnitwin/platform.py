@@ -27,6 +27,7 @@ from omnitwin.digital_twin.scenario import ScenarioConfig
 from omnitwin.finance import analytics as fin
 from omnitwin.forecasting.models import forecast_future, rolling_backtest
 from omnitwin.governance.rbac import Permission, require
+from omnitwin.monitoring.drift import delivery_performance_windows
 from omnitwin.governance.sql_guard import validate_readonly_sql
 from omnitwin.governance.store import GovernanceStore
 from omnitwin.inventory import analytics as inv
@@ -176,14 +177,26 @@ class OmniTwinPlatform:
         return m
 
     @cached_property
+    def _future_forecast_fit(self):
+        return forecast_future(self.data.daily_cat, int(self.cfg["forecasting"]["horizon_days"]), self.seed)
+
+    @property
     def future_forecast(self) -> pd.DataFrame:
-        fc, _ = forecast_future(self.data.daily_cat, int(self.cfg["forecasting"]["horizon_days"]), self.seed)
-        return fc
+        return self._future_forecast_fit[0]
+
+    def forecast_explanation(self, category: str, horizon_day: int) -> pd.Series:
+        daily = self.data.daily_cat
+        return self._future_forecast_fit[1].explain(daily, daily.index[-1], category, horizon_day)
+
+    def delivery_monitoring(self) -> pd.DataFrame:
+        return delivery_performance_windows(self.delay_model.test_frame)
 
     def backtest_table(self) -> pd.DataFrame:
         p = self.artifacts / "forecast_backtest.csv"
         if p.exists():
-            return pd.read_csv(p, index_col=0)
+            saved = pd.read_csv(p, index_col=0)
+            if "coverage_raw_80" in saved:
+                return saved
         table, _, _ = rolling_backtest(self.data.daily_cat, seed=self.seed)
         return table
 
@@ -229,11 +242,17 @@ class OmniTwinPlatform:
         return self.simulate(ScenarioConfig(name="baseline", horizon_days=horizon), n_runs)
 
     def compare_to_baseline(
-        self, scenario: ScenarioConfig, n_runs: int | None = None, base_scenario: ScenarioConfig | None = None
+        self,
+        scenario: ScenarioConfig,
+        n_runs: int | None = None,
+        base_scenario: ScenarioConfig | None = None,
+        *,
+        seed: int | None = None,
     ) -> dict:
         base_scenario = base_scenario or ScenarioConfig(name="baseline", horizon_days=scenario.horizon_days)
-        base = self.simulate(base_scenario, n_runs)
-        alt = self.simulate(scenario, n_runs)
+        paired_seed = self.seed if seed is None else seed
+        base = self.simulate(base_scenario, n_runs, paired_seed)
+        alt = self.simulate(scenario, n_runs, paired_seed)
         cmp_ = compare(base, alt)
         b, a = base.runs.mean(numeric_only=True), alt.runs.mean(numeric_only=True)
         health = department_health(a, b)
