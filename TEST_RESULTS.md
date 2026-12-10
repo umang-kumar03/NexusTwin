@@ -23,7 +23,7 @@ The suite emitted one Starlette TestClient deprecation warning and four NumPy wa
 
 ## Verification gaps
 
-GitHub Actions and a hosted Streamlit Community Cloud deployment require an authorized repository. Real Olist input, a live LLM provider, and production identity integration were outside this synthetic offline run.
+A hosted Streamlit Community Cloud deployment remains unverified. Real Olist input, a live LLM provider, and production identity integration were outside this synthetic offline run.
 
 ## Batch benchmark and live backend
 
@@ -33,4 +33,6 @@ GitHub Actions and a hosted Streamlit Community Cloud deployment require an auth
 ## Themes and container checks
 
 - Chromium confirmed the configured light and dark palettes under the respective browser preferences and switched between light and dark using the toolbar controls.
-- Docker Compose validated the default configuration and the Docker image built successfully. The Cloud Docker daemon uses the VFS storage driver and exhausted available disk while creating the application containers. Container startup and the optional PostgreSQL profile remain unverified. The CI Docker job is configured to test default Compose startup in GitHub.
+- Docker Compose validated the default configuration and the Docker image built successfully. The Cloud Docker daemon uses the VFS storage driver and exhausted available disk while creating the application containers. The [GitHub Docker job](https://github.com/umang-kumar03/NexusTwin/actions/runs/48547331633) verified default Compose startup, Streamlit health, FastAPI health, and the KPI endpoint. The optional PostgreSQL profile remains unverified.
+
+The initial GitHub dependency audit flagged vulnerabilities in the runner's bundled pip 25.0.1. The audit environment and Docker image now install pip 26.3.1.

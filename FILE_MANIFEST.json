@@ -29,8 +29,8 @@
     },
     {
       "path": ".github/workflows/ci.yml",
-      "bytes": 1816,
-      "sha256": "c735fd39e4b50842",
+      "bytes": 1904,
+      "sha256": "ffef8079d2043557",
       "role": "ci"
     },
     {
@@ -65,8 +65,8 @@
     },
     {
       "path": "CODEX_HANDOFF.md",
-      "bytes": 1853,
-      "sha256": "b969ab67abde7d58",
+      "bytes": 1899,
+      "sha256": "d68efd42fe414d1f",
       "role": "root"
     },
     {
@@ -77,20 +77,20 @@
     },
     {
       "path": "Dockerfile",
-      "bytes": 676,
-      "sha256": "82851529b0d5cf4e",
+      "bytes": 742,
+      "sha256": "c502e982e43535d6",
       "role": "root"
     },
     {
       "path": "IMPLEMENTATION_STATUS.md",
-      "bytes": 2557,
-      "sha256": "1b329f17ab62d9e7",
+      "bytes": 2515,
+      "sha256": "1d61dace97a3050d",
       "role": "root"
     },
     {
       "path": "KNOWN_ISSUES.md",
-      "bytes": 1957,
-      "sha256": "4972f0ca13493c24",
+      "bytes": 1905,
+      "sha256": "9e76d587f5cd21d8",
       "role": "root"
     },
     {
@@ -119,14 +119,14 @@
     },
     {
       "path": "RELEASE_NOTES.md",
-      "bytes": 970,
-      "sha256": "09f7dc169f25bd4a",
+      "bytes": 917,
+      "sha256": "91542c0f38bca230",
       "role": "root"
     },
     {
       "path": "TEST_RESULTS.md",
-      "bytes": 3676,
-      "sha256": "1fdd44732818b67c",
+      "bytes": 3890,
+      "sha256": "54afee00dd3794bd",
       "role": "root"
     },
     {

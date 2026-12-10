@@ -25,7 +25,7 @@ Legend: ✅ implemented + tested · 🟡 implemented, partial or untested · ❌
 | Streamlit (16 pages) | ✅ | light and dark palettes with browser preference |
 | Tests | ✅ | 87 passing. See TEST_RESULTS.md. |
 | Benchmarks + ablations | ✅ | simulated |
-| Docker / Compose / CI | 🟡 | local image build and Compose config passed. Runtime verification blocked by VFS disk exhaustion. GitHub Actions pending repository access. |
+| Docker / Compose / CI | ✅ | GitHub verified default Compose startup and both services. Optional PostgreSQL remains unverified. |
 | Alembic migrations | ❌ | plain SQL migration 0001 provided |
 | MLflow, Kafka, Spark, Airflow, K8s | ❌ | optional per brief |
 | SHAP | ❌ | gain importance shown |

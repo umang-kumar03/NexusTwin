@@ -6,4 +6,4 @@
 - Added CI for formatting, linting, tests, dependency auditing and Compose smoke tests. The Compose demo binds to loopback and prepares its database and models before starting.
 - Retained the MIT code license and kept PM4Py optional under AGPL-3.0. Generated datasets, model artifacts and raw Olist files stay outside Git.
 
-See TEST_RESULTS.md for execution details and KNOWN_ISSUES.md for remaining limitations. A local Git tag marks this release. GitHub can host a matching private release once the repository is available.
+See TEST_RESULTS.md for execution details and KNOWN_ISSUES.md for remaining limitations. The release tracks NexusTwin's dedicated `omnitwin` branch.

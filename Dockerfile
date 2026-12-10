@@ -8,6 +8,7 @@ RUN --mount=type=secret,id=ci_ca \
     && apt-get update \
     && apt-get install -y --no-install-recommends libgomp1 \
     && rm -rf /var/lib/apt/lists/* \
+    && python -m pip install --no-compile --upgrade pip==26.3.1 \
     && pip install --no-compile -e . "psycopg[binary]>=3.1,<4" \
     && useradd -m omni \
     && install -d -o omni -g omni artifacts data/sample data/synthetic data/processed

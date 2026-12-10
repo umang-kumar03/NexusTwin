@@ -23,4 +23,4 @@ python scripts/build_manifest.py
 docker compose up --build --wait --wait-timeout 300
 ```
 
-Keep the handoff, project state, implementation status, test report and manifest in sync when integrating new work. Branch from `main` for changes, verify checks before merging, and tag release commits with their version. Add a GitHub release from the corresponding tag on the authorized private repository, using RELEASE_NOTES.md for the release body. Use DEPLOYMENT.md for hosting and configuration details.
+Keep the handoff, project state, implementation status, test report and manifest in sync when integrating new work. Branch from `omnitwin` for changes, verify checks before merging, and tag release commits with their version. Add a GitHub release from the corresponding tag in the NexusTwin repository without marking it the repository's latest release, using RELEASE_NOTES.md for the release body. Use DEPLOYMENT.md for hosting and configuration details.
