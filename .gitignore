@@ -10,3 +10,6 @@ data/processed/*
 *.egg-info/
 .DS_Store
 reports/junit.xml
+.ruff_cache/
+.env.*
+!.env.example

@@ -21,15 +21,38 @@ class Permission(str, Enum):
 
 ROLE_PERMISSIONS: dict[str, set[Permission]] = {
     "viewer": {Permission.READ_KPIS},
-    "analyst": {Permission.READ_KPIS, Permission.READ_DATA, Permission.RUN_SQL_READONLY, Permission.RUN_FORECAST,
-                Permission.RUN_SIMULATION, Permission.RUN_OPTIMIZATION, Permission.PROPOSE_DECISION},
-    "manager": {Permission.READ_KPIS, Permission.READ_DATA, Permission.RUN_SQL_READONLY, Permission.RUN_FORECAST,
-                Permission.RUN_SIMULATION, Permission.RUN_OPTIMIZATION, Permission.PROPOSE_DECISION,
-                Permission.APPROVE_DECISION, Permission.EXECUTE_SANDBOX, Permission.VIEW_AUDIT},
+    "analyst": {
+        Permission.READ_KPIS,
+        Permission.READ_DATA,
+        Permission.RUN_SQL_READONLY,
+        Permission.RUN_FORECAST,
+        Permission.RUN_SIMULATION,
+        Permission.RUN_OPTIMIZATION,
+        Permission.PROPOSE_DECISION,
+    },
+    "manager": {
+        Permission.READ_KPIS,
+        Permission.READ_DATA,
+        Permission.RUN_SQL_READONLY,
+        Permission.RUN_FORECAST,
+        Permission.RUN_SIMULATION,
+        Permission.RUN_OPTIMIZATION,
+        Permission.PROPOSE_DECISION,
+        Permission.APPROVE_DECISION,
+        Permission.EXECUTE_SANDBOX,
+        Permission.VIEW_AUDIT,
+    },
     "admin": set(Permission),
     # AI agents can analyse, simulate and PROPOSE; they can never approve or execute.
-    "agent": {Permission.READ_KPIS, Permission.READ_DATA, Permission.RUN_SQL_READONLY, Permission.RUN_FORECAST,
-              Permission.RUN_SIMULATION, Permission.RUN_OPTIMIZATION, Permission.PROPOSE_DECISION},
+    "agent": {
+        Permission.READ_KPIS,
+        Permission.READ_DATA,
+        Permission.RUN_SQL_READONLY,
+        Permission.RUN_FORECAST,
+        Permission.RUN_SIMULATION,
+        Permission.RUN_OPTIMIZATION,
+        Permission.PROPOSE_DECISION,
+    },
 }
 
 

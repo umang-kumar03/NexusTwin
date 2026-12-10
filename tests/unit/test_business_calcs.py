@@ -5,8 +5,12 @@ import pytest
 from omnitwin.customers.analytics import lexicon_sentiment, rfm, segment
 from omnitwin.finance.analytics import pnl, revenue_at_risk
 from omnitwin.inventory.analytics import eoq, policy_table, safety_stock, stockout_probability, supplier_dependency
-from omnitwin.marketing.analytics import (allocate_budget, breakeven_discount, discount_demand_multiplier,
-                                          marketing_demand_multiplier)
+from omnitwin.marketing.analytics import (
+    allocate_budget,
+    breakeven_discount,
+    discount_demand_multiplier,
+    marketing_demand_multiplier,
+)
 from omnitwin.optimization.optimizer import optimize_inventory_lp
 
 
@@ -48,13 +52,16 @@ def test_marketing_response_curves():
     assert discount_demand_multiplier(0.0) == 1.0
     assert discount_demand_multiplier(0.3, -1.6) > 1.0
     assert marketing_demand_multiplier(0.0) == 1.0
-    assert marketing_demand_multiplier(0.2) - marketing_demand_multiplier(0.1) < \
-        marketing_demand_multiplier(0.1) - marketing_demand_multiplier(0.0)  # diminishing returns
+    assert marketing_demand_multiplier(0.2) - marketing_demand_multiplier(0.1) < marketing_demand_multiplier(
+        0.1
+    ) - marketing_demand_multiplier(0.0)  # diminishing returns
     assert breakeven_discount(0.9, -1.6) < breakeven_discount(0.3, -3.0)
 
 
 def test_budget_allocation_spends_exactly_the_budget():
-    cats = pd.DataFrame({"category": ["a", "b", "c"], "daily_revenue": [1000, 500, 100], "margin_rate": [.4, .4, .4]})
+    cats = pd.DataFrame(
+        {"category": ["a", "b", "c"], "daily_revenue": [1000, 500, 100], "margin_rate": [0.4, 0.4, 0.4]}
+    )
     out = allocate_budget(cats, 200, steps=40)
     assert np.isclose(out.allocated_budget.sum(), 200)
     assert out.set_index("category").allocated_budget["a"] >= out.set_index("category").allocated_budget["c"]

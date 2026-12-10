@@ -4,7 +4,7 @@
 ```bash
 pip install -r requirements-dev.txt && pip install -e .
 python scripts/initialize_database.py && python scripts/train_models.py
-pytest                        # must stay green (83 tests); `pytest -m "not slow"` for a fast loop
+pytest                        # must stay green; `pytest -m "not slow"` for a fast loop
 ```
 
 ## Rules
@@ -18,4 +18,4 @@ pytest                        # must stay green (83 tests); `pytest -m "not slow
 - Regenerate reports with `python scripts/run_benchmarks.py`; never edit numbers in reports by hand.
 
 ## Style
-Python ≥ 3.10, type hints, docstrings on public functions, `ruff` clean, line length 120.
+Python 3.13, type hints, docstrings on public functions, `ruff` clean, line length 120.

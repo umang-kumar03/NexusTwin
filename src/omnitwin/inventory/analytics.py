@@ -16,7 +16,7 @@ from omnitwin.data_engineering.enterprise_generator import EnterpriseParams
 def safety_stock(mu_d: float, sd_d: float, lead_mean: float, lead_sd: float, service: float) -> float:
     """SS = z * sqrt(L * sd_d^2 + mu_d^2 * sd_L^2) (demand and lead-time uncertainty)."""
     z = stats.norm.ppf(service)
-    return float(z * np.sqrt(lead_mean * sd_d ** 2 + (mu_d ** 2) * lead_sd ** 2))
+    return float(z * np.sqrt(lead_mean * sd_d**2 + (mu_d**2) * lead_sd**2))
 
 
 def eoq(annual_demand: float, order_cost: float, unit_holding_cost_year: float) -> float:
@@ -29,8 +29,13 @@ def stockout_probability(stock: float, mu: float, sd: float, days: float) -> flo
     return float(1 - stats.norm.cdf(stock, m, s))
 
 
-def policy_table(ent: EnterpriseParams, forecast: pd.DataFrame | None = None, service: float = 0.95,
-                 order_cost: float = 150.0, stock_override: dict[str, float] | None = None) -> pd.DataFrame:
+def policy_table(
+    ent: EnterpriseParams,
+    forecast: pd.DataFrame | None = None,
+    service: float = 0.95,
+    order_cost: float = 150.0,
+    stock_override: dict[str, float] | None = None,
+) -> pd.DataFrame:
     rows = []
     for c in ent.categories:
         mu = c.base_daily_demand
@@ -46,11 +51,22 @@ def policy_table(ent: EnterpriseParams, forecast: pd.DataFrame | None = None, se
         q = eoq(mu * 365, order_cost, c.unit_price * c.unit_cost_ratio * c.holding_cost_rate * 365)
         cover = stock / max(mu, 1e-9)
         p_so = stockout_probability(stock, mu, sd, c.lead_time_mean)
-        status = ("REORDER NOW" if stock <= rop else "OVERSTOCK" if cover > 60 else "HEALTHY")
-        rows.append({"category": c.category, "supplier": c.supplier, "forecast_daily": mu, "stock": stock,
-                     "days_of_cover": cover, "safety_stock": ss, "reorder_point": rop, "eoq": q,
-                     "stockout_prob_lead_time": p_so, "status": status,
-                     "recommended_order_qty": max(rop + q - stock, 0) if stock <= rop else 0.0})
+        status = "REORDER NOW" if stock <= rop else "OVERSTOCK" if cover > 60 else "HEALTHY"
+        rows.append(
+            {
+                "category": c.category,
+                "supplier": c.supplier,
+                "forecast_daily": mu,
+                "stock": stock,
+                "days_of_cover": cover,
+                "safety_stock": ss,
+                "reorder_point": rop,
+                "eoq": q,
+                "stockout_prob_lead_time": p_so,
+                "status": status,
+                "recommended_order_qty": max(rop + q - stock, 0) if stock <= rop else 0.0,
+            }
+        )
     return pd.DataFrame(rows)
 
 
@@ -60,9 +76,15 @@ def supplier_dependency(ent: EnterpriseParams) -> pd.DataFrame:
     rows = []
     for s in ent.suppliers:
         share = sum(rev[c] for c in s.categories) / tot
-        rows.append({"supplier": s.supplier, "categories": len(s.categories), "revenue_share": share,
-                     "failure_rate_per_day": s.failure_rate_per_day, "mean_outage_days": s.mean_outage_days,
-                     "annual_outage_prob": 1 - (1 - s.failure_rate_per_day) ** 365,
-                     "expected_revenue_exposure_per_year": share * tot * 365 * s.failure_rate_per_day
-                     * s.mean_outage_days})
+        rows.append(
+            {
+                "supplier": s.supplier,
+                "categories": len(s.categories),
+                "revenue_share": share,
+                "failure_rate_per_day": s.failure_rate_per_day,
+                "mean_outage_days": s.mean_outage_days,
+                "annual_outage_prob": 1 - (1 - s.failure_rate_per_day) ** 365,
+                "expected_revenue_exposure_per_year": share * tot * 365 * s.failure_rate_per_day * s.mean_outage_days,
+            }
+        )
     return pd.DataFrame(rows).sort_values("revenue_share", ascending=False)

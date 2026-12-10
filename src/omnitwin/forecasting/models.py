@@ -26,8 +26,14 @@ from omnitwin.common.provenance import Provenance
 LAGS = [7, 14, 21, 28]
 
 
-def mae(y, p): return float(np.mean(np.abs(np.asarray(y) - np.asarray(p))))
-def rmse(y, p): return float(np.sqrt(np.mean((np.asarray(y) - np.asarray(p)) ** 2)))
+def mae(y, p):
+    return float(np.mean(np.abs(np.asarray(y) - np.asarray(p))))
+
+
+def rmse(y, p):
+    return float(np.sqrt(np.mean((np.asarray(y) - np.asarray(p)) ** 2)))
+
+
 def wape(y, p):
     y, p = np.asarray(y, float), np.asarray(p, float)
     return float(np.sum(np.abs(y - p)) / max(np.sum(np.abs(y)), 1e-9))
@@ -36,7 +42,7 @@ def wape(y, p):
 @dataclass
 class ForecastResult:
     model: str
-    forecast: pd.DataFrame          # columns: date, category, yhat, lo, hi
+    forecast: pd.DataFrame  # columns: date, category, yhat, lo, hi
     metrics: dict[str, float]
     provenance: str = Provenance.ESTIMATED.value
 
@@ -67,19 +73,42 @@ def make_features(long: pd.DataFrame, origin: pd.Timestamp, horizon: int) -> pd.
         for h in range(1, horizon + 1):
             tgt = origin + pd.Timedelta(days=h)
             same_dow = s.iloc[-7 + ((h - 1) % 7)] if len(s) >= 7 else last7
-            rows.append({
-                "category": cat, "date": tgt, "h": h, "dow": tgt.dayofweek, "month": tgt.month,
-                "doy": tgt.dayofyear, "last7": last7, "last28": last28, "std28": std28,
-                "same_dow_last_week": same_dow, "dow_factor": dow_profile.get(tgt.dayofweek, 1.0),
-                "trend": last7 - last28, "lag364": s.get(tgt - pd.Timedelta(days=364), np.nan),
-            })
+            rows.append(
+                {
+                    "category": cat,
+                    "date": tgt,
+                    "h": h,
+                    "dow": tgt.dayofweek,
+                    "month": tgt.month,
+                    "doy": tgt.dayofyear,
+                    "last7": last7,
+                    "last28": last28,
+                    "std28": std28,
+                    "same_dow_last_week": same_dow,
+                    "dow_factor": dow_profile.get(tgt.dayofweek, 1.0),
+                    "trend": last7 - last28,
+                    "lag364": s.get(tgt - pd.Timedelta(days=364), np.nan),
+                }
+            )
     f = pd.DataFrame(rows)
     f["category"] = f["category"].astype("category")
     return f
 
 
-FEATURES = ["h", "dow", "month", "doy", "last7", "last28", "std28", "same_dow_last_week",
-            "dow_factor", "trend", "lag364", "category"]
+FEATURES = [
+    "h",
+    "dow",
+    "month",
+    "doy",
+    "last7",
+    "last28",
+    "std28",
+    "same_dow_last_week",
+    "dow_factor",
+    "trend",
+    "lag364",
+    "category",
+]
 
 
 class LightGBMGlobal:
@@ -91,8 +120,9 @@ class LightGBMGlobal:
         self.categories: list[str] = []
 
     def _training_set(self, long: pd.DataFrame, train_end: pd.Timestamp) -> pd.DataFrame:
-        origins = pd.date_range(long.date.min() + pd.Timedelta(days=60),
-                                train_end - pd.Timedelta(days=self.horizon), freq="7D")
+        origins = pd.date_range(
+            long.date.min() + pd.Timedelta(days=60), train_end - pd.Timedelta(days=self.horizon), freq="7D"
+        )
         frames = []
         y = long.set_index(["category", "date"]).y
         for o in origins:
@@ -103,16 +133,26 @@ class LightGBMGlobal:
         data["category"] = pd.Categorical(data.category.astype(str), categories=self.categories)
         return data
 
-    def fit(self, daily: pd.DataFrame, train_end: pd.Timestamp) -> "LightGBMGlobal":
+    def fit(self, daily: pd.DataFrame, train_end: pd.Timestamp) -> LightGBMGlobal:
         long = _long(daily)
         self.categories = sorted(long.category.unique())
         data = self._training_set(long, train_end)
-        base = dict(n_estimators=300, learning_rate=0.04, num_leaves=31, min_child_samples=30,
-                    subsample=0.8, subsample_freq=1, colsample_bytree=0.9, random_state=self.seed,
-                    verbose=-1)
-        for name, obj in {"mean": dict(objective="poisson"),
-                          "lo": dict(objective="quantile", alpha=0.1),
-                          "hi": dict(objective="quantile", alpha=0.9)}.items():
+        base = dict(
+            n_estimators=300,
+            learning_rate=0.04,
+            num_leaves=31,
+            min_child_samples=30,
+            subsample=0.8,
+            subsample_freq=1,
+            colsample_bytree=0.9,
+            random_state=self.seed,
+            verbose=-1,
+        )
+        for name, obj in {
+            "mean": dict(objective="poisson"),
+            "lo": dict(objective="quantile", alpha=0.1),
+            "hi": dict(objective="quantile", alpha=0.9),
+        }.items():
             m = lgb.LGBMRegressor(**base, **obj)
             m.fit(data[FEATURES], data["y"])
             self.models[name] = m
@@ -162,16 +202,21 @@ def moving_average(daily: pd.DataFrame, origin: pd.Timestamp, horizon: int, wind
 def evaluate(fc: pd.DataFrame, daily: pd.DataFrame) -> dict[str, float]:
     actual = _long(daily).rename(columns={"y": "actual"})
     m = fc.merge(actual, on=["date", "category"], how="inner")
-    tot_a = m.groupby("date").actual.sum(); tot_p = m.groupby("date").yhat.sum()
+    tot_a = m.groupby("date").actual.sum()
+    tot_p = m.groupby("date").yhat.sum()
     return {
-        "MAE": mae(m.actual, m.yhat), "RMSE": rmse(m.actual, m.yhat), "WAPE": wape(m.actual, m.yhat),
+        "MAE": mae(m.actual, m.yhat),
+        "RMSE": rmse(m.actual, m.yhat),
+        "WAPE": wape(m.actual, m.yhat),
         "coverage_80": float(((m.actual >= m.lo) & (m.actual <= m.hi)).mean()),
-        "total_WAPE": wape(tot_a, tot_p), "n_points": float(len(m)),
+        "total_WAPE": wape(tot_a, tot_p),
+        "n_points": float(len(m)),
     }
 
 
-def rolling_backtest(daily: pd.DataFrame, test_days: int = 56, horizon: int = 28,
-                     seed: int = 42) -> tuple[pd.DataFrame, dict[str, ForecastResult], LightGBMGlobal]:
+def rolling_backtest(
+    daily: pd.DataFrame, test_days: int = 56, horizon: int = 28, seed: int = 42
+) -> tuple[pd.DataFrame, dict[str, ForecastResult], LightGBMGlobal]:
     """Chronological backtest with non-overlapping origins inside the final `test_days`.
 
     The LightGBM model is trained once on data strictly before the first test origin.

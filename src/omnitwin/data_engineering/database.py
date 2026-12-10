@@ -3,13 +3,16 @@
 from __future__ import annotations
 
 import sqlite3
+from contextlib import closing
 from pathlib import Path
+from time import monotonic
 
 import pandas as pd
-from sqlalchemy import create_engine, inspect, text
+from sqlalchemy import create_engine, inspect
 from sqlalchemy.engine import Engine
 
 from omnitwin.common.config import database_url
+from omnitwin.governance.sql_guard import SENSITIVE_TABLES
 
 
 def get_engine(url: str | None = None) -> Engine:
@@ -29,25 +32,29 @@ def list_tables(engine: Engine) -> list[str]:
     return sorted(inspect(engine).get_table_names())
 
 
-def read_only_query(sql: str, url: str | None = None, row_limit: int = 500) -> pd.DataFrame:
-    """Execute an already-validated SELECT against a read-only connection.
+def _authorize_read(action, name, column, database, source):
+    if action == sqlite3.SQLITE_READ:
+        allowed = database in {"main", None} and name.casefold() not in SENSITIVE_TABLES
+    elif action == sqlite3.SQLITE_FUNCTION:
+        allowed = column.casefold() not in {"load_extension", "readfile", "writefile"}
+    else:
+        allowed = action in {sqlite3.SQLITE_SELECT, sqlite3.SQLITE_RECURSIVE}
+    return sqlite3.SQLITE_OK if allowed else sqlite3.SQLITE_DENY
 
-    For SQLite the database file is opened with `mode=ro`, so even a statement that
-    slipped past validation cannot write. For other backends the query runs inside a
-    transaction that is always rolled back.
-    """
+
+def read_only_query(sql: str, url: str | None = None, row_limit: int = 500) -> pd.DataFrame:
+    """Run a validated query in a time- and row-bounded SQLite connection."""
     url = url or database_url()
-    if url.startswith("sqlite:///"):
-        path = Path(url.replace("sqlite:///", "", 1))
-        con = sqlite3.connect(f"file:{path}?mode=ro", uri=True)
-        try:
-            return pd.read_sql_query(sql, con).head(row_limit)
-        finally:
-            con.close()
-    engine = get_engine(url)
-    with engine.connect() as conn:
-        trans = conn.begin()
-        try:
-            return pd.read_sql_query(text(sql), conn).head(row_limit)
-        finally:
-            trans.rollback()
+    if not url.startswith("sqlite:///"):
+        raise ValueError("The interactive SQL tool requires a local SQLite database.")
+    path = Path(url.removeprefix("sqlite:///")).resolve()
+    try:
+        with closing(sqlite3.connect(f"{path.as_uri()}?mode=ro", uri=True)) as con:
+            con.set_authorizer(_authorize_read)
+            deadline = monotonic() + 2
+            con.set_progress_handler(lambda: monotonic() >= deadline, 1000)
+            con.setlimit(sqlite3.SQLITE_LIMIT_LENGTH, 1_000_000)
+            result = con.execute(sql)
+            return pd.DataFrame.from_records(result.fetchmany(row_limit), columns=[c[0] for c in result.description])
+    except sqlite3.DatabaseError as exc:
+        raise ValueError("SQL could not be completed within the read-only query policy.") from exc

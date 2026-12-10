@@ -23,18 +23,24 @@ ACTIVITY_COLUMNS = [
 REFERENCE_SEQUENCE = [a for a, _ in ACTIVITY_COLUMNS]
 
 
-def build_event_log(orders: pd.DataFrame, reviews: pd.DataFrame | None = None, max_cases: int | None = None,
-                    seed: int = 42) -> pd.DataFrame:
+def build_event_log(
+    orders: pd.DataFrame, reviews: pd.DataFrame | None = None, max_cases: int | None = None, seed: int = 42
+) -> pd.DataFrame:
     o = orders.copy()
     if reviews is not None and "review_creation_date" not in o.columns:
-        o = o.merge(reviews[["order_id", "review_creation_date"]].drop_duplicates("order_id"), on="order_id", how="left")
+        o = o.merge(
+            reviews[["order_id", "review_creation_date"]].drop_duplicates("order_id"), on="order_id", how="left"
+        )
     if max_cases and len(o) > max_cases:
         o = o.sample(max_cases, random_state=seed)
     frames = []
     for act, col in ACTIVITY_COLUMNS:
         if col in o.columns:
-            e = o[["order_id", col, "order_status"]].dropna(subset=[col]).rename(
-                columns={"order_id": "case_id", col: "timestamp"})
+            e = (
+                o[["order_id", col, "order_status"]]
+                .dropna(subset=[col])
+                .rename(columns={"order_id": "case_id", col: "timestamp"})
+            )
             e["activity"] = act
             frames.append(e)
     log = pd.concat(frames, ignore_index=True)
@@ -50,8 +56,11 @@ def directly_follows(log: pd.DataFrame) -> pd.DataFrame:
     l2 = l2.dropna(subset=["next_activity"])
     l2["hours"] = (l2.next_ts - l2.timestamp).dt.total_seconds() / 3600
     dfg = l2.groupby(["activity", "next_activity"]).agg(
-        frequency=("case_id", "size"), mean_hours=("hours", "mean"), median_hours=("hours", "median"),
-        p90_hours=("hours", lambda s: s.quantile(0.9)))
+        frequency=("case_id", "size"),
+        mean_hours=("hours", "mean"),
+        median_hours=("hours", "median"),
+        p90_hours=("hours", lambda s: s.quantile(0.9)),
+    )
     return dfg.reset_index().sort_values("frequency", ascending=False)
 
 
@@ -100,11 +109,17 @@ def pm4py_discovery(log: pd.DataFrame, max_cases: int = 3000) -> dict:
     except ImportError:
         return {"available": False, "reason": "pm4py not installed (optional, AGPL-3.0)"}
     cases = log.case_id.drop_duplicates().head(max_cases)
-    df = log[log.case_id.isin(cases)].rename(columns={"case_id": "case:concept:name",
-                                                      "activity": "concept:name", "timestamp": "time:timestamp"})
-    df = pm4py.format_dataframe(df, case_id="case:concept:name", activity_key="concept:name",
-                                timestamp_key="time:timestamp")
+    df = log[log.case_id.isin(cases)].rename(
+        columns={"case_id": "case:concept:name", "activity": "concept:name", "timestamp": "time:timestamp"}
+    )
+    df = pm4py.format_dataframe(
+        df, case_id="case:concept:name", activity_key="concept:name", timestamp_key="time:timestamp"
+    )
     net, im, fm = pm4py.discover_petri_net_inductive(df)
     fit = pm4py.fitness_token_based_replay(df, net, im, fm)
-    return {"available": True, "places": len(net.places), "transitions": len(net.transitions),
-            "fitness": {k: float(v) for k, v in fit.items() if isinstance(v, (int, float, np.floating))}}
+    return {
+        "available": True,
+        "places": len(net.places),
+        "transitions": len(net.transitions),
+        "fitness": {k: float(v) for k, v in fit.items() if isinstance(v, (int, float, np.floating))},
+    }

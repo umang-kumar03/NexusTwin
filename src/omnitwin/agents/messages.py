@@ -6,12 +6,21 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
-MessageType = Literal["finding", "proposal", "objection", "simulation_request", "simulation_result",
-                      "decision", "approval_request", "governance_check", "error"]
+MessageType = Literal[
+    "finding",
+    "proposal",
+    "objection",
+    "simulation_request",
+    "simulation_result",
+    "decision",
+    "approval_request",
+    "governance_check",
+    "error",
+]
 
 
 class Evidence(BaseModel):
-    source: str                      # tool name that produced it
+    source: str  # tool name that produced it
     metric: str
     value: float | str
     provenance: str = "estimated_from_data"

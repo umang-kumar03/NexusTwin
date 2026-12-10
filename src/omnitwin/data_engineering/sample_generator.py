@@ -50,20 +50,59 @@ CATEGORY_SPECS: list[tuple[str, str, float, float, float, float]] = [
 
 # Customer state weights (rough population/e-commerce shares; synthetic assumption).
 STATE_WEIGHTS: dict[str, float] = {
-    "SP": 0.42, "RJ": 0.13, "MG": 0.12, "RS": 0.055, "PR": 0.05, "SC": 0.036, "BA": 0.034,
-    "DF": 0.021, "ES": 0.02, "GO": 0.02, "PE": 0.017, "CE": 0.013, "PA": 0.01, "MT": 0.009,
-    "MA": 0.008, "MS": 0.007, "PB": 0.005, "PI": 0.005, "RN": 0.005, "AL": 0.004, "SE": 0.003,
-    "TO": 0.003, "RO": 0.002, "AM": 0.0015, "AC": 0.0008, "AP": 0.0007, "RR": 0.0005,
+    "SP": 0.42,
+    "RJ": 0.13,
+    "MG": 0.12,
+    "RS": 0.055,
+    "PR": 0.05,
+    "SC": 0.036,
+    "BA": 0.034,
+    "DF": 0.021,
+    "ES": 0.02,
+    "GO": 0.02,
+    "PE": 0.017,
+    "CE": 0.013,
+    "PA": 0.01,
+    "MT": 0.009,
+    "MA": 0.008,
+    "MS": 0.007,
+    "PB": 0.005,
+    "PI": 0.005,
+    "RN": 0.005,
+    "AL": 0.004,
+    "SE": 0.003,
+    "TO": 0.003,
+    "RO": 0.002,
+    "AM": 0.0015,
+    "AC": 0.0008,
+    "AP": 0.0007,
+    "RR": 0.0005,
 }
 SELLER_STATE_WEIGHTS: dict[str, float] = {
-    "SP": 0.60, "PR": 0.11, "MG": 0.08, "SC": 0.06, "RJ": 0.05, "RS": 0.05, "GO": 0.02,
-    "DF": 0.01, "ES": 0.01, "BA": 0.01,
+    "SP": 0.60,
+    "PR": 0.11,
+    "MG": 0.08,
+    "SC": 0.06,
+    "RJ": 0.05,
+    "RS": 0.05,
+    "GO": 0.02,
+    "DF": 0.01,
+    "ES": 0.01,
+    "BA": 0.01,
 }
 
-POSITIVE_COMMENTS = ["produto chegou antes do prazo, recomendo", "otimo produto, muito bom",
-                     "entrega rapida e produto de qualidade", "excelente, superou expectativas"]
-NEGATIVE_COMMENTS = ["produto nao chegou ate agora", "atraso na entrega, pessimo",
-                     "veio com defeito, nao recomendo", "demorou muito, ruim"]
+POSITIVE_COMMENTS = [
+    "produto chegou antes do prazo, recomendo",
+    "otimo produto, muito bom",
+    "entrega rapida e produto de qualidade",
+    "excelente, superou expectativas",
+]
+NEGATIVE_COMMENTS = [
+    "produto nao chegou ate agora",
+    "atraso na entrega, pessimo",
+    "veio com defeito, nao recomendo",
+    "demorou muito, ruim",
+]
 NEUTRAL_COMMENTS = ["produto ok", "conforme descrito", ""]
 
 
@@ -119,47 +158,61 @@ def generate_olist_sample(spec: SampleSpec | None = None) -> dict[str, pd.DataFr
         for _ in range(12):
             zp += int(rng.integers(50, 400))
             zips.append(zp)
-            geo_rows.append((zp, lat + rng.normal(0, 0.8), lng + rng.normal(0, 0.8),
-                             f"cidade_{st.lower()}_{len(zips)}", st))
+            geo_rows.append(
+                (zp, lat + rng.normal(0, 0.8), lng + rng.normal(0, 0.8), f"cidade_{st.lower()}_{len(zips)}", st)
+            )
         zips_by_state[st] = zips
     geolocation = pd.DataFrame(geo_rows, columns=OLIST_COLUMNS["geolocation"])
     zip_lat = dict(zip(geolocation.geolocation_zip_code_prefix, geolocation.geolocation_lat))
     zip_lng = dict(zip(geolocation.geolocation_zip_code_prefix, geolocation.geolocation_lng))
 
     # ---------------- categories + products ----------------
-    cat_names = [c[0] for c in CATEGORY_SPECS]
-    cat_w = np.array([c[2] for c in CATEGORY_SPECS]); cat_w /= cat_w.sum()
-    translation = pd.DataFrame([(c[0], c[1]) for c in CATEGORY_SPECS],
-                               columns=OLIST_COLUMNS["category_translation"])
+    cat_w = np.array([c[2] for c in CATEGORY_SPECS])
+    cat_w /= cat_w.sum()
+    translation = pd.DataFrame([(c[0], c[1]) for c in CATEGORY_SPECS], columns=OLIST_COLUMNS["category_translation"])
     prod_rows, prod_cat, prod_price = [], [], []
     for ci, (name, _, _, med_price, sigma, med_w) in enumerate(CATEGORY_SPECS):
         for j in range(spec.products_per_category):
             pid = _hash_id("product", ci * 10000 + j, spec.seed)
             weight = float(np.clip(rng.lognormal(np.log(med_w), 0.6), 50, 30000))
             dims = np.clip(rng.lognormal(np.log(25), 0.4, size=3), 2, 105)
-            prod_rows.append((pid, name, int(rng.integers(20, 64)), int(rng.integers(100, 3000)),
-                              int(rng.integers(1, 6)), round(weight), *[round(d) for d in dims]))
+            prod_rows.append(
+                (
+                    pid,
+                    name,
+                    int(rng.integers(20, 64)),
+                    int(rng.integers(100, 3000)),
+                    int(rng.integers(1, 6)),
+                    round(weight),
+                    *[round(d) for d in dims],
+                )
+            )
             prod_cat.append(ci)
             prod_price.append(float(np.clip(rng.lognormal(np.log(med_price), sigma), 5, 4000)))
     products = pd.DataFrame(prod_rows, columns=OLIST_COLUMNS["products"])
-    prod_cat = np.array(prod_cat); prod_price = np.array(prod_price)
+    prod_cat = np.array(prod_cat)
+    prod_price = np.array(prod_price)
     # product popularity inside a category (Zipf-like)
     pop = 1.0 / np.arange(1, spec.products_per_category + 1) ** 0.9
     pop /= pop.sum()
 
     # ---------------- sellers ----------------
     s_states = list(SELLER_STATE_WEIGHTS)
-    s_w = np.array(list(SELLER_STATE_WEIGHTS.values())); s_w /= s_w.sum()
+    s_w = np.array(list(SELLER_STATE_WEIGHTS.values()))
+    s_w /= s_w.sum()
     seller_state = rng.choice(s_states, size=spec.n_sellers, p=s_w)
     seller_zip = np.array([rng.choice(zips_by_state[s]) for s in seller_state])
-    sellers = pd.DataFrame({
-        "seller_id": [_hash_id("seller", i, spec.seed) for i in range(spec.n_sellers)],
-        "seller_zip_code_prefix": seller_zip,
-        "seller_city": [f"cidade_{s.lower()}" for s in seller_state],
-        "seller_state": seller_state,
-    })
-    seller_handling = rng.gamma(2.0, 1.0, spec.n_sellers) + 0.5   # mean handling days per seller
-    seller_pop = rng.pareto(1.2, spec.n_sellers) + 1; seller_pop /= seller_pop.sum()
+    sellers = pd.DataFrame(
+        {
+            "seller_id": [_hash_id("seller", i, spec.seed) for i in range(spec.n_sellers)],
+            "seller_zip_code_prefix": seller_zip,
+            "seller_city": [f"cidade_{s.lower()}" for s in seller_state],
+            "seller_state": seller_state,
+        }
+    )
+    seller_handling = rng.gamma(2.0, 1.0, spec.n_sellers) + 0.5  # mean handling days per seller
+    seller_pop = rng.pareto(1.2, spec.n_sellers) + 1
+    seller_pop /= seller_pop.sum()
 
     # ---------------- order dates ----------------
     dates = pd.date_range(spec.start_date, spec.end_date, freq="D")
@@ -172,7 +225,8 @@ def generate_olist_sample(spec: SampleSpec | None = None) -> dict[str, pd.DataFr
 
     # ---------------- customers ----------------
     c_states = list(STATE_WEIGHTS)
-    c_w = np.array(list(STATE_WEIGHTS.values())); c_w /= c_w.sum()
+    c_w = np.array(list(STATE_WEIGHTS.values()))
+    c_w /= c_w.sum()
     n_unique = int(spec.n_orders * 0.97)
     uniq_state = rng.choice(c_states, size=n_unique, p=c_w)
     uniq_ids = [_hash_id("cu", i, spec.seed) for i in range(n_unique)]
@@ -181,13 +235,15 @@ def generate_olist_sample(spec: SampleSpec | None = None) -> dict[str, pd.DataFr
     cust_state = uniq_state[owner]
     cust_zip = np.array([rng.choice(zips_by_state[s]) for s in cust_state])
     customer_ids = [_hash_id("customer", i, spec.seed) for i in range(spec.n_orders)]
-    customers = pd.DataFrame({
-        "customer_id": customer_ids,
-        "customer_unique_id": [uniq_ids[o] for o in owner],
-        "customer_zip_code_prefix": cust_zip,
-        "customer_city": [f"cidade_{s.lower()}" for s in cust_state],
-        "customer_state": cust_state,
-    })
+    customers = pd.DataFrame(
+        {
+            "customer_id": customer_ids,
+            "customer_unique_id": [uniq_ids[o] for o in owner],
+            "customer_zip_code_prefix": cust_zip,
+            "customer_city": [f"cidade_{s.lower()}" for s in cust_state],
+            "customer_state": cust_state,
+        }
+    )
 
     # ---------------- items ----------------
     n_items = rng.choice([1, 1, 1, 1, 1, 1, 1, 2, 2, 3], size=spec.n_orders)
@@ -219,12 +275,17 @@ def generate_olist_sample(spec: SampleSpec | None = None) -> dict[str, pd.DataFr
 
     purchase_item = purchase[item_order]
     shipping_limit = purchase_item + pd.to_timedelta(rng.integers(3, 8, len(item_order)), unit="D")
-    order_items = pd.DataFrame({
-        "order_id": np.array(order_ids)[item_order], "order_item_id": item_seq,
-        "product_id": products.product_id.values[prod_idx],
-        "seller_id": sellers.seller_id.values[item_seller],
-        "shipping_limit_date": shipping_limit, "price": item_price, "freight_value": freight,
-    })
+    order_items = pd.DataFrame(
+        {
+            "order_id": np.array(order_ids)[item_order],
+            "order_item_id": item_seq,
+            "product_id": products.product_id.values[prod_idx],
+            "seller_id": sellers.seller_id.values[item_seller],
+            "shipping_limit_date": shipping_limit,
+            "price": item_price,
+            "freight_value": freight,
+        }
+    )
 
     # ---------------- order lifecycle ----------------
     first_item = np.r_[0, np.cumsum(n_items)[:-1]]
@@ -232,13 +293,13 @@ def generate_olist_sample(spec: SampleSpec | None = None) -> dict[str, pd.DataFr
     o_handling = seller_handling[item_seller[first_item]]
     approve_h = rng.gamma(1.5, 6.0, spec.n_orders)
     approved = purchase + pd.to_timedelta(approve_h, unit="h")
-    carrier_days = rng.gamma(o_handling * load ** 0.8, 1.0)
+    carrier_days = rng.gamma(o_handling * load**0.8, 1.0)
     carrier = approved + pd.to_timedelta(carrier_days, unit="D")
     transit_mean = 4.0 + o_dist / 190.0
-    transit = rng.gamma(4.0, transit_mean * load ** 0.6 / 4.0)
+    transit = rng.gamma(4.0, transit_mean * load**0.6 / 4.0)
     delivered = carrier + pd.to_timedelta(transit, unit="D")
     est_days = np.round(10 + o_dist / 170.0 + rng.integers(0, 7, spec.n_orders))
-    estimated = (purchase.normalize() + pd.to_timedelta(est_days, unit="D"))
+    estimated = purchase.normalize() + pd.to_timedelta(est_days, unit="D")
 
     status = np.full(spec.n_orders, "delivered", dtype=object)
     u = rng.random(spec.n_orders)
@@ -256,24 +317,38 @@ def generate_olist_sample(spec: SampleSpec | None = None) -> dict[str, pd.DataFr
     delivered_col = pd.Series(delivered).where(status == "delivered")
     carrier_col = pd.Series(carrier).where(np.isin(status, ["delivered", "shipped"]))
     approved_col = pd.Series(approved).where(status != "canceled")
-    orders = pd.DataFrame({
-        "order_id": order_ids, "customer_id": customer_ids, "order_status": status,
-        "order_purchase_timestamp": purchase, "order_approved_at": approved_col.values,
-        "order_delivered_carrier_date": carrier_col.values,
-        "order_delivered_customer_date": delivered_col.values,
-        "order_estimated_delivery_date": estimated,
-    })
+    orders = pd.DataFrame(
+        {
+            "order_id": order_ids,
+            "customer_id": customer_ids,
+            "order_status": status,
+            "order_purchase_timestamp": purchase,
+            "order_approved_at": approved_col.values,
+            "order_delivered_carrier_date": carrier_col.values,
+            "order_delivered_customer_date": delivered_col.values,
+            "order_estimated_delivery_date": estimated,
+        }
+    )
 
     # ---------------- payments ----------------
     order_value = pd.Series(item_price + freight).groupby(item_order).sum().values
-    p_type = rng.choice(["credit_card", "boleto", "voucher", "debit_card"], size=spec.n_orders,
-                        p=[0.74, 0.19, 0.055, 0.015])
-    installments = np.where(p_type == "credit_card", rng.choice([1, 2, 3, 4, 5, 6, 8, 10],
-                            size=spec.n_orders, p=[.5, .13, .1, .08, .06, .05, .04, .04]), 1)
-    payments = pd.DataFrame({
-        "order_id": order_ids, "payment_sequential": 1, "payment_type": p_type,
-        "payment_installments": installments, "payment_value": np.round(order_value, 2),
-    })
+    p_type = rng.choice(
+        ["credit_card", "boleto", "voucher", "debit_card"], size=spec.n_orders, p=[0.74, 0.19, 0.055, 0.015]
+    )
+    installments = np.where(
+        p_type == "credit_card",
+        rng.choice([1, 2, 3, 4, 5, 6, 8, 10], size=spec.n_orders, p=[0.5, 0.13, 0.1, 0.08, 0.06, 0.05, 0.04, 0.04]),
+        1,
+    )
+    payments = pd.DataFrame(
+        {
+            "order_id": order_ids,
+            "payment_sequential": 1,
+            "payment_type": p_type,
+            "payment_installments": installments,
+            "payment_value": np.round(order_value, 2),
+        }
+    )
 
     # ---------------- reviews ----------------
     late_days = (delivered - estimated).days.values.astype(float)
@@ -281,29 +356,41 @@ def generate_olist_sample(spec: SampleSpec | None = None) -> dict[str, pd.DataFr
     base = np.where(status == "delivered", base, 1.8)
     score = np.clip(np.round(base + rng.normal(0, 0.9, spec.n_orders)), 1, 5).astype(int)
     has_comment = rng.random(spec.n_orders) < 0.4
-    comments = np.where(score >= 4, rng.choice(POSITIVE_COMMENTS, spec.n_orders),
-                        np.where(score <= 2, rng.choice(NEGATIVE_COMMENTS, spec.n_orders),
-                                 rng.choice(NEUTRAL_COMMENTS, spec.n_orders)))
+    comments = np.where(
+        score >= 4,
+        rng.choice(POSITIVE_COMMENTS, spec.n_orders),
+        np.where(score <= 2, rng.choice(NEGATIVE_COMMENTS, spec.n_orders), rng.choice(NEUTRAL_COMMENTS, spec.n_orders)),
+    )
     # Survey is sent on delivery, or on the estimated date if the order is late/undelivered,
     # so late orders can be reviewed before they arrive (a real conformance deviation).
     survey_at = np.where((status == "delivered") & (delivered <= estimated), delivered, estimated)
     review_date = pd.Series(survey_at).dt.normalize() + pd.Timedelta(days=1)
-    reviews = pd.DataFrame({
-        "review_id": [_hash_id("review", i, spec.seed) for i in range(spec.n_orders)],
-        "order_id": order_ids, "review_score": score,
-        "review_comment_title": None,
-        "review_comment_message": np.where(has_comment, comments, None),
-        "review_creation_date": review_date.values,
-        "review_answer_timestamp": (review_date + pd.to_timedelta(
-            rng.gamma(2, 20, spec.n_orders), unit="h")).values,
-    })
+    reviews = pd.DataFrame(
+        {
+            "review_id": [_hash_id("review", i, spec.seed) for i in range(spec.n_orders)],
+            "order_id": order_ids,
+            "review_score": score,
+            "review_comment_title": None,
+            "review_comment_message": np.where(has_comment, comments, None),
+            "review_creation_date": review_date.values,
+            "review_answer_timestamp": (
+                review_date + pd.to_timedelta(rng.gamma(2, 20, spec.n_orders), unit="h")
+            ).values,
+        }
+    )
     keep = reviews.review_creation_date <= pd.Timestamp(spec.end_date) + pd.Timedelta(days=30)
     reviews = reviews[keep].reset_index(drop=True)
 
     tables = {
-        "customers": customers, "orders": orders, "order_items": order_items,
-        "payments": payments, "reviews": reviews, "products": products, "sellers": sellers,
-        "geolocation": geolocation, "category_translation": translation,
+        "customers": customers,
+        "orders": orders,
+        "order_items": order_items,
+        "payments": payments,
+        "reviews": reviews,
+        "products": products,
+        "sellers": sellers,
+        "geolocation": geolocation,
+        "category_translation": translation,
     }
     for name, df in tables.items():
         tables[name] = df[OLIST_COLUMNS[name]]

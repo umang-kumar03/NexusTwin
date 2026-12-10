@@ -30,7 +30,7 @@ def _apply_env_overrides(cfg: dict[str, Any], prefix: str = "OMNITWIN_") -> dict
     for key, value in os.environ.items():
         if not key.startswith(prefix) or "__" not in key:
             continue
-        section, _, name = key[len(prefix):].lower().partition("__")
+        section, _, name = key[len(prefix) :].lower().partition("__")
         cfg.setdefault(section, {})[name] = _coerce(value)
     return cfg
 

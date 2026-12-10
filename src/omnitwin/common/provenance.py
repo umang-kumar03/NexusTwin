@@ -6,11 +6,11 @@ from enum import Enum
 
 
 class Provenance(str, Enum):
-    REAL = "real_world_data"                 # loaded from the public Olist CSVs
+    REAL = "real_world_data"  # loaded from the public Olist CSVs
     SYNTHETIC_SAMPLE = "synthetic_olist_schema_sample"  # generated, Olist-shaped, NOT real
     SYNTHETIC_ENTERPRISE = "synthetic_enterprise_parameters"  # costs, capacities, suppliers
-    ESTIMATED = "estimated_from_data"        # model output / statistical estimate
-    SIMULATED = "simulated_outcome"          # digital-twin Monte Carlo output
+    ESTIMATED = "estimated_from_data"  # model output / statistical estimate
+    SIMULATED = "simulated_outcome"  # digital-twin Monte Carlo output
 
 
 PROVENANCE_NOTES = {

@@ -1,4 +1,5 @@
 """Make `src/` importable when scripts are run directly (python scripts/xyz.py)."""
+
 import sys
 from pathlib import Path
 

@@ -19,7 +19,7 @@
 
 ## Engineering
 12. **Authentication is demo-grade** (`X-Role` header / sidebar role). Replace with OIDC before exposing the API.
-13. Dockerfile, docker-compose and GitHub Actions were written but **not executed** (no Docker daemon or GitHub access in the sandbox).
+13. Hosted GitHub Actions is pending a private remote. See TEST_RESULTS.md for local Docker and CI-equivalent verification.
 14. Optional LLM narration (`agents/llm.py`) was not exercised against a real provider (no key/network).
 15. In-process caches (Streamlit `cache_resource`, platform MC cache) are per process; multi-worker deployments need a shared cache.
 16. A scenario where every supplier is down for the whole horizon yields `on_time_rate = NaN` days (no shipments) → harmless numpy "mean of empty slice" warnings in tests.

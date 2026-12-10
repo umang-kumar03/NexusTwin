@@ -1,6 +1,5 @@
 import time
 
-import pytest
 from fastapi.testclient import TestClient
 
 from api.main import app
@@ -17,7 +16,7 @@ def test_health_and_kpis():
 
 
 def test_rbac_and_validation():
-    assert client.post("/simulate", json={}).status_code == 403                       # viewer
+    assert client.post("/simulate", json={}).status_code == 403  # viewer
     assert client.post("/simulate", json={"scenario": {"discount": 0.95}}, headers=A).status_code == 422
     assert client.post("/sql", json={"query": "DROP TABLE orders"}, headers=A).status_code == 400
     assert client.get("/audit", headers=A).status_code == 403
@@ -38,6 +37,7 @@ def test_ask_and_graph():
 
 def test_decision_workflow_via_api():
     from api.main import platform
+
     did = platform().gov.propose("api test", "ana", "analyst", {"discount": 0.0}, {}, {"exp_profit": 1})
     assert client.post(f"/decisions/{did}", json={"action": "approve"}, headers=A).status_code == 403
     assert client.post(f"/decisions/{did}", json={"action": "execute"}, headers=M).status_code == 409
@@ -52,3 +52,19 @@ def test_api_latency_budget():
     for _ in range(20):
         client.get("/kpis")
     assert (time.perf_counter() - t) / 20 < 1.0
+
+
+def test_sql_aggregate_and_invalid_query():
+    result = client.post("/sql", json={"query": "SELECT COUNT(*) AS total FROM orders"}, headers=A)
+    assert result.status_code == 200
+    assert int(result.json()["rows"][0]["total"]) > 0
+    assert client.post("/sql", json={"query": "SELECT missing_column FROM orders"}, headers=A).status_code == 400
+
+
+def test_kpi_date_validation_and_no_data():
+    assert client.get("/kpis", params={"start": "invalid"}).status_code == 422
+    assert client.get("/kpis", params={"start": "2020-01-01", "end": "2019-01-01"}).status_code == 422
+    result = client.get("/kpis", params={"start": "2000-01-01", "end": "2000-01-02"})
+    assert result.status_code == 200
+    assert result.json()["kpis"]["estimated_profit"] == 0
+    assert result.json()["kpis"]["avg_review"] is None

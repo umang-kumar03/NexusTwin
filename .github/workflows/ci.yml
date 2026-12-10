@@ -1,23 +1,51 @@
-name: ci
+name: CI
 on: [push, pull_request]
+permissions:
+  contents: read
+
+env:
+  OMP_NUM_THREADS: '2'
+  OPENBLAS_NUM_THREADS: '2'
+
 jobs:
   test:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
-        with: { python-version: "3.13", cache: pip }
-      - run: pip install -r requirements-dev.txt && pip install -e .
-      - run: python scripts/initialize_database.py
-      - run: python scripts/train_models.py
+        with:
+          python-version: '3.13'
+          cache: pip
+      - run: pip install -r requirements-dev.txt -e .
+      - run: ruff format --check && ruff check
+      - run: pip check
+      - run: python scripts/initialize_database.py && python scripts/train_models.py
       - run: pytest --junitxml=reports/junit.xml
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: junit, path: reports/junit.xml }
-  docker:
+        with:
+          name: junit
+          path: reports/junit.xml
+
+  dependency-audit:
     runs-on: ubuntu-latest
-    needs: test
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-      - run: docker build -t omnitwin:ci .
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: pipx run pip-audit --strict -r requirements.txt
+
+  docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose up -d --build
+      - run: bash scripts/smoke_services.sh
+      - if: failure()
+        run: docker compose logs
+      - if: always()
+        run: docker compose down

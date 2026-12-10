@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import json
 import pickle
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 from omnitwin.common.config import PROJECT_ROOT
@@ -26,16 +26,31 @@ class ModelRegistry:
     def _save(self) -> None:
         self.index_path.write_text(json.dumps(self.index, indent=2, default=str))
 
-    def register(self, name: str, model, metrics: dict, primary_metric: str, lower_is_better: bool = True,
-                 validated: bool = True, notes: str = "") -> dict:
+    def register(
+        self,
+        name: str,
+        model,
+        metrics: dict,
+        primary_metric: str,
+        lower_is_better: bool = True,
+        validated: bool = True,
+        notes: str = "",
+    ) -> dict:
         entry = self.index.setdefault(name, {"versions": [], "champion": None, "events": []})
         version = len(entry["versions"]) + 1
         path = self.root / f"{name}_v{version}.pkl"
         with path.open("wb") as fh:
             pickle.dump(model, fh)
-        rec = {"version": version, "created": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-               "metrics": metrics, "primary_metric": primary_metric, "lower_is_better": lower_is_better,
-               "validated": validated, "path": path.name, "notes": notes}
+        rec = {
+            "version": version,
+            "created": datetime.now(UTC).isoformat(timespec="seconds"),
+            "metrics": metrics,
+            "primary_metric": primary_metric,
+            "lower_is_better": lower_is_better,
+            "validated": validated,
+            "path": path.name,
+            "notes": notes,
+        }
         entry["versions"].append(rec)
         self._save()
         return rec
@@ -58,7 +73,9 @@ class ModelRegistry:
             entry["champion"] = version
             entry.setdefault("champion_history", []).append(version)
             return self._event(name, True, f"v{version} promoted: {m} {a:.4f} vs champion v{champ_v} {b:.4f}")
-        return self._event(name, False, f"v{version} kept as challenger: {m} {a:.4f} not better than v{champ_v} {b:.4f}")
+        return self._event(
+            name, False, f"v{version} kept as challenger: {m} {a:.4f} not better than v{champ_v} {b:.4f}"
+        )
 
     def rollback(self, name: str) -> tuple[bool, str]:
         """Return to the PREVIOUS champion (never to a challenger that was not promoted)."""
@@ -72,8 +89,9 @@ class ModelRegistry:
         return self._event(name, True, f"rolled back from v{champ} to previous champion v{hist[-1]}")
 
     def _event(self, name: str, ok: bool, msg: str) -> tuple[bool, str]:
-        self.index[name]["events"].append({"ts": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-                                           "ok": ok, "message": msg})
+        self.index[name]["events"].append(
+            {"ts": datetime.now(UTC).isoformat(timespec="seconds"), "ok": ok, "message": msg}
+        )
         self._save()
         return ok, msg
 
@@ -89,9 +107,17 @@ class ModelRegistry:
         out = []
         for name, e in self.index.items():
             for v in e["versions"]:
-                out.append({"model": name, "version": v["version"], "champion": v["version"] == e["champion"],
-                            "created": v["created"], "validated": v["validated"], "primary_metric": v["primary_metric"],
-                            **{f"m_{k}": val for k, val in v["metrics"].items()}})
+                out.append(
+                    {
+                        "model": name,
+                        "version": v["version"],
+                        "champion": v["version"] == e["champion"],
+                        "created": v["created"],
+                        "validated": v["validated"],
+                        "primary_metric": v["primary_metric"],
+                        **{f"m_{k}": val for k, val in v["metrics"].items()},
+                    }
+                )
         return out
 
     def events(self) -> list[dict]:

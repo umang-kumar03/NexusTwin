@@ -19,7 +19,7 @@ import json
 import sqlite3
 import threading
 import uuid
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 import pandas as pd
@@ -32,13 +32,15 @@ TRANSITIONS = {
     "approved": {"executed_sandbox", "rejected"},
     "executed_sandbox": {"monitored", "rolled_back"},
     "monitored": {"closed", "rolled_back"},
-    "rejected": set(), "closed": set(), "rolled_back": set(),
+    "rejected": set(),
+    "closed": set(),
+    "rolled_back": set(),
 }
 _LOCK = threading.Lock()
 
 
 def _now() -> str:
-    return datetime.now(timezone.utc).isoformat(timespec="seconds")
+    return datetime.now(UTC).isoformat(timespec="seconds")
 
 
 class GovernanceStore:
@@ -65,8 +67,11 @@ class GovernanceStore:
             prev = row[0] if row else "GENESIS"
             ts = _now()
             h = hashlib.sha256(f"{prev}|{ts}|{actor}|{role}|{action}|{target}|{payload}".encode()).hexdigest()
-            c.execute("INSERT INTO audit_log (ts, actor, role, action, target, details, prev_hash, hash) "
-                      "VALUES (?,?,?,?,?,?,?,?)", (ts, actor, role, action, target, payload, prev, h))
+            c.execute(
+                "INSERT INTO audit_log (ts, actor, role, action, target, details, prev_hash, hash) "
+                "VALUES (?,?,?,?,?,?,?,?)",
+                (ts, actor, role, action, target, payload, prev, h),
+            )
         return h
 
     def audit_frame(self, limit: int = 500) -> pd.DataFrame:
@@ -75,8 +80,9 @@ class GovernanceStore:
 
     def verify_chain(self) -> tuple[bool, int]:
         with self._con() as c:
-            rows = c.execute("SELECT id, ts, actor, role, action, target, details, prev_hash, hash "
-                             "FROM audit_log ORDER BY id").fetchall()
+            rows = c.execute(
+                "SELECT id, ts, actor, role, action, target, details, prev_hash, hash FROM audit_log ORDER BY id"
+            ).fetchall()
         prev = "GENESIS"
         for r in rows:
             _id, ts, actor, role, action, target, details, prev_hash, h = r
@@ -87,14 +93,27 @@ class GovernanceStore:
         return True, len(rows)
 
     # ------------------------------------------------------------- decisions
-    def propose(self, title: str, proposed_by: str, role: str, levers: dict, evidence: dict,
-                expected: dict) -> str:
+    def propose(self, title: str, proposed_by: str, role: str, levers: dict, evidence: dict, expected: dict) -> str:
         require(role, Permission.PROPOSE_DECISION)
         did = uuid.uuid4().hex[:12]
         with _LOCK, self._con() as c:
-            c.execute("INSERT INTO decisions VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
-                      (did, _now(), _now(), title, proposed_by, json.dumps(levers), json.dumps(evidence, default=str),
-                       json.dumps(expected, default=str), "proposed", None, None, None))
+            c.execute(
+                "INSERT INTO decisions VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
+                (
+                    did,
+                    _now(),
+                    _now(),
+                    title,
+                    proposed_by,
+                    json.dumps(levers),
+                    json.dumps(evidence, default=str),
+                    json.dumps(expected, default=str),
+                    "proposed",
+                    None,
+                    None,
+                    None,
+                ),
+            )
         self.log(proposed_by, role, "decision.proposed", did, {"title": title, "levers": levers})
         return did
 
@@ -109,11 +128,17 @@ class GovernanceStore:
             d[k] = json.loads(d[k]) if d[k] else None
         return d
 
-    def transition(self, did: str, new_status: str, actor: str, role: str, notes: str = "",
-                   outcome: dict | None = None) -> dict:
-        perm = {"approved": Permission.APPROVE_DECISION, "rejected": Permission.APPROVE_DECISION,
-                "executed_sandbox": Permission.EXECUTE_SANDBOX, "monitored": Permission.EXECUTE_SANDBOX,
-                "closed": Permission.APPROVE_DECISION, "rolled_back": Permission.EXECUTE_SANDBOX}[new_status]
+    def transition(
+        self, did: str, new_status: str, actor: str, role: str, notes: str = "", outcome: dict | None = None
+    ) -> dict:
+        perm = {
+            "approved": Permission.APPROVE_DECISION,
+            "rejected": Permission.APPROVE_DECISION,
+            "executed_sandbox": Permission.EXECUTE_SANDBOX,
+            "monitored": Permission.EXECUTE_SANDBOX,
+            "closed": Permission.APPROVE_DECISION,
+            "rolled_back": Permission.EXECUTE_SANDBOX,
+        }[new_status]
         require(role, perm)
         cur = self.get(did)
         if new_status not in TRANSITIONS[cur["status"]]:
@@ -121,10 +146,21 @@ class GovernanceStore:
         if new_status == "approved" and actor == cur["proposed_by"]:
             raise ValueError("separation of duties: proposer cannot approve their own decision")
         with _LOCK, self._con() as c:
-            c.execute("UPDATE decisions SET status=?, updated=?, approver=COALESCE(?, approver), notes=?, "
-                      "outcome=COALESCE(?, outcome) WHERE id=?",
-                      (new_status, _now(), actor if new_status in {"approved", "rejected"} else None, notes,
-                       json.dumps(outcome, default=str) if outcome else None, did))
+            updated = c.execute(
+                "UPDATE decisions SET status=?, updated=?, approver=COALESCE(?, approver), notes=?, "
+                "outcome=COALESCE(?, outcome) WHERE id=? AND status=?",
+                (
+                    new_status,
+                    _now(),
+                    actor if new_status in {"approved", "rejected"} else None,
+                    notes,
+                    json.dumps(outcome, default=str) if outcome else None,
+                    did,
+                    cur["status"],
+                ),
+            )
+            if updated.rowcount != 1:
+                raise ValueError("decision status changed concurrently")
         self.log(actor, role, f"decision.{new_status}", did, {"notes": notes, "outcome": outcome})
         return self.get(did)
 
@@ -136,8 +172,10 @@ class GovernanceStore:
     def save_scenario(self, name: str, config: dict, summary: dict, actor: str) -> str:
         sid = uuid.uuid4().hex[:10]
         with _LOCK, self._con() as c:
-            c.execute("INSERT INTO scenarios VALUES (?,?,?,?,?,?)",
-                      (sid, _now(), name, json.dumps(config), json.dumps(summary, default=str), actor))
+            c.execute(
+                "INSERT INTO scenarios VALUES (?,?,?,?,?,?)",
+                (sid, _now(), name, json.dumps(config), json.dumps(summary, default=str), actor),
+            )
         self.log(actor, "user", "scenario.saved", sid, {"name": name})
         return sid
 

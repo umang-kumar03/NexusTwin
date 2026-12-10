@@ -9,8 +9,14 @@ from omnitwin.digital_twin.scenario import Outage, ScenarioConfig
 from omnitwin.optimization.optimizer import Constraints, StrategySearchSpace, optimize_strategy
 from omnitwin.scenario_engine.monte_carlo import compare, run_monte_carlo
 
-SHOCK = ScenarioConfig(name="stress", horizon_days=60, demand_growth=1.5, inventory_multiplier=0.3,
-                       supplier_failure_multiplier=5, outages=[Outage(target="WAREHOUSE", start_day=10, duration_days=3)])
+SHOCK = ScenarioConfig(
+    name="stress",
+    horizon_days=60,
+    demand_growth=1.5,
+    inventory_multiplier=0.3,
+    supplier_failure_multiplier=5,
+    outages=[Outage(target="WAREHOUSE", start_day=10, duration_days=3)],
+)
 
 
 @pytest.mark.parametrize("sc", [ScenarioConfig(horizon_days=60), SHOCK])
@@ -66,13 +72,20 @@ def test_common_random_numbers_give_zero_self_difference(ent):
 
 def test_levers_move_kpis_in_expected_direction(ent):
     base = run_monte_carlo(ent, ScenarioConfig(horizon_days=45), 8, base_seed=3).runs.mean(numeric_only=True)
-    disc = run_monte_carlo(ent, ScenarioConfig(horizon_days=45, discount=0.3), 8, base_seed=3).runs.mean(numeric_only=True)
-    out = run_monte_carlo(ent, ScenarioConfig(horizon_days=45, outages=[
-        Outage(target=s.supplier, start_day=0, duration_days=45) for s in ent.suppliers]), 8, base_seed=3).runs.mean(
-        numeric_only=True)
+    disc = run_monte_carlo(ent, ScenarioConfig(horizon_days=45, discount=0.3), 8, base_seed=3).runs.mean(
+        numeric_only=True
+    )
+    out = run_monte_carlo(
+        ent,
+        ScenarioConfig(
+            horizon_days=45, outages=[Outage(target=s.supplier, start_day=0, duration_days=45) for s in ent.suppliers]
+        ),
+        8,
+        base_seed=3,
+    ).runs.mean(numeric_only=True)
     assert disc.demand_units > base.demand_units
-    assert disc.profit < base.profit          # 30% discount is unprofitable under the default elasticity
-    assert out.fill_rate < base.fill_rate     # all suppliers down -> service collapses
+    assert disc.profit < base.profit  # 30% discount is unprofitable under the default elasticity
+    assert out.fill_rate < base.fill_rate  # all suppliers down -> service collapses
     assert out.supplier_down_days >= 45 * len(ent.suppliers) - 1
 
 
@@ -84,12 +97,22 @@ def test_scenario_validation_rejects_bad_input():
 
 
 def test_optimized_strategies_satisfy_declared_constraints(ent):
-    cons = Constraints(min_fill_rate=0.92, max_stockout_rate=0.12, min_on_time_rate=0.85, max_discount=0.1,
-                       max_marketing_multiplier=1.5)
-    space = StrategySearchSpace(discount=[0.0, 0.1, 0.3], marketing_multiplier=[1.0, 1.5, 2.0],
-                                safety_stock_factor=[1.0, 1.3], delivery_capacity_multiplier=[1.0])
-    res = optimize_strategy(ent, ScenarioConfig(horizon_days=40), cons, space, screen_runs=3, final_runs=6,
-                            keep_top=3, seed=9)
+    cons = Constraints(
+        min_fill_rate=0.92,
+        max_stockout_rate=0.12,
+        min_on_time_rate=0.85,
+        max_discount=0.1,
+        max_marketing_multiplier=1.5,
+    )
+    space = StrategySearchSpace(
+        discount=[0.0, 0.1, 0.3],
+        marketing_multiplier=[1.0, 1.5, 2.0],
+        safety_stock_factor=[1.0, 1.3],
+        delivery_capacity_multiplier=[1.0],
+    )
+    res = optimize_strategy(
+        ent, ScenarioConfig(horizon_days=40), cons, space, screen_runs=3, final_runs=6, keep_top=3, seed=9
+    )
     final = res.candidates[res.candidates.stage == "final"]
     assert final.discount.max() <= 0.1 and final.marketing_multiplier.max() <= 1.5
     if res.best is not None:

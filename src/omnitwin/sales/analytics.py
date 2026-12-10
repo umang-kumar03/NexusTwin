@@ -15,14 +15,24 @@ def kpis(fact: pd.DataFrame, start=None, end=None) -> dict[str, float]:
         f = f[f.purchase_date <= pd.Timestamp(end)]
     orders = f.order_id.nunique()
     rev = float(f.revenue.sum())
-    return {"revenue": rev, "orders": float(orders), "items": float(len(f)),
-            "avg_order_value": rev / max(orders, 1), "customers": float(f.customer_unique_id.nunique())}
+    return {
+        "revenue": rev,
+        "orders": float(orders),
+        "items": float(len(f)),
+        "avg_order_value": rev / max(orders, 1),
+        "customers": float(f.customer_unique_id.nunique()),
+    }
 
 
 def by_dimension(fact: pd.DataFrame, dim: str) -> pd.DataFrame:
-    g = fact.groupby(dim).agg(revenue=("revenue", "sum"), items=("order_id", "size"),
-                              orders=("order_id", "nunique"), avg_price=("price", "mean"),
-                              review=("review_score", "mean"), late_rate=("is_late", "mean"))
+    g = fact.groupby(dim).agg(
+        revenue=("revenue", "sum"),
+        items=("order_id", "size"),
+        orders=("order_id", "nunique"),
+        avg_price=("price", "mean"),
+        review=("review_score", "mean"),
+        late_rate=("is_late", "mean"),
+    )
     g["revenue_share"] = g.revenue / g.revenue.sum()
     return g.sort_values("revenue", ascending=False)
 
@@ -30,9 +40,12 @@ def by_dimension(fact: pd.DataFrame, dim: str) -> pd.DataFrame:
 def growth_by_category(fact: pd.DataFrame, window_days: int = 90) -> pd.DataFrame:
     end = fact.purchase_date.max()
     cur = fact[fact.purchase_date > end - pd.Timedelta(days=window_days)]
-    prev = fact[(fact.purchase_date <= end - pd.Timedelta(days=window_days)) &
-                (fact.purchase_date > end - pd.Timedelta(days=2 * window_days))]
-    a = cur.groupby("category").revenue.sum(); b = prev.groupby("category").revenue.sum()
+    prev = fact[
+        (fact.purchase_date <= end - pd.Timedelta(days=window_days))
+        & (fact.purchase_date > end - pd.Timedelta(days=2 * window_days))
+    ]
+    a = cur.groupby("category").revenue.sum()
+    b = prev.groupby("category").revenue.sum()
     out = pd.DataFrame({"current": a, "previous": b}).fillna(0)
     out["growth"] = (out.current - out.previous) / out.previous.replace(0, np.nan)
     return out.sort_values("current", ascending=False)
@@ -40,8 +53,10 @@ def growth_by_category(fact: pd.DataFrame, window_days: int = 90) -> pd.DataFram
 
 def seasonality(daily_revenue: pd.Series) -> dict[str, pd.Series]:
     s = daily_revenue[daily_revenue > 0]
-    return {"weekday": s.groupby(s.index.dayofweek).mean() / s.mean(),
-            "month": s.groupby(s.index.month).mean() / s.mean()}
+    return {
+        "weekday": s.groupby(s.index.dayofweek).mean() / s.mean(),
+        "month": s.groupby(s.index.month).mean() / s.mean(),
+    }
 
 
 def detect_anomalies(daily_revenue: pd.Series, contamination: float = 0.02, seed: int = 42) -> pd.DataFrame:

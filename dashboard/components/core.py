@@ -10,18 +10,22 @@ for p in (ROOT / "src", ROOT):
     if str(p) not in sys.path:
         sys.path.insert(0, str(p))
 
-import pandas as pd  # noqa: E402
-import plotly.graph_objects as go  # noqa: E402
-import streamlit as st  # noqa: E402
+import pandas as pd
+import plotly.graph_objects as go
+import streamlit as st
 
-from omnitwin.digital_twin.scenario import ScenarioConfig  # noqa: E402
-from omnitwin.platform import OmniTwinPlatform  # noqa: E402
+from omnitwin.digital_twin.scenario import ScenarioConfig
+from omnitwin.platform import OmniTwinPlatform
 
 # Validated categorical order (dataviz reference palette, dark-surface steps) - fixed, never cycled.
 SERIES = ["#338ced", "#e76624", "#00a888", "#d28e05", "#e24d8b", "#0aac23", "#9887ef", "#eb6263"]
 STATUS = {"good": "#0aac23", "warning": "#fbb315", "serious": "#f18a59", "critical": "#dc3c3d"}
-SEVERITY_COLOR = {"LOW": STATUS["good"], "MEDIUM": STATUS["warning"], "HIGH": STATUS["serious"],
-                  "CRITICAL": STATUS["critical"]}
+SEVERITY_COLOR = {
+    "LOW": STATUS["good"],
+    "MEDIUM": STATUS["warning"],
+    "HIGH": STATUS["serious"],
+    "CRITICAL": STATUS["critical"],
+}
 SEVERITY_ICON = {"LOW": "🟢", "MEDIUM": "🟡", "HIGH": "🟠", "CRITICAL": "🔴"}
 SEQ_BLUE = ["#cce3fd", "#9dc8f7", "#6aabf1", "#338ced", "#2370cd", "#1757ac", "#0e3d7e"]
 
@@ -65,8 +69,11 @@ def page_header(title: str, subtitle: str = "", provenance: list[str] | None = N
 
 
 def kpi_card(col, label: str, value: str, sub: str = "", help_text: str = "") -> None:
-    col.markdown(f"<div class='ot-card' title='{help_text}'><div class='lbl'>{label}</div>"
-                 f"<div class='val'>{value}</div><div class='sub'>{sub}</div></div>", unsafe_allow_html=True)
+    col.markdown(
+        f"<div class='ot-card' title='{help_text}'><div class='lbl'>{label}</div>"
+        f"<div class='val'>{value}</div><div class='sub'>{sub}</div></div>",
+        unsafe_allow_html=True,
+    )
 
 
 def money(x: float) -> str:
@@ -80,10 +87,16 @@ def pct(x: float, d: int = 1) -> str:
 
 
 def style(fig: go.Figure, title: str = "", height: int = 340, legend: bool = True) -> go.Figure:
-    fig.update_layout(title=dict(text=title, x=0, font=dict(size=14)), height=height,
-                      margin=dict(l=10, r=10, t=40 if title else 10, b=10), hovermode="x unified",
-                      showlegend=legend, legend=dict(orientation="h", y=-0.2),
-                      paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)")
+    fig.update_layout(
+        title=dict(text=title, x=0, font=dict(size=14)),
+        height=height,
+        margin=dict(l=10, r=10, t=40 if title else 10, b=10),
+        hovermode="x unified",
+        showlegend=legend,
+        legend=dict(orientation="h", y=-0.2),
+        paper_bgcolor="rgba(0,0,0,0)",
+        plot_bgcolor="rgba(0,0,0,0)",
+    )
     fig.update_xaxes(showgrid=False)
     fig.update_yaxes(gridcolor="rgba(128,128,128,.18)", zeroline=False)
     return fig
@@ -97,9 +110,17 @@ def band_chart(x, mean, lo, hi, name: str, color: str = SERIES[0], title: str = 
     fig = go.Figure()
     if hist is not None:
         fig.add_trace(go.Scatter(x=hist.index, y=hist.values, name="actual", line=dict(color="#9c9c9c", width=1.5)))
-    fig.add_trace(go.Scatter(x=list(x) + list(x)[::-1], y=list(hi) + list(lo)[::-1], fill="toself",
-                             fillcolor="rgba(51,140,237,.18)", line=dict(width=0), name="P10-P90 band",
-                             hoverinfo="skip"))
+    fig.add_trace(
+        go.Scatter(
+            x=list(x) + list(x)[::-1],
+            y=list(hi) + list(lo)[::-1],
+            fill="toself",
+            fillcolor="rgba(51,140,237,.18)",
+            line=dict(width=0),
+            name="P10-P90 band",
+            hoverinfo="skip",
+        )
+    )
     fig.add_trace(go.Scatter(x=x, y=mean, name=name, line=dict(color=color, width=2)))
     return style(fig, title)
 

@@ -13,8 +13,20 @@ import numpy as np
 import pandas as pd
 from sklearn.metrics import brier_score_loss, mean_absolute_error, roc_auc_score
 
-FEATS = ["distance_km", "same_state", "price", "freight_value", "product_weight_g", "promised_days",
-         "dow", "month", "load_7d", "seller_state", "customer_state", "category"]
+FEATS = [
+    "distance_km",
+    "same_state",
+    "price",
+    "freight_value",
+    "product_weight_g",
+    "promised_days",
+    "dow",
+    "month",
+    "load_7d",
+    "seller_state",
+    "customer_state",
+    "category",
+]
 CAT_FEATS = ["seller_state", "customer_state", "category"]
 
 
@@ -61,25 +73,32 @@ def train_delay_model(fact: pd.DataFrame, test_frac: float = 0.2, seed: int = 42
         for c in CAT_FEATS:
             X[c] = pd.Categorical(X[c].astype(str), categories=cats[c])
         return X
+
     pos_rate = float(train.is_late.mean())
-    clf = lgb.LGBMClassifier(n_estimators=300, learning_rate=0.05, num_leaves=31, min_child_samples=40,
-                             random_state=seed, verbose=-1)
+    clf = lgb.LGBMClassifier(
+        n_estimators=300, learning_rate=0.05, num_leaves=31, min_child_samples=40, random_state=seed, verbose=-1
+    )
     clf.fit(prep(train), train.is_late.astype(int))
-    reg = lgb.LGBMRegressor(n_estimators=300, learning_rate=0.05, num_leaves=31, min_child_samples=40,
-                            random_state=seed, verbose=-1)
+    reg = lgb.LGBMRegressor(
+        n_estimators=300, learning_rate=0.05, num_leaves=31, min_child_samples=40, random_state=seed, verbose=-1
+    )
     reg.fit(prep(train), train.delivery_days)
     p = clf.predict_proba(prep(test))[:, 1]
     d = reg.predict(prep(test))
     test["p_late"], test["pred_days"] = p, d
     y = test.is_late.astype(int)
     metrics = {
-        "train_rows": float(len(train)), "test_rows": float(len(test)), "late_rate_train": pos_rate,
+        "train_rows": float(len(train)),
+        "test_rows": float(len(test)),
+        "late_rate_train": pos_rate,
         "late_rate_test": float(y.mean()),
         "auc": float(roc_auc_score(y, p)) if y.nunique() > 1 else float("nan"),
-        "brier": float(brier_score_loss(y, p)), "brier_baseline": float(brier_score_loss(y, np.full(len(y), pos_rate))),
+        "brier": float(brier_score_loss(y, p)),
+        "brier_baseline": float(brier_score_loss(y, np.full(len(y), pos_rate))),
         "days_mae": float(mean_absolute_error(test.delivery_days, d)),
-        "days_mae_baseline_median": float(mean_absolute_error(test.delivery_days,
-                                                               np.full(len(test), train.delivery_days.median()))),
+        "days_mae_baseline_median": float(
+            mean_absolute_error(test.delivery_days, np.full(len(test), train.delivery_days.median()))
+        ),
     }
     return DelayModel(clf, reg, metrics, test, cats)
 
@@ -90,9 +109,13 @@ def risk_class(p: np.ndarray) -> np.ndarray:
 
 def performance_by(fact: pd.DataFrame, dim: str) -> pd.DataFrame:
     f = fact.drop_duplicates("order_id")
-    g = f.groupby(dim).agg(orders=("order_id", "size"), avg_delivery_days=("delivery_days", "mean"),
-                           late_rate=("is_late", "mean"), avg_review=("review_score", "mean"),
-                           avg_freight=("freight_value", "mean"))
+    g = f.groupby(dim).agg(
+        orders=("order_id", "size"),
+        avg_delivery_days=("delivery_days", "mean"),
+        late_rate=("is_late", "mean"),
+        avg_review=("review_score", "mean"),
+        avg_freight=("freight_value", "mean"),
+    )
     return g.sort_values("orders", ascending=False)
 
 

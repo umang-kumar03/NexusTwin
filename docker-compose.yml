@@ -1,25 +1,38 @@
-# Lightweight profile (default): dashboard + API on SQLite.   docker compose up --build
-# Advanced profile adds PostgreSQL:                          docker compose --profile postgres up --build
+x-omnitwin: &omnitwin
+  image: omnitwin:local
+  build: .
+  env_file:
+    - path: .env
+      required: false
+  volumes:
+    - artifacts:/app/artifacts
+    - ./data/raw:/app/data/raw:ro
+
 services:
+  initialize:
+    <<: *omnitwin
+    command: >
+      sh -c "python scripts/initialize_database.py && python scripts/train_models.py"
+    healthcheck:
+      disable: true
   dashboard:
-    build: .
-    ports: ["8501:8501"]
-    env_file: [.env]
-    volumes: ["./artifacts:/app/artifacts", "./data/raw:/app/data/raw:ro"]
+    <<: *omnitwin
+    depends_on:
+      initialize:
+        condition: service_completed_successfully
+    ports: ["127.0.0.1:${OMNITWIN_DASHBOARD_PORT:-8501}:8501"]
   api:
-    build: .
+    <<: *omnitwin
+    depends_on:
+      initialize:
+        condition: service_completed_successfully
     command: uvicorn api.main:app --host 0.0.0.0 --port 8000
-    ports: ["8000:8000"]
-    env_file: [.env]
-    volumes: ["./artifacts:/app/artifacts", "./data/raw:/app/data/raw:ro"]
-  postgres:
-    image: postgres:16-alpine
-    profiles: ["postgres"]
-    environment:
-      POSTGRES_DB: omnitwin
-      POSTGRES_USER: omnitwin
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change-me}
-    ports: ["5432:5432"]
-    volumes: ["pgdata:/var/lib/postgresql/data", "./database/schema.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro"]
+    ports: ["127.0.0.1:${OMNITWIN_API_PORT:-8009}:8000"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=20)"]
+      interval: 10s
+      timeout: 25s
+      retries: 6
+
 volumes:
-  pgdata:
+  artifacts:

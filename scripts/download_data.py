@@ -8,9 +8,11 @@ Manual alternative: download https://www.kaggle.com/datasets/olistbr/brazilian-e
 nine CSVs into data/raw/olist/. Licence: CC BY-NC-SA 4.0 (non-commercial, share-alike, attribution).
 Without these files OmniTwin runs on its synthetic Olist-schema sample and labels everything accordingly.
 """
-import _bootstrap  # noqa: F401
+
 import subprocess
 import sys
+
+import _bootstrap  # noqa: F401
 
 from omnitwin.common.config import get_config, resolve_path
 from omnitwin.data_engineering.loader import real_olist_available
@@ -20,8 +22,9 @@ if real_olist_available(raw):
     print(f"Olist CSVs already present in {raw}")
     sys.exit(0)
 try:
-    subprocess.run(["kaggle", "datasets", "download", "-d", "olistbr/brazilian-ecommerce", "-p", str(raw), "--unzip"],
-                   check=True)
+    subprocess.run(
+        ["kaggle", "datasets", "download", "-d", "olistbr/brazilian-ecommerce", "-p", str(raw), "--unzip"], check=True
+    )
 except (FileNotFoundError, subprocess.CalledProcessError) as exc:
     print(f"Kaggle download failed ({exc}). Follow the manual steps in this file's docstring.")
     sys.exit(1)

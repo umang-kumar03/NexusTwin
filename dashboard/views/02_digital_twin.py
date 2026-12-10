@@ -1,15 +1,24 @@
 import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
-
 from components.core import SERIES, baseline_mc, get_platform, page_header, show, style, table_toggle
+
 from omnitwin.dependency_graph.graph import criticality, propagate, to_plotly_positions
-from omnitwin.process_mining.mining import (bottlenecks, build_event_log, conformance, cycle_times, directly_follows,
-                                            variants)
+from omnitwin.process_mining.mining import (
+    bottlenecks,
+    build_event_log,
+    conformance,
+    cycle_times,
+    directly_follows,
+    variants,
+)
 
 p = get_platform()
-page_header("Enterprise Digital Twin", "Dependency graph, risk propagation, simulated state and process mining.",
-            ["graph weights: assumption + data-estimated", "state: simulated"])
+page_header(
+    "Enterprise Digital Twin",
+    "Dependency graph, risk propagation, simulated state and process mining.",
+    ["graph weights: assumption + data-estimated", "state: simulated"],
+)
 
 tab1, tab2, tab3 = st.tabs(["Dependency graph & propagation", "Simulated business state", "Process mining"])
 g = p.graph
@@ -22,23 +31,54 @@ with tab1:
     pos = to_plotly_positions(g)
     ex, ey = [], []
     for u, v in g.edges:
-        ex += [pos[u][0], pos[v][0], None]; ey += [pos[u][1], pos[v][1], None]
-    fig = go.Figure(go.Scatter(x=ex, y=ey, mode="lines", line=dict(color="rgba(150,150,150,.45)", width=1.2),
-                               hoverinfo="skip"))
+        ex += [pos[u][0], pos[v][0], None]
+        ey += [pos[u][1], pos[v][1], None]
+    fig = go.Figure(
+        go.Scatter(x=ex, y=ey, mode="lines", line=dict(color="rgba(150,150,150,.45)", width=1.2), hoverinfo="skip")
+    )
     nodes = list(g.nodes)
-    fig.add_trace(go.Scatter(
-        x=[pos[n][0] for n in nodes], y=[pos[n][1] for n in nodes], mode="markers+text", text=nodes,
-        textposition="top center", hovertext=[f"{n}: impact {impact[n]:.2f}<br>downstream: "
-                                              f"{len(list(g.successors(n)))} direct" for n in nodes],
-        hoverinfo="text",
-        marker=dict(size=[16 + 26 * impact[n] for n in nodes], color=[impact[n] for n in nodes],
-                    colorscale=[[0, "#2b3440"], [0.5, "#f18a59"], [1, "#dc3c3d"]], cmin=0, cmax=1,
-                    line=dict(width=2, color="#111418"), colorbar=dict(title="impact"))))
+    fig.add_trace(
+        go.Scatter(
+            x=[pos[n][0] for n in nodes],
+            y=[pos[n][1] for n in nodes],
+            mode="markers+text",
+            text=nodes,
+            textposition="top center",
+            hovertext=[
+                f"{n}: impact {impact[n]:.2f}<br>downstream: {len(list(g.successors(n)))} direct" for n in nodes
+            ],
+            hoverinfo="text",
+            marker=dict(
+                size=[16 + 26 * impact[n] for n in nodes],
+                color=[impact[n] for n in nodes],
+                colorscale=[[0, "#2b3440"], [0.5, "#f18a59"], [1, "#dc3c3d"]],
+                cmin=0,
+                cmax=1,
+                line=dict(width=2, color="#111418"),
+                colorbar=dict(title="impact"),
+            ),
+        )
+    )
     for u, v in g.edges:  # arrowheads show dependency direction
-        fig.add_annotation(x=pos[v][0], y=pos[v][1], ax=pos[u][0], ay=pos[u][1], xref="x", yref="y", axref="x",
-                           ayref="y", showarrow=True, arrowhead=2, arrowsize=1, arrowwidth=1, standoff=12,
-                           arrowcolor="rgba(150,150,150,.55)", text="")
-    fig.update_xaxes(visible=False); fig.update_yaxes(visible=False)
+        fig.add_annotation(
+            x=pos[v][0],
+            y=pos[v][1],
+            ax=pos[u][0],
+            ay=pos[u][1],
+            xref="x",
+            yref="y",
+            axref="x",
+            ayref="y",
+            showarrow=True,
+            arrowhead=2,
+            arrowsize=1,
+            arrowwidth=1,
+            standoff=12,
+            arrowcolor="rgba(150,150,150,.55)",
+            text="",
+        )
+    fig.update_xaxes(visible=False)
+    fig.update_yaxes(visible=False)
     with c2:
         show(style(fig, f"Cascading impact of a {sev:.0%} shock to {node}", 520, legend=False))
     a, b = st.columns(2)
@@ -62,17 +102,30 @@ with tab2:
     with a:
         fig = go.Figure()
         for i, col in enumerate(["warehouse_util", "delivery_util"]):
-            fig.add_trace(go.Scatter(x=mc.daily_mean.index, y=mc.daily_mean[col], name=col.replace("_", " "),
-                                     line=dict(color=SERIES[i], width=2)))
+            fig.add_trace(
+                go.Scatter(
+                    x=mc.daily_mean.index,
+                    y=mc.daily_mean[col],
+                    name=col.replace("_", " "),
+                    line=dict(color=SERIES[i], width=2),
+                )
+            )
         show(style(fig, "Resource utilisation (mean of runs)", 300))
     with b:
         fig = go.Figure()
-        fig.add_trace(go.Scatter(x=mc.daily_mean.index, y=mc.daily_mean.inventory_units, name="inventory units",
-                                 line=dict(color=SERIES[2], width=2)))
+        fig.add_trace(
+            go.Scatter(
+                x=mc.daily_mean.index,
+                y=mc.daily_mean.inventory_units,
+                name="inventory units",
+                line=dict(color=SERIES[2], width=2),
+            )
+        )
         show(style(fig, "Inventory on hand (units, mean of runs)", 300, legend=False))
     st.markdown("**Suppliers (synthetic parameters)**")
-    st.dataframe(pd.DataFrame([{**s.__dict__, "categories": ", ".join(s.categories)} for s in e.suppliers]),
-                 width="stretch")
+    st.dataframe(
+        pd.DataFrame([{**s.__dict__, "categories": ", ".join(s.categories)} for s in e.suppliers]), width="stretch"
+    )
     st.markdown("**Per-category simulated results**")
     st.dataframe(mc.category.round(2), width="stretch")
 
@@ -88,18 +141,29 @@ with tab3:
     m[2].metric("Conformance", f"{conf.conforming.mean():.1%}")
     m[3].metric("Median cycle time", f"{ct.median():.1f} days")
     acts = list(dict.fromkeys(list(dfg.activity) + list(dfg.next_activity)))
-    fig = go.Figure(go.Sankey(node=dict(label=acts, pad=18, color=SERIES[0]),
-                              link=dict(source=[acts.index(a) for a in dfg.activity],
-                                        target=[acts.index(b) for b in dfg.next_activity], value=dfg.frequency,
-                                        customdata=dfg.mean_hours.round(1),
-                                        hovertemplate="%{source.label} → %{target.label}<br>%{value} cases"
-                                                      "<br>mean %{customdata} h<extra></extra>")))
+    fig = go.Figure(
+        go.Sankey(
+            node=dict(label=acts, pad=18, color=SERIES[0]),
+            link=dict(
+                source=[acts.index(a) for a in dfg.activity],
+                target=[acts.index(b) for b in dfg.next_activity],
+                value=dfg.frequency,
+                customdata=dfg.mean_hours.round(1),
+                hovertemplate="%{source.label} → %{target.label}<br>%{value} cases"
+                "<br>mean %{customdata} h<extra></extra>",
+            ),
+        )
+    )
     show(style(fig, "Discovered order-to-cash process (directly-follows graph)", 380, legend=False))
     a, b = st.columns(2)
     a.markdown("**Bottlenecks** (total waiting time share)")
-    a.dataframe(bottlenecks(dfg)[["activity", "next_activity", "frequency", "mean_hours", "share_of_cycle_time"]].round(2),
-                width="stretch")
+    a.dataframe(
+        bottlenecks(dfg)[["activity", "next_activity", "frequency", "mean_hours", "share_of_cycle_time"]].round(2),
+        width="stretch",
+    )
     b.markdown("**Top variants**")
     b.dataframe(variants(log, 6), width="stretch")
-    st.caption(f"Deviations: {conf.out_of_order.mean():.1%} out-of-order, {conf.skipped_step.mean():.1%} skipped steps. "
-               "PM4Py (AGPL-3.0) is optional: run `pm4py_discovery()` for Inductive Miner + token replay.")
+    st.caption(
+        f"Deviations: {conf.out_of_order.mean():.1%} out-of-order, {conf.skipped_step.mean():.1%} skipped steps. "
+        "PM4Py (AGPL-3.0) is optional: run `pm4py_discovery()` for Inductive Miner + token replay."
+    )

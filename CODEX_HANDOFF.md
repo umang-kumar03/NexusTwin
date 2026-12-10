@@ -17,7 +17,7 @@ See `IMPLEMENTATION_STATUS.md` (✅/🟡/❌ per engine). Not implemented: LangG
 ## Commands
 ```bash
 # install
-python -m venv .venv && source .venv/bin/activate
+python3.13 -m venv .venv && source .venv/bin/activate
 pip install -r requirements-dev.txt && pip install -e .
 # database
 python scripts/initialize_database.py
@@ -25,14 +25,15 @@ python scripts/initialize_database.py
 python scripts/train_models.py
 # UI / API
 streamlit run dashboard/app.py                       # :8501
-uvicorn api.main:app --reload --port 8000            # :8000/docs
+uvicorn api.main:app --reload --port 8009            # :8009/docs
 # tests / benchmarks
-pytest                                               # 83 tests, ~1 min
+pytest                                               # unit, integration, simulation and UI
 pytest -m "not slow"
 python scripts/run_benchmarks.py [--quick]           # ~5 min full
 # docker
-cp .env.example .env && docker compose up --build
-docker compose --profile postgres up --build
+docker compose up --build -d
+bash scripts/smoke_services.sh
+docker compose down
 # manifest
 python scripts/build_manifest.py
 ```
@@ -42,20 +43,22 @@ python scripts/build_manifest.py
 
 ## Dependency versions
 Pinned in `requirements.txt` (tested together on Python 3.13): numpy 2.5.3, pandas 3.0.5, scipy 1.18.1, scikit-learn 1.9.1, lightgbm 4.7.0, simpy 4.1.2, networkx 3.7, ortools 9.15.6755, SQLAlchemy 2.1.10, pydantic 2.13.5, PyYAML 6.0.3, fastapi 0.166.0, uvicorn 0.54.0, httpx 0.29.0, streamlit 1.68.0, plotly 7.2.0, tabulate 0.10.0; dev: pytest 9.1.1. Optional: pm4py 2.7.23.16 (AGPL).
-*Python 3.10-3.12 compatibility is expected but untested.*
+Python 3.13 is the supported runtime for these pins.
 
 ## Known issues
 See `KNOWN_ISSUES.md`.
 
 ## GitHub setup
 ```bash
-git init && git add . && git commit -m "OmniTwin v0.1.0"
-git branch -M main && git remote add origin git@github.com:<user>/OmniTwin.git && git push -u origin main
+git remote add origin https://github.com/<owner>/OmniTwin.git
+git push -u origin main
 ```
+The local repository already has the project history. Use the commands above after an authorized private repository exists and the GitHub integration has write access.
+
 `artifacts/` is git-ignored: CI regenerates DB and models. Do not commit Olist CSVs (licence: CC BY-NC-SA; size).
 
 ## CI/CD
-`.github/workflows/ci.yml`: install → initialise DB → train models → pytest (JUnit artifact) → docker build. Expected runtime ~6-8 min. Not yet executed: first run may need fixes (e.g. `libgomp1` for LightGBM on slim images is already in the Dockerfile).
+`.github/workflows/ci.yml`: installs dependencies, checks style, audits packages, initializes data, trains models, runs pytest and smoke-tests Compose. Hosted execution awaits private GitHub access.
 
 ## Deployment requirements
 2 vCPU, ~1.5 GB RAM, no GPU; persistent volume for `artifacts/`; replace demo auth before public exposure. See DEPLOYMENT.md.

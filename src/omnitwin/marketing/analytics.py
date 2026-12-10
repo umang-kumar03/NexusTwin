@@ -12,9 +12,9 @@ import numpy as np
 import pandas as pd
 from sklearn.linear_model import LinearRegression
 
-DEFAULT_ELASTICITY = -1.6        # prior used when estimate is unstable (documented assumption)
-MARKETING_HALF_SAT = 0.05        # spend/revenue ratio at which half the max uplift is reached
-MARKETING_MAX_UPLIFT = 0.25      # max demand uplift from marketing (assumption)
+DEFAULT_ELASTICITY = -1.6  # prior used when estimate is unstable (documented assumption)
+MARKETING_HALF_SAT = 0.05  # spend/revenue ratio at which half the max uplift is reached
+MARKETING_MAX_UPLIFT = 0.25  # max demand uplift from marketing (assumption)
 
 
 def estimate_elasticity(fact: pd.DataFrame, category: str, freq: str = "W") -> dict[str, float]:
@@ -31,8 +31,13 @@ def estimate_elasticity(fact: pd.DataFrame, category: str, freq: str = "W") -> d
     lr = LinearRegression().fit(X, y)
     e = float(lr.coef_[0])
     stable = -4.0 < e < -0.2
-    return {"elasticity": e if stable else DEFAULT_ELASTICITY, "raw_estimate": e, "n": float(len(w)),
-            "r2": float(lr.score(X, y)), "used_prior": 0.0 if stable else 1.0}
+    return {
+        "elasticity": e if stable else DEFAULT_ELASTICITY,
+        "raw_estimate": e,
+        "n": float(len(w)),
+        "r2": float(lr.score(X, y)),
+        "used_prior": 0.0 if stable else 1.0,
+    }
 
 
 def discount_demand_multiplier(discount: float, elasticity: float = DEFAULT_ELASTICITY) -> float:
@@ -47,16 +52,18 @@ def marketing_demand_multiplier(spend_ratio: float) -> float:
     return 1 + MARKETING_MAX_UPLIFT * spend_ratio / (spend_ratio + MARKETING_HALF_SAT)
 
 
-def discount_economics(price: float, cost_ratio: float, base_qty: float, discounts: np.ndarray,
-                       elasticity: float = DEFAULT_ELASTICITY) -> pd.DataFrame:
+def discount_economics(
+    price: float, cost_ratio: float, base_qty: float, discounts: np.ndarray, elasticity: float = DEFAULT_ELASTICITY
+) -> pd.DataFrame:
     rows = []
     unit_cost = price * cost_ratio
     for d in discounts:
         m = discount_demand_multiplier(d, elasticity)
         q = base_qty * m
         rev = q * price * (1 - d)
-        rows.append({"discount": d, "demand_multiplier": m, "units": q, "revenue": rev,
-                     "gross_margin": rev - q * unit_cost})
+        rows.append(
+            {"discount": d, "demand_multiplier": m, "units": q, "revenue": rev, "gross_margin": rev - q * unit_cost}
+        )
     return pd.DataFrame(rows)
 
 
@@ -80,6 +87,7 @@ def allocate_budget(categories: pd.DataFrame, budget: float, steps: int = 40) ->
 
     def gain(c, s):
         return rev[c] * mar[c] * (marketing_demand_multiplier(s / max(rev[c], 1e-9)) - 1)
+
     for _ in range(steps):
         best = max(alloc, key=lambda c: gain(c, alloc[c] + inc) - gain(c, alloc[c]))
         alloc[best] += inc

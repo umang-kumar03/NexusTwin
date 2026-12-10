@@ -7,9 +7,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-import streamlit as st  # noqa: E402
-
-from components.core import CSS, get_platform  # noqa: E402
+import streamlit as st
+from components.core import CSS, get_platform
 
 st.set_page_config(page_title="OmniTwin", page_icon="🧭", layout="wide")
 st.markdown(CSS, unsafe_allow_html=True)
@@ -46,8 +45,12 @@ with st.sidebar:
     st.markdown("<div class='ot-brand'>Omni<span>Twin</span></div>", unsafe_allow_html=True)
     st.caption("Enterprise digital twin · predictive intelligence · decision optimization")
     st.session_state.setdefault("role", "manager")
-    st.selectbox("Demo role", ["viewer", "analyst", "manager", "admin"], key="role",
-                 help="Demo RBAC. Approvals need manager/admin. Not a real authentication system.")
+    st.selectbox(
+        "Demo role",
+        ["viewer", "analyst", "manager", "admin"],
+        key="role",
+        help="Demo RBAC. Approvals need manager/admin. Not a real authentication system.",
+    )
     st.text_input("User name", value="demo.user", key="user")
 
 nav = st.navigation(pages, expanded=True)

@@ -1,13 +1,23 @@
 import plotly.graph_objects as go
 import streamlit as st
-
 from components.core import SERIES, get_platform, kpi_card, page_header, pct, show, style, table_toggle
-from omnitwin.customers.analytics import (churn_risk_proxy, clv_proxy, rfm, satisfaction_summary, segment,
-                                          segment_profile, sentiment_table)
+
+from omnitwin.customers.analytics import (
+    churn_risk_proxy,
+    clv_proxy,
+    rfm,
+    satisfaction_summary,
+    segment,
+    segment_profile,
+    sentiment_table,
+)
 
 p = get_platform()
-page_header("Customer Intelligence", "Segmentation, satisfaction, sentiment and retention.",
-            [p.data.provenance.value, "churn: documented proxy (no churn label)"])
+page_header(
+    "Customer Intelligence",
+    "Segmentation, satisfaction, sentiment and retention.",
+    [p.data.provenance.value, "churn: documented proxy (no churn label)"],
+)
 
 
 @st.cache_data(show_spinner="Segmenting customers...")
@@ -56,8 +66,12 @@ if len(st_):
 
 st.markdown("#### Retention recommendations")
 hi = prof.churn_risk.idxmax()
-st.markdown(f"- **{hi}** has the highest churn-risk proxy ({prof.churn_risk.max():.2f}): prioritise delivery "
-            f"reliability for them — late orders cost {sat['late_penalty']:.2f} review points on average.")
-st.markdown(f"- Only {pct(sat['repeat_customer_rate'])} of customers reorder: test a post-delivery voucher in the "
-            "Scenario Lab (churn lever) before rollout.")
+st.markdown(
+    f"- **{hi}** has the highest churn-risk proxy ({prof.churn_risk.max():.2f}): prioritise delivery "
+    f"reliability for them — late orders cost {sat['late_penalty']:.2f} review points on average."
+)
+st.markdown(
+    f"- Only {pct(sat['repeat_customer_rate'])} of customers reorder: test a post-delivery voucher in the "
+    "Scenario Lab (churn lever) before rollout."
+)
 st.caption("Proxies are heuristic, not trained churn models: a churn label does not exist in this data.")

@@ -8,13 +8,13 @@ OmniTwin simulates an e-commerce enterprise (sales, inventory, suppliers, wareho
 
 ## Quick start (laptop, no GPU, no API key)
 ```bash
-python -m venv .venv && source .venv/bin/activate
+python3.13 -m venv .venv && source .venv/bin/activate
 pip install -r requirements-dev.txt && pip install -e .
 python scripts/initialize_database.py      # data -> validation -> SQLite
 python scripts/train_models.py             # forecaster, delay model, crisis early-warning (~40 s)
-streamlit run dashboard/app.py             # http://localhost:8501
-uvicorn api.main:app --port 8000           # http://localhost:8000/docs
-pytest                                     # 83 tests (~1 min)
+streamlit run dashboard/app.py --server.address 127.0.0.1  # dashboard on port 8501
+uvicorn api.main:app --port 8009          # API docs at /docs (use a separate terminal)
+pytest                                     # unit, simulation, integration and Streamlit tests
 python scripts/run_benchmarks.py           # regenerates reports/benchmark_report.md (~5 min)
 ```
 Or `make install db train app`, or `docker compose up --build`.
@@ -41,7 +41,7 @@ Or `make install db train app`, or `docker compose up --build`.
 - Peak-season (+80% demand) decision test on held-out seeds: OmniTwin was the **only policy meeting all service constraints**, with +6.5k expected profit vs status quo (simulated).
 - Supplier-outage context: **no policy met the constraints**. The current lever set lacks dual sourcing (documented gap).
 - Crisis early warning AUC 0.94 vs 0.90 for a simple rule; little lead time (median ≈0 days).
-- 83/83 automated tests pass, including 8 business invariants and headless UI workflows.
+- See [TEST_RESULTS.md](TEST_RESULTS.md) for independent validation of the application.
 
 ## Documentation
 `ARCHITECTURE.md` · `docs/` (datasets, ML and twin methodology, assumptions, security, API, agents, user guide, roadmap, portfolio kit) · `research/` (literature review, matrix, GitHub & competitor analysis, limitations, BibTeX) · `TEST_RESULTS.md` · `KNOWN_ISSUES.md` · `DEPLOYMENT.md` · `CODEX_HANDOFF.md`.

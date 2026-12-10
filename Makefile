@@ -7,8 +7,8 @@ test:         ; pytest
 test-fast:    ; pytest -m "not slow"
 bench:        ; python scripts/run_benchmarks.py
 bench-quick:  ; python scripts/run_benchmarks.py --quick
-app:          ; streamlit run dashboard/app.py
-api:          ; uvicorn api.main:app --reload --port 8000
+app:          ; streamlit run dashboard/app.py --server.address 127.0.0.1
+api:          ; uvicorn api.main:app --reload --port 8009
 demo:         ; python scripts/run_demo.py
 docker:       ; docker compose up --build
 clean:        ; rm -rf artifacts .pytest_cache

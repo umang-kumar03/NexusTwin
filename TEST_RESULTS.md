@@ -1,14 +1,28 @@
 # Test results
 
-**Executed:** 2026-12-10 17:40 IST · Python 3.13 · Linux, 2 vCPU · `pytest -p no:cacheprovider` (JUnit: `reports/junit.xml`)
+Independent validation on 2026-12-10 used CPython 3.13.5 on Linux and the bundled synthetic Olist-schema workflow. The data initializer wrote 30,000 orders and 14 tables to SQLite, and the training command produced three model champions.
 
-| Suite | Tests | Result |
-|---|---|---|
-| unit (data, forecasting, business calculations, governance, monitoring, graph, process mining) | 42 | ✅ all passed |
-| simulation (business invariants, reproducibility, CRN, levers, constraint satisfaction) | 10 | ✅ all passed |
-| integration (platform, agents, assistant, FastAPI endpoints & workflow) | 12 | ✅ all passed |
-| end_to_end (all 16 Streamlit pages render; Scenario Lab run + save; Ask; Crisis + Command Center buttons) | 19 | ✅ all passed |
-| **Total** | **83** | **83 passed, 0 failed, 0 skipped – 55.4 s** |
+```bash
+OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=2 pytest -o addopts='' -q --junitxml=reports/junit.xml
+```
+
+| Suite | Passed |
+|---|---:|
+| Unit | 42 |
+| Simulation | 10 |
+| Integration | 14 |
+| Streamlit end to end | 19 |
+| Total | 85 |
+
+The run took 181.56 seconds with zero failures and zero skips. Starlette warned about its legacy HTTPX test adapter, and NumPy warned about missing delivery metrics in a scenario with no shipments.
+
+The live service smoke check exercised dashboard health, API health and audit-chain validation, KPIs, and an SQLite aggregate query. An empty KPI date window returned HTTP 200 with unavailable metrics serialized as null. Headless Chromium navigated all 16 pages and checked a Sales category selection, chart rendering, dark and light backgrounds, and the landing page at 390 px. The CLI demo completed forecasting, paired scenario comparison, optimization, offline Q&A and an agent proposal awaiting human approval.
+
+Ruff formatting and lint checks passed. Installed dependency compatibility passed. The PyPI advisory scan reported zero known vulnerabilities across 63 installed third-party packages.
+
+The Docker image built with TLS verification using the cloud CA as a BuildKit secret. An isolated Compose project initialized SQLite and trained models, then passed the same live service smoke check against both containers.
+
+Hosted GitHub Actions, PostgreSQL, Streamlit Community Cloud, real Olist data and live LLM provider calls remain unverified.
 
 ## Spec invariants → tests
 | Required invariant | Test |
@@ -22,19 +36,3 @@
 | Security | SQL guard (10 cases), audit tamper detection, prompt-injection screen, execution budget |
 | Failure recovery | `test_agent_loop_respects_budget` (safe stop), registry rollback, LP infeasibility reported, API 409 on illegal transitions |
 | No data leakage | `test_features_do_not_leak_future`, `test_backtest_is_chronological_and_complete` |
-
-## Bugs found by the tests and fixed during the build
-1. `/simulate` dashboard "saved scenarios" used `pd.read_json(str)` – pandas 3 treats strings as paths → crash (end-to-end test).
-2. Model registry stored paths relative to the project → broke for registries elsewhere (unit test).
-3. Registry rollback returned to the latest *validated* version even if it was never champion → now returns to the previous champion (unit test).
-4. Agent tool router argument clash (`name`) → loop failed safely; fixed (integration run).
-
-## Not executed
-- Docker build / compose, GitHub Actions (no Docker daemon or GitHub in the sandbox).
-- Real LLM provider calls (optional feature, no key).
-- Pipeline on the real Olist CSVs (not downloadable in the sandbox).
-
-## Other verification performed
-- Live boot: `streamlit run dashboard/app.py` → `/_stcore/health` = ok, page 200; `uvicorn api.main:app` → `/health` ok, `/docs` 200.
-- Visual check with headless Chromium screenshots (Command Center, Digital Twin, Sales, Scenario Lab, War Room); fixed partial-week chart artefact, graph layout/arrows, collapsed navigation and a cold-start routing conflict (`pages/` → `views/`).
-- CLI vertical slice `python scripts/run_demo.py` completed end to end.

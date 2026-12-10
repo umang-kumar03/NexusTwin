@@ -18,8 +18,18 @@ import pandas as pd
 
 from omnitwin.data_engineering.enterprise_generator import EnterpriseParams
 
-DEPARTMENTS = ["Suppliers", "Inventory", "Warehouse", "Logistics", "Customers", "Sales", "Marketing",
-               "Finance", "Order-to-Cash Process", "Data Platform"]
+DEPARTMENTS = [
+    "Suppliers",
+    "Inventory",
+    "Warehouse",
+    "Logistics",
+    "Customers",
+    "Sales",
+    "Marketing",
+    "Finance",
+    "Order-to-Cash Process",
+    "Data Platform",
+]
 
 BASE_EDGES: list[tuple[str, str, float, str]] = [
     ("Suppliers", "Inventory", 0.85, "replenishment depends on supplier shipments"),
@@ -58,8 +68,13 @@ def build_graph(ent: EnterpriseParams | None = None, late_review_penalty: float 
         for s in ent.suppliers:
             share = sum(rev[c] for c in s.categories) / tot
             g.add_node(s.supplier, kind="supplier")
-            g.add_edge(s.supplier, "Suppliers", weight=float(np.clip(share * 1.5, 0.05, 1.0)),
-                       rationale=f"supplies {share:.0%} of modelled revenue", source="estimated_from_data")
+            g.add_edge(
+                s.supplier,
+                "Suppliers",
+                weight=float(np.clip(share * 1.5, 0.05, 1.0)),
+                rationale=f"supplies {share:.0%} of modelled revenue",
+                source="estimated_from_data",
+            )
     return g
 
 
@@ -92,15 +107,24 @@ def criticality(g: nx.DiGraph) -> pd.DataFrame:
     rows = []
     for n in g.nodes:
         imp = propagate(g, {n: 1.0})
-        rows.append({"node": n, "downstream_nodes": len(nx.descendants(g, n)), "betweenness": btw[n],
-                     "cascade_severity": float(imp.drop(n).sum()),
-                     "finance_impact": float(imp.get("Finance", 0.0))})
+        rows.append(
+            {
+                "node": n,
+                "downstream_nodes": len(nx.descendants(g, n)),
+                "betweenness": btw[n],
+                "cascade_severity": float(imp.drop(n).sum()),
+                "finance_impact": float(imp.get("Finance", 0.0)),
+            }
+        )
     return pd.DataFrame(rows).set_index("node").sort_values("cascade_severity", ascending=False)
 
 
 def shocks_from_kpis(kpis: dict[str, float], baseline: dict[str, float]) -> dict[str, float]:
     """Translate simulated KPI degradation into node shock severities for the graph view."""
-    rel = lambda a, b: float(np.clip((b - a) / max(abs(b), 1e-9), 0, 1))  # noqa: E731
+
+    def rel(a, b):
+        return float(np.clip((b - a) / max(abs(b), 1e-9), 0, 1))
+
     return {
         "Suppliers": float(np.clip(kpis["supplier_down_days"] / 30, 0, 1)),
         "Inventory": float(np.clip(kpis["stockout_rate"] * 2, 0, 1)),
@@ -112,9 +136,18 @@ def shocks_from_kpis(kpis: dict[str, float], baseline: dict[str, float]) -> dict
     }
 
 
-DEPT_POS = {"Data Platform": (1.6, 1.9), "Suppliers": (1.0, 0.0), "Inventory": (2.2, 0.0), "Warehouse": (3.3, 1.1),
-            "Logistics": (3.3, -1.1), "Order-to-Cash Process": (4.4, 0.0), "Customers": (5.4, -1.3),
-            "Marketing": (5.4, 1.6), "Sales": (6.4, 0.3), "Finance": (7.5, 0.0)}
+DEPT_POS = {
+    "Data Platform": (1.6, 1.9),
+    "Suppliers": (1.0, 0.0),
+    "Inventory": (2.2, 0.0),
+    "Warehouse": (3.3, 1.1),
+    "Logistics": (3.3, -1.1),
+    "Order-to-Cash Process": (4.4, 0.0),
+    "Customers": (5.4, -1.3),
+    "Marketing": (5.4, 1.6),
+    "Sales": (6.4, 0.3),
+    "Finance": (7.5, 0.0),
+}
 
 
 def to_plotly_positions(g: nx.DiGraph, seed: int = 7) -> dict[str, tuple[float, float]]:

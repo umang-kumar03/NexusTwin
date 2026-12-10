@@ -1,46 +1,71 @@
 import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
-
+from sklearn.metrics import roc_auc_score
 from components.core import SERIES, STATUS, get_platform, page_header, show, style
+
 from omnitwin.governance.rbac import Permission, has_permission
 from omnitwin.monitoring.drift import drift_report, pipeline_health, window_split
 
 p = get_platform()
-page_header("Model Performance & MLOps", "Registry, evaluation, drift, data quality and controlled retraining.",
-            ["registry: local JSON (MLflow optional)", "promotion: only validated + better models"])
+page_header(
+    "Model Performance & MLOps",
+    "Registry, evaluation, drift, data quality and controlled retraining.",
+    ["registry: local JSON (MLflow optional)", "promotion: only validated + better models"],
+)
 reg = pd.DataFrame(p.registry.summary())
 st.markdown("#### Model versions")
 st.dataframe(reg, width="stretch")
 st.markdown("#### Forecasting performance (chronological backtest)")
 bt = p.backtest_table()
-fig = go.Figure(go.Bar(x=bt.index, y=bt.WAPE, marker_color=[SERIES[0] if i == "lightgbm_global" else "#9c9c9c"
-                                                            for i in bt.index], text=bt.WAPE.round(3), textposition="outside"))
+fig = go.Figure(
+    go.Bar(
+        x=bt.index,
+        y=bt.WAPE,
+        marker_color=[SERIES[0] if i == "lightgbm_global" else "#9c9c9c" for i in bt.index],
+        text=bt.WAPE.round(3),
+        textposition="outside",
+    )
+)
 show(style(fig, "WAPE by model (lower is better)", 280, legend=False))
 
 st.markdown("#### Data drift (last 60 days vs previous 180 days)")
 f = p.data.fact.drop_duplicates("order_id")
 ref, cur = window_split(f, "purchase_date", 60, 180)
-dr = drift_report(ref, cur, ["price", "freight_value", "distance_km", "product_weight_g", "delivery_days", "review_score"])
-fig = go.Figure(go.Bar(x=dr.feature, y=dr.psi, marker_color=[STATUS["critical"] if d == "significant" else
-                       STATUS["warning"] if d == "moderate" else STATUS["good"] for d in dr.drift]))
-fig.add_hline(y=0.1, line_dash="dot", line_color="#9c9c9c"); fig.add_hline(y=0.25, line_dash="dash", line_color="#9c9c9c")
+dr = drift_report(
+    ref, cur, ["price", "freight_value", "distance_km", "product_weight_g", "delivery_days", "review_score"]
+)
+fig = go.Figure(
+    go.Bar(
+        x=dr.feature,
+        y=dr.psi,
+        marker_color=[
+            STATUS["critical"] if d == "significant" else STATUS["warning"] if d == "moderate" else STATUS["good"]
+            for d in dr.drift
+        ],
+    )
+)
+fig.add_hline(y=0.1, line_dash="dot", line_color="#9c9c9c")
+fig.add_hline(y=0.25, line_dash="dash", line_color="#9c9c9c")
 show(style(fig, "Population Stability Index per feature (0.1 moderate, 0.25 significant)", 280, legend=False))
 st.dataframe(dr.round(4), width="stretch")
 te = p.delay_model.test_frame
 half = len(te) // 2
-from sklearn.metrics import roc_auc_score  # noqa: E402
-auc1 = roc_auc_score(te.is_late.iloc[:half], te.p_late.iloc[:half]); auc2 = roc_auc_score(te.is_late.iloc[half:], te.p_late.iloc[half:])
+
+auc1 = roc_auc_score(te.is_late.iloc[:half], te.p_late.iloc[:half])
+auc2 = roc_auc_score(te.is_late.iloc[half:], te.p_late.iloc[half:])
 st.markdown(f"**Model drift (delay classifier)**: AUC first half of test window {auc1:.3f} → second half {auc2:.3f}.")
 
 st.markdown("#### Data quality & pipeline health")
 c = st.columns(3)
 c[0].metric("Data-quality score", f"{p.data.quality.score:.2%}", "passed" if p.data.quality.passed else "FAILED")
 ph = pipeline_health(p.data.fact.groupby("purchase_date").order_id.nunique())
-c[1].metric("Pipeline health", "healthy" if ph["healthy"] else "ATTENTION", f"recent/prior volume {ph['recent_vs_prior']:.2f}")
+c[1].metric(
+    "Pipeline health", "healthy" if ph["healthy"] else "ATTENTION", f"recent/prior volume {ph['recent_vs_prior']:.2f}"
+)
 c[2].metric("Missing days", f"{ph['missing_days']:.0f}")
 st.dataframe(p.data.quality.to_frame(), width="stretch", height=240)
-st.dataframe(pd.DataFrame([l.__dict__ for l in p.data.lineage]), width="stretch")
+st.dataframe(pd.DataFrame([entry.__dict__ for entry in p.data.lineage]), width="stretch")
 
 st.markdown("#### Retraining & rollback")
 role = st.session_state.get("role", "viewer")

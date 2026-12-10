@@ -61,8 +61,13 @@ class _Supplier:
 class EnterpriseTwin:
     """One stochastic replication of the enterprise under a scenario."""
 
-    def __init__(self, ent: EnterpriseParams, scenario: ScenarioConfig, seed: int = 0,
-                 start_date: str | pd.Timestamp = "2018-09-01"):
+    def __init__(
+        self,
+        ent: EnterpriseParams,
+        scenario: ScenarioConfig,
+        seed: int = 0,
+        start_date: str | pd.Timestamp = "2018-09-01",
+    ):
         self.ent, self.sc, self.seed = ent, scenario, seed
         self.start_date = pd.Timestamp(start_date)
         cats = ent.categories
@@ -72,16 +77,24 @@ class EnterpriseTwin:
         self.rng = {k: np.random.default_rng([seed, v]) for k, v in STREAMS.items()}
         self.cat_rng = {c.category: np.random.default_rng([seed, 100 + i]) for i, c in enumerate(cats)}
         self.env = simpy.Environment()
-        self.stock = {c.category: simpy.Container(self.env, capacity=1e12,
-                                                  init=max(c.initial_stock * scenario.inventory_multiplier, 0))
-                      for c in cats}
+        self.stock = {
+            c.category: simpy.Container(
+                self.env, capacity=1e12, init=max(c.initial_stock * scenario.inventory_multiplier, 0)
+            )
+            for c in cats
+        }
         self.on_order = {c.category: 0.0 for c in cats}
         self.backlog: dict[str, deque] = {c.category: deque() for c in cats}  # [day, units]
-        self.ship_queue: deque = deque()                                       # [order_day, pick_day, orders]
-        self.suppliers = {s.name if hasattr(s, "name") else s.supplier: _Supplier(
-            s.supplier, s.capacity_per_day * scenario.supplier_capacity_multiplier,
-            min(s.failure_rate_per_day * scenario.supplier_failure_multiplier, 0.95), s.mean_outage_days)
-            for s in ent.suppliers}
+        self.ship_queue: deque = deque()  # [order_day, pick_day, orders]
+        self.suppliers = {
+            s.name if hasattr(s, "name") else s.supplier: _Supplier(
+                s.supplier,
+                s.capacity_per_day * scenario.supplier_capacity_multiplier,
+                min(s.failure_rate_per_day * scenario.supplier_failure_multiplier, 0.95),
+                s.mean_outage_days,
+            )
+            for s in ent.suppliers
+        }
         self.wh_down_until = -1.0
         self.H = scenario.horizon_days
         self.wh_cap = ent.warehouse_capacity_per_day * scenario.warehouse_capacity_multiplier
@@ -90,16 +103,50 @@ class EnterpriseTwin:
         self.satisfaction = 4.2
         self.recent_late: deque = deque(maxlen=14)
         self.recent_lost: deque = deque(maxlen=14)
+
         # daily metric arrays
-        z = lambda: np.zeros(self.H)  # noqa: E731
-        self.m = {k: z() for k in ["demand_units", "fulfilled_units", "lost_units", "backlog_units",
-                                   "revenue", "cogs", "freight_cost", "holding_cost", "marketing", "opex",
-                                   "orders_picked", "orders_shipped", "orders_late", "delivery_days_sum",
-                                   "inventory_units", "stockout_categories", "suppliers_down",
-                                   "warehouse_util", "delivery_util", "cash", "satisfaction", "profit",
-                                   "receipts_units"]}
-        self.cat_m = {c.category: {"demand": 0.0, "fulfilled": 0.0, "lost": 0.0, "stockout_days": 0,
-                                   "revenue": 0.0, "ending_stock": 0.0} for c in cats}
+        def z():
+            return np.zeros(self.H)
+
+        self.m = {
+            k: z()
+            for k in [
+                "demand_units",
+                "fulfilled_units",
+                "lost_units",
+                "backlog_units",
+                "revenue",
+                "cogs",
+                "freight_cost",
+                "holding_cost",
+                "marketing",
+                "opex",
+                "orders_picked",
+                "orders_shipped",
+                "orders_late",
+                "delivery_days_sum",
+                "inventory_units",
+                "stockout_categories",
+                "suppliers_down",
+                "warehouse_util",
+                "delivery_util",
+                "cash",
+                "satisfaction",
+                "profit",
+                "receipts_units",
+            ]
+        }
+        self.cat_m = {
+            c.category: {
+                "demand": 0.0,
+                "fulfilled": 0.0,
+                "lost": 0.0,
+                "stockout_days": 0,
+                "revenue": 0.0,
+                "ending_stock": 0.0,
+            }
+            for c in cats
+        }
         self._picked_today: list = []
         self.base_rev_per_day = sum(c.base_daily_demand * c.unit_price for c in cats)
 
@@ -108,8 +155,7 @@ class EnterpriseTwin:
         return int(self.env.now)
 
     def _outage_active(self, target: str, day: int) -> bool:
-        return any(o.target == target and o.start_day <= day < o.start_day + o.duration_days
-                   for o in self.sc.outages)
+        return any(o.target == target and o.start_day <= day < o.start_day + o.duration_days for o in self.sc.outages)
 
     def _demand_mean(self, c, day: int) -> float:
         sc = self.sc
@@ -155,7 +201,7 @@ class EnterpriseTwin:
     def demand(self, c):
         yield self.env.timeout(0.20)
         rng = self.cat_rng[c.category]
-        k = 1.0 / max(c.demand_cv ** 2 - 1.0 / max(c.base_daily_demand, 0.5), 0.05)  # NegBin shape
+        k = 1.0 / max(c.demand_cv**2 - 1.0 / max(c.base_daily_demand, 0.5), 0.05)  # NegBin shape
         while True:
             day = self._day()
             mu = self._demand_mean(c, day)
@@ -189,7 +235,9 @@ class EnterpriseTwin:
                     cp = self._cat(cat)
                     self.m["fulfilled_units"][day] += take
                     self.m["revenue"][day] += take * cp.unit_price * price_factor
-                    self.m["cogs"][day] += take * cp.unit_price * cp.unit_cost_ratio * (1 + self.sc.product_cost_increase)
+                    self.m["cogs"][day] += (
+                        take * cp.unit_price * cp.unit_cost_ratio * (1 + self.sc.product_cost_increase)
+                    )
                     self.cat_m[cat]["fulfilled"] += take
                     self.cat_m[cat]["revenue"] += take * cp.unit_price * price_factor
                     picked_by_day[order_day] = picked_by_day.get(order_day, 0.0) + take
@@ -238,7 +286,9 @@ class EnterpriseTwin:
                 transit = rng.gamma(shape, base / shape, size=min(k, 200))
                 total = waited + transit
                 frac_late = float((total > promise).mean())
-                shipped += n; late += n * frac_late; dsum += n * float(total.mean())
+                shipped += n
+                late += n * frac_late
+                dsum += n * float(total.mean())
                 if n >= orders - 1e-9:
                     self.ship_queue.popleft()
                 else:
@@ -261,7 +311,7 @@ class EnterpriseTwin:
             chunk = min(remaining, sup.available)
             sup.available -= chunk
             remaining -= chunk
-            lt = max(1.0, rng.gamma(1 / c.lead_time_cv ** 2, c.lead_time_mean * c.lead_time_cv ** 2))
+            lt = max(1.0, rng.gamma(1 / c.lead_time_cv**2, c.lead_time_mean * c.lead_time_cv**2))
             self.env.process(self._arrive(c, chunk, lt))
             if remaining > 1e-9:
                 yield self.env.timeout(1)
@@ -301,11 +351,19 @@ class EnterpriseTwin:
             self.m["holding_cost"][day] = inv_value * 0.0008
             self.m["freight_cost"][day] = self.m["orders_shipped"][day] * self.ent.freight_cost_per_order
             self.m["marketing"][day] = self.ent.marketing_budget_per_day * self.sc.marketing_multiplier
-            extra = (max(self.sc.delivery_capacity_multiplier - 1, 0) * self.ent.delivery_capacity_per_day
-                     + max(self.sc.warehouse_capacity_multiplier - 1, 0) * self.ent.warehouse_capacity_per_day)
+            extra = (
+                max(self.sc.delivery_capacity_multiplier - 1, 0) * self.ent.delivery_capacity_per_day
+                + max(self.sc.warehouse_capacity_multiplier - 1, 0) * self.ent.warehouse_capacity_per_day
+            )
             self.m["opex"][day] = self.ent.fixed_opex_per_day + extra * CAPACITY_COST_PER_SLOT
-            profit = (self.m["revenue"][day] - self.m["cogs"][day] - self.m["freight_cost"][day]
-                      - self.m["holding_cost"][day] - self.m["marketing"][day] - self.m["opex"][day])
+            profit = (
+                self.m["revenue"][day]
+                - self.m["cogs"][day]
+                - self.m["freight_cost"][day]
+                - self.m["holding_cost"][day]
+                - self.m["marketing"][day]
+                - self.m["opex"][day]
+            )
             self.m["profit"][day] = profit
             self.cash += profit
             self.m["cash"][day] = self.cash
@@ -339,15 +397,26 @@ class EnterpriseTwin:
         m = self.m
         daily = pd.DataFrame(m, index=pd.date_range(self.start_date, periods=self.H, freq="D"))
         daily["on_time_rate"] = 1 - daily.orders_late / daily.orders_shipped.replace(0, np.nan)
-        dem = m["demand_units"].sum(); ful = m["fulfilled_units"].sum(); lost = m["lost_units"].sum()
+        dem = m["demand_units"].sum()
+        ful = m["fulfilled_units"].sum()
+        lost = m["lost_units"].sum()
         shipped = m["orders_shipped"].sum()
         avg_price = float(np.mean([c.unit_price for c in self.cats])) * (1 - self.sc.discount)
         kpis = {
-            "revenue": float(m["revenue"].sum()), "profit": float(m["profit"].sum()),
-            "cogs": float(m["cogs"].sum()), "opex": float(m["opex"].sum()),
-            "operating_cost": float(m["cogs"].sum() + m["freight_cost"].sum() + m["holding_cost"].sum()
-                                    + m["marketing"].sum() + m["opex"].sum()),
-            "demand_units": float(dem), "fulfilled_units": float(ful), "lost_units": float(lost),
+            "revenue": float(m["revenue"].sum()),
+            "profit": float(m["profit"].sum()),
+            "cogs": float(m["cogs"].sum()),
+            "opex": float(m["opex"].sum()),
+            "operating_cost": float(
+                m["cogs"].sum()
+                + m["freight_cost"].sum()
+                + m["holding_cost"].sum()
+                + m["marketing"].sum()
+                + m["opex"].sum()
+            ),
+            "demand_units": float(dem),
+            "fulfilled_units": float(ful),
+            "lost_units": float(lost),
             "ending_backlog_units": float(m["backlog_units"][-1]),
             "fill_rate": float(ful / dem) if dem else 1.0,
             "lost_sales_value": float(lost * avg_price),
@@ -358,7 +427,8 @@ class EnterpriseTwin:
             "avg_delivery_days": float(m["delivery_days_sum"].sum() / shipped) if shipped else float("nan"),
             "warehouse_util": float(np.mean(m["warehouse_util"])),
             "delivery_util": float(np.mean(m["delivery_util"])),
-            "ending_cash": float(m["cash"][-1]), "min_cash": float(m["cash"].min()),
+            "ending_cash": float(m["cash"][-1]),
+            "min_cash": float(m["cash"].min()),
             "avg_satisfaction": float(np.mean(m["satisfaction"])),
             "ending_satisfaction": float(m["satisfaction"][-1]),
             "supplier_down_days": float(sum(s.down_days for s in self.suppliers.values())),

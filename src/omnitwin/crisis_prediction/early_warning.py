@@ -46,8 +46,9 @@ def _breach(series: np.ndarray, op: str, thr: float) -> np.ndarray:
     return {"<": series < thr, ">": series > thr, ">=": series >= thr}[op]
 
 
-def forward_risk(ent: EnterpriseParams, scenario: ScenarioConfig, n_runs: int = 40, seed: int = 7,
-                 min_consecutive: int = 3) -> pd.DataFrame:
+def forward_risk(
+    ent: EnterpriseParams, scenario: ScenarioConfig, n_runs: int = 40, seed: int = 7, min_consecutive: int = 3
+) -> pd.DataFrame:
     """Probability each crisis occurs (>= `min_consecutive` consecutive breach days)."""
     hits = {k: [] for k in CRISIS_RULES}
     first = {k: [] for k in CRISIS_RULES}
@@ -68,9 +69,18 @@ def forward_risk(ent: EnterpriseParams, scenario: ScenarioConfig, n_runs: int = 
         n = len(hits[k])
         se = np.sqrt(p * (1 - p) / n)
         sev = "CRITICAL" if p >= 0.6 else "HIGH" if p >= 0.3 else "MEDIUM" if p >= 0.1 else "LOW"
-        rows.append({"crisis": k, "description": desc, "probability": p, "ci95_low": max(p - 1.96 * se, 0),
-                     "ci95_high": min(p + 1.96 * se, 1), "expected_first_day": float(np.nanmean(first[k]))
-                     if any(hits[k]) else np.nan, "severity": sev, "affected_departments": ", ".join(depts)})
+        rows.append(
+            {
+                "crisis": k,
+                "description": desc,
+                "probability": p,
+                "ci95_low": max(p - 1.96 * se, 0),
+                "ci95_high": min(p + 1.96 * se, 1),
+                "expected_first_day": float(np.nanmean(first[k])) if any(hits[k]) else np.nan,
+                "severity": sev,
+                "affected_departments": ", ".join(depts),
+            }
+        )
     df = pd.DataFrame(rows).sort_values("probability", ascending=False)
     p_multi = np.mean([sum(hits[k][i] for k in CRISIS_RULES) >= 2 for i in range(n_runs)])
     df.attrs["prob_multiple_simultaneous"] = float(p_multi)
@@ -80,14 +90,28 @@ def forward_risk(ent: EnterpriseParams, scenario: ScenarioConfig, n_runs: int = 
 
 def risk_from_mc(mc: MonteCarloResult, plan_revenue: float) -> dict[str, float]:
     r = mc.runs
-    return {"prob_revenue_below_plan": float((r.revenue < plan_revenue).mean()),
-            "prob_loss": float((r.profit < 0).mean()), "prob_fill_below_90": float((r.fill_rate < 0.9).mean()),
-            "prob_on_time_below_90": float((r.on_time_rate < 0.9).mean())}
+    return {
+        "prob_revenue_below_plan": float((r.revenue < plan_revenue).mean()),
+        "prob_loss": float((r.profit < 0).mean()),
+        "prob_fill_below_90": float((r.fill_rate < 0.9).mean()),
+        "prob_on_time_below_90": float((r.on_time_rate < 0.9).mean()),
+    }
 
 
 # ----------------------------------------------------------------------- learned model
-INDICATORS = ["fill_14", "fill_7", "fill_trend", "stockout_mean_7", "inv_cover_trend", "on_time_7",
-              "util_7", "sat_7", "sat_trend", "sup_down_7", "backlog_ratio_7"]
+INDICATORS = [
+    "fill_14",
+    "fill_7",
+    "fill_trend",
+    "stockout_mean_7",
+    "inv_cover_trend",
+    "on_time_7",
+    "util_7",
+    "sat_7",
+    "sat_trend",
+    "sup_down_7",
+    "backlog_ratio_7",
+]
 
 
 def _indicators(daily: pd.DataFrame) -> pd.DataFrame:
@@ -120,19 +144,28 @@ def random_disruption_scenario(rng: np.random.Generator, ent: EnterpriseParams, 
     outs = []
     if rng.random() < 0.6:
         s = ent.suppliers[int(rng.integers(len(ent.suppliers)))].supplier
-        outs.append(Outage(target=s, start_day=int(rng.integers(20, horizon - 20)),
-                           duration_days=int(rng.integers(5, 35))))
+        outs.append(
+            Outage(target=s, start_day=int(rng.integers(20, horizon - 20)), duration_days=int(rng.integers(5, 35)))
+        )
     if rng.random() < 0.2:
-        outs.append(Outage(target="WAREHOUSE", start_day=int(rng.integers(20, horizon - 10)),
-                           duration_days=int(rng.integers(2, 6))))
-    return ScenarioConfig(name="history", horizon_days=horizon, outages=outs,
-                          demand_growth=float(rng.choice([0, 0, 0.3, 0.8, 1.5])),
-                          discount=float(rng.choice([0, 0, 0.1, 0.2])),
-                          inventory_multiplier=float(rng.uniform(0.6, 1.3)))
+        outs.append(
+            Outage(
+                target="WAREHOUSE", start_day=int(rng.integers(20, horizon - 10)), duration_days=int(rng.integers(2, 6))
+            )
+        )
+    return ScenarioConfig(
+        name="history",
+        horizon_days=horizon,
+        outages=outs,
+        demand_growth=float(rng.choice([0, 0, 0.3, 0.8, 1.5])),
+        discount=float(rng.choice([0, 0, 0.1, 0.2])),
+        inventory_multiplier=float(rng.uniform(0.6, 1.3)),
+    )
 
 
-def simulate_histories(ent: EnterpriseParams, n_histories: int = 120, horizon: int = 120,
-                       seed: int = 11) -> pd.DataFrame:
+def simulate_histories(
+    ent: EnterpriseParams, n_histories: int = 120, horizon: int = 120, seed: int = 11
+) -> pd.DataFrame:
     rng = np.random.default_rng(seed)
     frames = []
     for h in range(n_histories):
@@ -157,8 +190,9 @@ class EarlyWarningModel:
         return pd.Series(self.model.predict_proba(f)[:, 1], index=daily.index)
 
 
-def train_early_warning(ent: EnterpriseParams, n_histories: int = 120, horizon: int = 120,
-                        seed: int = 11) -> tuple[EarlyWarningModel, pd.DataFrame]:
+def train_early_warning(
+    ent: EnterpriseParams, n_histories: int = 120, horizon: int = 120, seed: int = 11
+) -> tuple[EarlyWarningModel, pd.DataFrame]:
     data = simulate_histories(ent, n_histories, horizon, seed).dropna(subset=["label"])
     data = data[data.day >= 21]
     cut = int(n_histories * 0.7)  # split by history => no leakage between train and test
@@ -178,11 +212,15 @@ def train_early_warning(ent: EnterpriseParams, n_histories: int = 120, horizon: 
         warn = g[(g.p >= 0.5) & (g.day <= day0)]
         if len(warn):
             leads.append(day0 - warn.day.iloc[0])
-    metrics = {"train_rows": float(len(tr)), "test_rows": float(len(te)), "positive_rate_test": float(y.mean()),
-               "auc": float(roc_auc_score(y, p)) if y.nunique() > 1 else float("nan"),
-               "brier": float(brier_score_loss(y, p)),
-               "brier_climatology": float(brier_score_loss(y, np.full(len(y), tr.label.mean()))),
-               "crisis_histories_test": float(te.groupby("history").crisis_now.any().sum()),
-               "detected_before_onset": float(len(leads)),
-               "median_lead_days": float(np.median(leads)) if leads else float("nan")}
+    metrics = {
+        "train_rows": float(len(tr)),
+        "test_rows": float(len(te)),
+        "positive_rate_test": float(y.mean()),
+        "auc": float(roc_auc_score(y, p)) if y.nunique() > 1 else float("nan"),
+        "brier": float(brier_score_loss(y, p)),
+        "brier_climatology": float(brier_score_loss(y, np.full(len(y), tr.label.mean()))),
+        "crisis_histories_test": float(te.groupby("history").crisis_now.any().sum()),
+        "detected_before_onset": float(len(leads)),
+        "median_lead_days": float(np.median(leads)) if leads else float("nan"),
+    }
     return EarlyWarningModel(model, metrics), te

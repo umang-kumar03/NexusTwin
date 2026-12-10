@@ -1,6 +1,8 @@
 """Train, validate and register all models (forecaster, delivery-delay, crisis early-warning)."""
-import _bootstrap  # noqa: F401
+
 import json
+
+import _bootstrap  # noqa: F401
 
 from omnitwin.platform import OmniTwinPlatform
 

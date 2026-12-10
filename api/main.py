@@ -7,11 +7,13 @@ Auth: demo role header `X-Role` (viewer|analyst|manager|admin) and `X-User`.
 
 from __future__ import annotations
 
+import math
 import time
+from datetime import date
 from functools import lru_cache
-from typing import Optional
 
-from fastapi import Depends, FastAPI, Header, HTTPException
+from fastapi import Depends, FastAPI, Header, HTTPException, Query
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
 from omnitwin import __version__
@@ -23,9 +25,31 @@ from omnitwin.optimization.optimizer import Constraints
 from omnitwin.platform import OmniTwinPlatform
 from omnitwin.scenario_engine.monte_carlo import KEY_KPIS
 
-app = FastAPI(title="OmniTwin API", version=__version__,
-              description="Enterprise digital twin, predictive intelligence and decision optimization. "
-                          "Scenario outputs are SIMULATED; costs/capacities are SYNTHETIC assumptions.")
+
+def _json_value(value):
+    if isinstance(value, float) and not math.isfinite(value):
+        return None
+    if isinstance(value, dict):
+        return {key: _json_value(item) for key, item in value.items()}
+    if isinstance(value, list):
+        return [_json_value(item) for item in value]
+    return value
+
+
+class AnalyticsResponse(JSONResponse):
+    """Represent unavailable metrics as JSON null."""
+
+    def render(self, content):
+        return super().render(_json_value(content))
+
+
+app = FastAPI(
+    title="OmniTwin API",
+    default_response_class=AnalyticsResponse,
+    version=__version__,
+    description="Enterprise digital twin, predictive intelligence and decision optimization. "
+    "Scenario outputs are SIMULATED; costs/capacities are SYNTHETIC assumptions.",
+)
 
 
 @lru_cache(maxsize=1)
@@ -63,7 +87,7 @@ class OptRequest(BaseModel):
     max_discount: float = 0.4
     max_marketing_multiplier: float = 2.0
     risk_aversion: float = 0.5
-    min_profit: Optional[float] = None
+    min_profit: float | None = None
     quick: bool = True
 
 
@@ -77,20 +101,28 @@ class SqlRequest(BaseModel):
 
 class DecisionAction(BaseModel):
     action: str = Field(pattern="^(approve|reject|execute|monitor|close|rollback)$")
-    notes: str = ""
+    notes: str = Field("", max_length=2000)
 
 
 @app.get("/health")
 def health():
     p = platform()
     ok, n = p.gov.verify_chain()
-    return {"status": "ok", "version": __version__, "data_provenance": p.data.provenance.value,
-            "data_quality_passed": p.data.quality.passed, "audit_chain_valid": ok, "audit_entries": n}
+    return {
+        "status": "ok",
+        "version": __version__,
+        "data_provenance": p.data.provenance.value,
+        "data_quality_passed": p.data.quality.passed,
+        "audit_chain_valid": ok,
+        "audit_entries": n,
+    }
 
 
 @app.get("/kpis")
-def kpis(start: Optional[str] = None, end: Optional[str] = None, c: Caller = Depends(caller)):
+def kpis(start: date | None = None, end: date | None = None, c: Caller = Depends(caller)):
     guard(c, Permission.READ_KPIS)
+    if start and end and start > end:
+        raise HTTPException(422, "start must be on or before end")
     return {"kpis": platform().kpis(start, end), "provenance": platform().provenance_note()}
 
 
@@ -101,13 +133,16 @@ def alerts(c: Caller = Depends(caller)):
 
 
 @app.get("/forecast")
-def forecast(category: Optional[str] = None, c: Caller = Depends(caller)):
+def forecast(category: str | None = None, c: Caller = Depends(caller)):
     guard(c, Permission.RUN_FORECAST)
     fc = platform().future_forecast
     if category:
         fc = fc[fc.category == category]
-    return {"model": "lightgbm_global", "provenance": "estimated_from_data",
-            "points": fc.assign(date=fc.date.astype(str)).to_dict("records")}
+    return {
+        "model": "lightgbm_global",
+        "provenance": "estimated_from_data",
+        "points": fc.assign(date=fc.date.astype(str)).to_dict("records"),
+    }
 
 
 @app.post("/simulate")
@@ -117,43 +152,62 @@ def simulate(req: SimRequest, c: Caller = Depends(caller)):
     mc = platform().simulate(req.scenario, req.n_runs, req.seed)
     platform().gov.log(c.user, c.role, "simulation.run", req.scenario.name, {"n_runs": req.n_runs})
     s = mc.summary()
-    return {"scenario": req.scenario.label(), "provenance": "simulated_outcome", "seconds": round(time.time() - t, 2),
-            "summary": s.reset_index(names="kpi").to_dict("records"), "profit_cases": mc.scenario_cases("profit")}
+    return {
+        "scenario": req.scenario.label(),
+        "provenance": "simulated_outcome",
+        "seconds": round(time.time() - t, 2),
+        "summary": s.reset_index(names="kpi").to_dict("records"),
+        "profit_cases": mc.scenario_cases("profit"),
+    }
 
 
 @app.post("/compare")
 def compare_endpoint(req: SimRequest, c: Caller = Depends(caller)):
     guard(c, Permission.RUN_SIMULATION)
     r = platform().compare_to_baseline(req.scenario, req.n_runs)
-    return {"comparison": r["comparison"].reset_index().to_dict("records"), "health": r["health"],
-            "affected_departments": r["affected_departments"], "revenue_at_risk": r["revenue_at_risk"],
-            "provenance": "simulated_outcome"}
+    return {
+        "comparison": r["comparison"].reset_index().to_dict("records"),
+        "health": r["health"],
+        "affected_departments": r["affected_departments"],
+        "revenue_at_risk": r["revenue_at_risk"],
+        "provenance": "simulated_outcome",
+    }
 
 
 @app.get("/risks")
-def risks(n_runs: int = 30, c: Caller = Depends(caller)):
+def risks(n_runs: int = Query(30, ge=2, le=200), c: Caller = Depends(caller)):
     guard(c, Permission.RUN_SIMULATION)
-    df = platform().crisis_outlook(n_runs=min(n_runs, 200))
+    df = platform().crisis_outlook(n_runs=n_runs)
     return {"risks": df.to_dict("records"), "prob_multiple_simultaneous": df.attrs["prob_multiple_simultaneous"]}
 
 
 @app.post("/optimize")
 def optimize(req: OptRequest, c: Caller = Depends(caller)):
     guard(c, Permission.RUN_OPTIMIZATION)
-    cons = Constraints(min_fill_rate=req.min_fill_rate, max_stockout_rate=req.max_stockout_rate,
-                       min_on_time_rate=req.min_on_time_rate, max_discount=req.max_discount,
-                       max_marketing_multiplier=req.max_marketing_multiplier, min_profit=req.min_profit)
+    cons = Constraints(
+        min_fill_rate=req.min_fill_rate,
+        max_stockout_rate=req.max_stockout_rate,
+        min_on_time_rate=req.min_on_time_rate,
+        max_discount=req.max_discount,
+        max_marketing_multiplier=req.max_marketing_multiplier,
+        min_profit=req.min_profit,
+    )
     kw = dict(screen_runs=6, final_runs=16, max_candidates=30) if req.quick else {}
     res = platform().optimize(cons, req.risk_aversion, **kw)
     final = res.candidates[res.candidates.stage == "final"]
-    return {"best": None if res.best is None else res.best.to_dict(), "explanation": res.explanation,
-            "candidates": final.to_dict("records"), "provenance": "simulated_outcome"}
+    return {
+        "best": None if res.best is None else res.best.to_dict(),
+        "explanation": res.explanation,
+        "candidates": final.to_dict("records"),
+        "provenance": "simulated_outcome",
+    }
 
 
 @app.get("/graph/impact")
 def graph_impact(node: str, severity: float = 1.0, c: Caller = Depends(caller)):
     guard(c, Permission.READ_KPIS)
     from omnitwin.dependency_graph.graph import propagate
+
     g = platform().graph
     if node not in g.nodes:
         raise HTTPException(404, f"unknown node {node}")
@@ -181,8 +235,13 @@ def sql(req: SqlRequest, c: Caller = Depends(caller)):
 def run_agents(c: Caller = Depends(caller)):
     guard(c, Permission.RUN_OPTIMIZATION)
     r = EnterpriseAgentGraph(platform()).run()
-    return {"status": r.status, "decision_id": r.decision_id, "recommendation": r.recommendation,
-            "messages": [m.model_dump() for m in r.messages], "tool_trace": [t.model_dump() for t in r.trace]}
+    return {
+        "status": r.status,
+        "decision_id": r.decision_id,
+        "recommendation": r.recommendation,
+        "messages": [m.model_dump() for m in r.messages],
+        "tool_trace": [t.model_dump() for t in r.trace],
+    }
 
 
 @app.get("/decisions")
@@ -194,12 +253,21 @@ def decisions(c: Caller = Depends(caller)):
 @app.post("/decisions/{did}")
 def decide(did: str, body: DecisionAction, c: Caller = Depends(caller)):
     p = platform()
-    status = {"approve": "approved", "reject": "rejected", "execute": "executed_sandbox", "monitor": "monitored",
-              "close": "closed", "rollback": "rolled_back"}[body.action]
+    status = {
+        "approve": "approved",
+        "reject": "rejected",
+        "execute": "executed_sandbox",
+        "monitor": "monitored",
+        "close": "closed",
+        "rollback": "rolled_back",
+    }[body.action]
     try:
         outcome = None
         if status == "executed_sandbox":
+            guard(c, Permission.EXECUTE_SANDBOX)
             d = p.gov.get(did)
+            if d["status"] != "approved":
+                raise ValueError(f"illegal transition {d['status']} -> {status}")
             sc = ScenarioConfig(name=f"sandbox {did}", horizon_days=60, **d["levers"])
             mc = p.simulate(sc, 30)
             outcome = {k: float(mc.runs[k].mean()) for k in KEY_KPIS}
@@ -213,7 +281,7 @@ def decide(did: str, body: DecisionAction, c: Caller = Depends(caller)):
 
 
 @app.get("/audit")
-def audit(limit: int = 200, c: Caller = Depends(caller)):
+def audit(limit: int = Query(200, ge=1, le=500), c: Caller = Depends(caller)):
     guard(c, Permission.VIEW_AUDIT)
     ok, n = platform().gov.verify_chain()
     return {"chain_valid": ok, "entries": n, "log": platform().gov.audit_frame(limit).to_dict("records")}

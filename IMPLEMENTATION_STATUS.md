@@ -23,10 +23,12 @@ Legend: ✅ implemented + tested · 🟡 implemented, partial or untested · ❌
 | 17 Continuous learning / self-healing | 🟡 | drift, validated promotion, rollback ✅; automatic retraining triggers ❌ |
 | FastAPI | ✅ | 16 endpoints |
 | Streamlit (16 pages) | ✅ | dark theme default, light via settings |
-| Tests | ✅ | 83 passing |
+| Tests | ✅ | Independent results in TEST_RESULTS.md |
 | Benchmarks + ablations | ✅ | simulated |
-| Docker / compose / CI | 🟡 | files written; **not executed** in sandbox (no Docker daemon, no GitHub) |
+| Docker / compose / CI | 🟡 | Hosted CI pending private GitHub access. See TEST_RESULTS.md for local checks. |
 | Alembic migrations | ❌ | plain SQL migration 0001 provided |
 | MLflow, Kafka, Spark, Airflow, K8s | ❌ | optional per brief |
 | SHAP | ❌ | gain importance shown |
 | Additional datasets (M5, DataCo, BPI…) | ❌ | documented only |
+
+The local integration uses Python 3.13 and SQLite. Interactive SQL requires SQLite. The CI workflow now checks formatting, lint, dependencies, tests, and Docker service startup. See TEST_RESULTS.md for executed checks.

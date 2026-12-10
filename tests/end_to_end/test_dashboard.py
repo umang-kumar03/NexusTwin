@@ -26,8 +26,8 @@ def _button(at, label):
 def test_scenario_lab_run_and_save():
     at = AppTest.from_file(str(DASH / "views" / "09_scenario_lab.py"), default_timeout=900)
     at.run()
-    at.slider[3].set_value(1.0)   # demand growth +100%
-    at.slider[-2].set_value(10)   # Monte Carlo runs
+    at.slider[3].set_value(1.0)  # demand growth +100%
+    at.slider[-2].set_value(10)  # Monte Carlo runs
     _button(at, "Run simulation").click().run()
     assert not at.exception
     assert any("Results" in m.value for m in at.markdown)

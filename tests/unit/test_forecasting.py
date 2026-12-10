@@ -1,8 +1,16 @@
 import numpy as np
 import pandas as pd
 
-from omnitwin.forecasting.models import (LightGBMGlobal, _long, mae, make_features, rmse, rolling_backtest,
-                                         seasonal_naive, wape)
+from omnitwin.forecasting.models import (
+    LightGBMGlobal,
+    _long,
+    mae,
+    make_features,
+    rmse,
+    rolling_backtest,
+    seasonal_naive,
+    wape,
+)
 
 
 def test_metrics():

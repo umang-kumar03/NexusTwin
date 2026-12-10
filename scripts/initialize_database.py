@@ -1,4 +1,5 @@
 """Load validated tables + facts + enterprise parameters into the database (SQLite default)."""
+
 import _bootstrap  # noqa: F401
 
 from omnitwin.platform import OmniTwinPlatform

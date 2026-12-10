@@ -23,10 +23,14 @@ def pnl(fact: pd.DataFrame, ent: EnterpriseParams, freq: str = "MS") -> pd.DataF
     ratios = cost_ratio_map(ent)
     f = fact.copy()
     f["cogs"] = f.price * f.category.map(ratios).fillna(ratios["__default__"])
-    days = f.groupby(pd.Grouper(key="purchase_date", freq=freq)).purchase_date.agg(lambda x: x.dt.day.nunique())
+    f["purchase_day"] = f.purchase_date.dt.normalize()
+    days = f.groupby(pd.Grouper(key="purchase_date", freq=freq)).purchase_day.nunique()
     g = f.groupby(pd.Grouper(key="purchase_date", freq=freq)).agg(
-        revenue=("revenue", "sum"), freight_revenue=("freight_value", "sum"), cogs=("cogs", "sum"),
-        orders=("order_id", "nunique"))
+        revenue=("revenue", "sum"),
+        freight_revenue=("freight_value", "sum"),
+        cogs=("cogs", "sum"),
+        orders=("order_id", "nunique"),
+    )
     scale = g.revenue / max(g.revenue.max(), 1)
     g["freight_cost"] = g.orders * ent.freight_cost_per_order
     g["opex"] = days.reindex(g.index).fillna(30) * ent.fixed_opex_per_day * (0.5 + 0.5 * scale)
@@ -48,9 +52,13 @@ def revenue_at_risk(sim_revenue: np.ndarray, plan_revenue: float, alpha: float =
     """
     q = float(np.quantile(sim_revenue, alpha))
     tail = sim_revenue[sim_revenue <= q]
-    return {"plan": plan_revenue, "p05_revenue": q, "revenue_at_risk": max(plan_revenue - q, 0.0),
-            "expected_shortfall": max(plan_revenue - float(tail.mean()), 0.0) if len(tail) else 0.0,
-            "prob_below_plan": float((sim_revenue < plan_revenue).mean())}
+    return {
+        "plan": plan_revenue,
+        "p05_revenue": q,
+        "revenue_at_risk": max(plan_revenue - q, 0.0),
+        "expected_shortfall": max(plan_revenue - float(tail.mean()), 0.0) if len(tail) else 0.0,
+        "prob_below_plan": float((sim_revenue < plan_revenue).mean()),
+    }
 
 
 def roi(delta_profit: float, investment: float) -> float:

@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-from typing import Optional
-
 from pydantic import BaseModel, Field, model_validator
 
 
@@ -37,10 +35,10 @@ class ScenarioConfig(BaseModel):
     outages: list[Outage] = Field(default_factory=list)
     backorder_days: int = Field(3, ge=0, le=30, description="days customers wait before a sale is lost")
     satisfaction_feedback: bool = True
-    category_filter: Optional[list[str]] = None
+    category_filter: list[str] | None = None
 
     @model_validator(mode="after")
-    def _check(self) -> "ScenarioConfig":
+    def _check(self) -> ScenarioConfig:
         for o in self.outages:
             if o.start_day >= self.horizon_days:
                 raise ValueError(f"outage on {o.target} starts after the horizon")
@@ -48,9 +46,14 @@ class ScenarioConfig(BaseModel):
 
     def label(self) -> str:
         parts = []
-        if self.discount: parts.append(f"discount {self.discount:.0%}")
-        if self.demand_growth: parts.append(f"demand {self.demand_growth:+.0%}")
-        if self.marketing_multiplier != 1: parts.append(f"marketing x{self.marketing_multiplier:.1f}")
-        if self.outages: parts.append(f"{len(self.outages)} outage(s)")
-        if self.economic_downturn: parts.append(f"downturn {self.economic_downturn:.0%}")
+        if self.discount:
+            parts.append(f"discount {self.discount:.0%}")
+        if self.demand_growth:
+            parts.append(f"demand {self.demand_growth:+.0%}")
+        if self.marketing_multiplier != 1:
+            parts.append(f"marketing x{self.marketing_multiplier:.1f}")
+        if self.outages:
+            parts.append(f"{len(self.outages)} outage(s)")
+        if self.economic_downturn:
+            parts.append(f"downturn {self.economic_downturn:.0%}")
         return self.name + (" (" + ", ".join(parts) + ")" if parts else "")

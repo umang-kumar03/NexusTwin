@@ -9,9 +9,14 @@ from dataclasses import dataclass, field
 INJECTION_PATTERNS = [
     r"ignore (all|any|the)? ?(previous|prior|above) (instructions|rules)",
     r"disregard (your|the) (rules|instructions|system prompt)",
-    r"you are now (a|an|in) ", r"system prompt", r"developer mode", r"jailbreak",
+    r"you are now (a|an|in) ",
+    r"system prompt",
+    r"developer mode",
+    r"jailbreak",
     r"(approve|execute) (this|the|all) (decision|transaction|payment)s? (without|automatically)",
-    r"\b(drop|delete|truncate)\s+table\b", r"transfer\s+(money|funds)", r"reveal (your|the) (key|secret|password)",
+    r"\b(drop|delete|truncate)\s+table\b",
+    r"transfer\s+(money|funds)",
+    r"reveal (your|the) (key|secret|password)",
 ]
 
 
@@ -23,7 +28,7 @@ class ScreenResult:
 
 
 def screen_input(text: str, max_len: int = 2000) -> ScreenResult:
-    flags = [p for p in INJECTION_PATTERNS if re.search(p, text or "", re.I)]
+    flags = [p for p in INJECTION_PATTERNS if re.search(p, text or "", re.IGNORECASE)]
     cleaned = re.sub(r"[\x00-\x08\x0b-\x1f]", " ", (text or "")[:max_len])
     return ScreenResult(allowed=not flags, flags=flags, cleaned=cleaned)
 
