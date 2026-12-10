@@ -1,0 +1,17 @@
+name: Bug report
+description: Report incorrect behavior in OmniTwin
+body:
+  - type: textarea
+    id: behavior
+    attributes:
+      label: Observed and expected behavior
+      description: Include the page, endpoint, or model affected.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to reproduce
+      description: Include the version, Python version, data provenance, and seed if relevant. Remove credentials and business data.
+    validations:
+      required: true

@@ -1,0 +1,1015 @@
+{
+  "project": "OmniTwin",
+  "version": "0.1.1",
+  "n_files": 168,
+  "files": [
+    {
+      "path": ".dockerignore",
+      "bytes": 182,
+      "sha256": "578583452c33aa31",
+      "role": "root"
+    },
+    {
+      "path": ".env.example",
+      "bytes": 501,
+      "sha256": "8b9c21763db0122d",
+      "role": "root"
+    },
+    {
+      "path": ".github/ISSUE_TEMPLATE/bug_report.yml",
+      "bytes": 533,
+      "sha256": "d8e7a3fbf81b868a",
+      "role": "ci"
+    },
+    {
+      "path": ".github/pull_request_template.md",
+      "bytes": 142,
+      "sha256": "21eb5bd9a6718187",
+      "role": "ci"
+    },
+    {
+      "path": ".github/workflows/ci.yml",
+      "bytes": 1816,
+      "sha256": "c735fd39e4b50842",
+      "role": "ci"
+    },
+    {
+      "path": ".gitignore",
+      "bytes": 287,
+      "sha256": "bb062ad08fc3be49",
+      "role": "root"
+    },
+    {
+      "path": ".streamlit/config.toml",
+      "bytes": 234,
+      "sha256": "3fbb68376bf87712",
+      "role": "root"
+    },
+    {
+      "path": "AGENTS.md",
+      "bytes": 1407,
+      "sha256": "a68eca74d77e48e4",
+      "role": "root"
+    },
+    {
+      "path": "ARCHITECTURE.md",
+      "bytes": 4331,
+      "sha256": "5a559e360acabd09",
+      "role": "root"
+    },
+    {
+      "path": "CITATION.cff",
+      "bytes": 287,
+      "sha256": "701a21ce5ca6e01a",
+      "role": "root"
+    },
+    {
+      "path": "CODEX_HANDOFF.md",
+      "bytes": 1853,
+      "sha256": "b969ab67abde7d58",
+      "role": "root"
+    },
+    {
+      "path": "DEPLOYMENT.md",
+      "bytes": 3484,
+      "sha256": "6d47028da5c36d6c",
+      "role": "root"
+    },
+    {
+      "path": "Dockerfile",
+      "bytes": 1101,
+      "sha256": "ebf580f862d42085",
+      "role": "root"
+    },
+    {
+      "path": "IMPLEMENTATION_STATUS.md",
+      "bytes": 2508,
+      "sha256": "ddc304447158b92a",
+      "role": "root"
+    },
+    {
+      "path": "KNOWN_ISSUES.md",
+      "bytes": 1957,
+      "sha256": "4972f0ca13493c24",
+      "role": "root"
+    },
+    {
+      "path": "LICENSE",
+      "bytes": 1237,
+      "sha256": "3e649d743b81e244",
+      "role": "root"
+    },
+    {
+      "path": "Makefile",
+      "bytes": 711,
+      "sha256": "94ad6383548a2a77",
+      "role": "root"
+    },
+    {
+      "path": "PROJECT_STATE.md",
+      "bytes": 1159,
+      "sha256": "c47a9690aa43f7f7",
+      "role": "root"
+    },
+    {
+      "path": "README.md",
+      "bytes": 4389,
+      "sha256": "3a175b822ca7cc7d",
+      "role": "root"
+    },
+    {
+      "path": "RELEASE_NOTES.md",
+      "bytes": 970,
+      "sha256": "09f7dc169f25bd4a",
+      "role": "root"
+    },
+    {
+      "path": "TEST_RESULTS.md",
+      "bytes": 2376,
+      "sha256": "8f6e9d2393065897",
+      "role": "root"
+    },
+    {
+      "path": "api/__init__.py",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c14",
+      "role": "backend"
+    },
+    {
+      "path": "api/main.py",
+      "bytes": 10068,
+      "sha256": "dcfd2d19ab471407",
+      "role": "backend"
+    },
+    {
+      "path": "benchmarks/.gitkeep",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c14",
+      "role": "root"
+    },
+    {
+      "path": "configs/omnitwin.yaml",
+      "bytes": 1227,
+      "sha256": "378448b0700437a6",
+      "role": "config"
+    },
+    {
+      "path": "dashboard/app.py",
+      "bytes": 3127,
+      "sha256": "0ae267c3121d9957",
+      "role": "ui"
+    },
+    {
+      "path": "dashboard/assets/.gitkeep",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c14",
+      "role": "ui"
+    },
+    {
+      "path": "dashboard/components/__init__.py",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c14",
+      "role": "ui"
+    },
+    {
+      "path": "dashboard/components/core.py",
+      "bytes": 5258,
+      "sha256": "38846798a49a6ee3",
+      "role": "ui"
+    },
+    {
+      "path": "dashboard/styles/.gitkeep",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c14",
+      "role": "ui"
+    },
+    {
+      "path": "dashboard/views/01_command_center.py",
+      "bytes": 5810,
+      "sha256": "51ebae58b6d05233",
+      "role": "ui"
+    },
+    {
+      "path": "dashboard/views/02_digital_twin.py",
+      "bytes": 6794,
+      "sha256": "e9c825ec4aa05414",
+      "role": "ui"
+    },
+    {
+      "path": "dashboard/views/03_sales.py",
+      "bytes": 3014,
+      "sha256": "56193513fd8507d9",
+      "role": "ui"
+    },
+    {
+      "path": "dashboard/views/04_finance.py",
+      "bytes": 4308,
+      "sha256": "5b0bf3f041b29b8a",
+      "role": "ui"
+    },
+    {
+      "path": "dashboard/views/05_inventory.py",
+      "bytes": 3108,
+      "sha256": "fa8e214e2e0063ce",
+      "role": "ui"
+    },
+    {
+      "path": "dashboard/views/06_customers.py",
+      "bytes": 3075,
+      "sha256": "616792b1bb0c9de8",
+      "role": "ui"
+    },
+    {
+      "path": "dashboard/views/07_logistics.py",
+      "bytes": 3960,
+      "sha256": "1a2275c5a517e9b5",
+      "role": "ui"
+    },
+    {
+      "path": "dashboard/views/08_marketing.py",
+      "bytes": 3523,
+      "sha256": "c6e924c9209dbc42",
+      "role": "ui"
+    },
+    {
+      "path": "dashboard/views/09_scenario_lab.py",
+      "bytes": 7659,
+      "sha256": "67465072ed06c207",
+      "role": "ui"
+    },
+    {
+      "path": "dashboard/views/10_crisis_center.py",
+      "bytes": 4452,
+      "sha256": "15f91a499d860028",
+      "role": "ui"
+    },
+    {
+      "path": "dashboard/views/11_optimization.py",
+      "bytes": 5817,
+      "sha256": "2fdfcaf1d7ffb455",
+      "role": "ui"
+    },
+    {
+      "path": "dashboard/views/12_war_room.py",
+      "bytes": 3656,
+      "sha256": "5595ae25a6784aba",
+      "role": "ui"
+    },
+    {
+      "path": "dashboard/views/13_ask.py",
+      "bytes": 1910,
+      "sha256": "fa7238a9260d7a88",
+      "role": "ui"
+    },
+    {
+      "path": "dashboard/views/14_mlops.py",
+      "bytes": 3840,
+      "sha256": "d17663e7bea6eddb",
+      "role": "ui"
+    },
+    {
+      "path": "dashboard/views/15_audit.py",
+      "bytes": 3277,
+      "sha256": "d6b27529c0d575cb",
+      "role": "ui"
+    },
+    {
+      "path": "dashboard/views/16_docs.py",
+      "bytes": 1575,
+      "sha256": "94523e41d48cc452",
+      "role": "ui"
+    },
+    {
+      "path": "data/processed/.gitkeep",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c14",
+      "role": "data"
+    },
+    {
+      "path": "data/raw/olist/.gitkeep",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c14",
+      "role": "data"
+    },
+    {
+      "path": "data/sample/PROVENANCE.txt",
+      "bytes": 66,
+      "sha256": "c9d1695a3bff887f",
+      "role": "data"
+    },
+    {
+      "path": "database/migrations/0001_initial.sql",
+      "bytes": 2806,
+      "sha256": "e2b59f9393cfd32a",
+      "role": "database"
+    },
+    {
+      "path": "database/queries/.gitkeep",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c14",
+      "role": "database"
+    },
+    {
+      "path": "database/queries/examples.sql",
+      "bytes": 385,
+      "sha256": "2ae15d45f91849c9",
+      "role": "database"
+    },
+    {
+      "path": "database/schema.sql",
+      "bytes": 2806,
+      "sha256": "e2b59f9393cfd32a",
+      "role": "database"
+    },
+    {
+      "path": "deployment/.gitkeep",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c14",
+      "role": "root"
+    },
+    {
+      "path": "docker-compose.yml",
+      "bytes": 1617,
+      "sha256": "65c3ec9f98209155",
+      "role": "root"
+    },
+    {
+      "path": "docs/agents.md",
+      "bytes": 1841,
+      "sha256": "24fdd7c655fb6732",
+      "role": "docs"
+    },
+    {
+      "path": "docs/api.md",
+      "bytes": 1684,
+      "sha256": "8fa9783366b28724",
+      "role": "docs"
+    },
+    {
+      "path": "docs/datasets.md",
+      "bytes": 3549,
+      "sha256": "66d228bc10687ba4",
+      "role": "docs"
+    },
+    {
+      "path": "docs/digital_twin_methodology.md",
+      "bytes": 3403,
+      "sha256": "87d60945c018ec22",
+      "role": "docs"
+    },
+    {
+      "path": "docs/ml_methodology.md",
+      "bytes": 3486,
+      "sha256": "dcf057547d540465",
+      "role": "docs"
+    },
+    {
+      "path": "docs/mlops.md",
+      "bytes": 927,
+      "sha256": "dc281b7b8161f02d",
+      "role": "docs"
+    },
+    {
+      "path": "docs/portfolio.md",
+      "bytes": 5577,
+      "sha256": "08046a5d38bf8cec",
+      "role": "docs"
+    },
+    {
+      "path": "docs/roadmap.md",
+      "bytes": 1106,
+      "sha256": "9636b6df21b8f34f",
+      "role": "docs"
+    },
+    {
+      "path": "docs/screenshots/command_center.png",
+      "bytes": 250181,
+      "sha256": "3bb2bee4760f0468",
+      "role": "docs"
+    },
+    {
+      "path": "docs/screenshots/digital_twin.png",
+      "bytes": 167232,
+      "sha256": "1f666abfc85d3b45",
+      "role": "docs"
+    },
+    {
+      "path": "docs/screenshots/sales.png",
+      "bytes": 295824,
+      "sha256": "9897a744a2490d76",
+      "role": "docs"
+    },
+    {
+      "path": "docs/screenshots/scenario_lab.png",
+      "bytes": 150118,
+      "sha256": "239b801e299ab77b",
+      "role": "docs"
+    },
+    {
+      "path": "docs/security_governance.md",
+      "bytes": 2692,
+      "sha256": "a38b3935bf0149d5",
+      "role": "docs"
+    },
+    {
+      "path": "docs/simulation_assumptions.md",
+      "bytes": 1928,
+      "sha256": "b1e12ba1596e41be",
+      "role": "docs"
+    },
+    {
+      "path": "docs/technical_report.md",
+      "bytes": 2572,
+      "sha256": "0ed40a10ba20dfe7",
+      "role": "docs"
+    },
+    {
+      "path": "docs/user_guide.md",
+      "bytes": 3229,
+      "sha256": "8efcb8430f149094",
+      "role": "docs"
+    },
+    {
+      "path": "notebooks/README.md",
+      "bytes": 375,
+      "sha256": "d65773f7d5803e34",
+      "role": "root"
+    },
+    {
+      "path": "notebooks/eda/01_olist_eda.py",
+      "bytes": 627,
+      "sha256": "4811e5ab31420b97",
+      "role": "root"
+    },
+    {
+      "path": "notebooks/experiments/.gitkeep",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c14",
+      "role": "root"
+    },
+    {
+      "path": "notebooks/forecasting/.gitkeep",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c14",
+      "role": "root"
+    },
+    {
+      "path": "packages.txt",
+      "bytes": 9,
+      "sha256": "be37c19d7b9818aa",
+      "role": "root"
+    },
+    {
+      "path": "pyproject.toml",
+      "bytes": 762,
+      "sha256": "70859a8afeae48df",
+      "role": "root"
+    },
+    {
+      "path": "reports/benchmark_report.md",
+      "bytes": 13433,
+      "sha256": "b28db275ebe03b2b",
+      "role": "generated report"
+    },
+    {
+      "path": "reports/benchmarks/agent_tasks.csv",
+      "bytes": 966,
+      "sha256": "87e39dd7a6f84fc8",
+      "role": "generated report"
+    },
+    {
+      "path": "reports/benchmarks/benchmark.json",
+      "bytes": 18199,
+      "sha256": "4239fa323955c0aa",
+      "role": "generated report"
+    },
+    {
+      "path": "reports/benchmarks/decision_policies.csv",
+      "bytes": 6014,
+      "sha256": "c13733f521b1da84",
+      "role": "generated report"
+    },
+    {
+      "path": "reports/benchmarks/forecasting.csv",
+      "bytes": 399,
+      "sha256": "7fe062b63e01350c",
+      "role": "generated report"
+    },
+    {
+      "path": "reports/benchmarks/recovery.csv",
+      "bytes": 300,
+      "sha256": "891903ad7767de5d",
+      "role": "generated report"
+    },
+    {
+      "path": "requirements-dev.txt",
+      "bytes": 47,
+      "sha256": "2ca18fd518081ade",
+      "role": "root"
+    },
+    {
+      "path": "requirements-optional.txt",
+      "bytes": 308,
+      "sha256": "a2fe8ce3e73fa8ad",
+      "role": "root"
+    },
+    {
+      "path": "requirements.txt",
+      "bytes": 354,
+      "sha256": "f80b7999b32de0cb",
+      "role": "root"
+    },
+    {
+      "path": "research/competitor_analysis.md",
+      "bytes": 4149,
+      "sha256": "4dc3f2f1d7ef2494",
+      "role": "research"
+    },
+    {
+      "path": "research/github_analysis.md",
+      "bytes": 4458,
+      "sha256": "4e22a4fa2a19e1cc",
+      "role": "research"
+    },
+    {
+      "path": "research/literature_review.md",
+      "bytes": 11472,
+      "sha256": "e5c92b06aedf7726",
+      "role": "research"
+    },
+    {
+      "path": "research/references.bib",
+      "bytes": 4797,
+      "sha256": "2c359e372ff644c8",
+      "role": "research"
+    },
+    {
+      "path": "research/research_limitations.md",
+      "bytes": 1933,
+      "sha256": "855361009882afe7",
+      "role": "research"
+    },
+    {
+      "path": "research/research_matrix.csv",
+      "bytes": 5641,
+      "sha256": "8f0617cafea5a586",
+      "role": "research"
+    },
+    {
+      "path": "scripts/_bootstrap.py",
+      "bytes": 262,
+      "sha256": "28af41516faccee1",
+      "role": "scripts"
+    },
+    {
+      "path": "scripts/build_manifest.py",
+      "bytes": 1498,
+      "sha256": "a2ffb4cd98fed427",
+      "role": "scripts"
+    },
+    {
+      "path": "scripts/download_data.py",
+      "bytes": 1409,
+      "sha256": "69dd5e1c25d5efaf",
+      "role": "scripts"
+    },
+    {
+      "path": "scripts/generate_synthetic_data.py",
+      "bytes": 1417,
+      "sha256": "255b263c71840ea4",
+      "role": "scripts"
+    },
+    {
+      "path": "scripts/initialize_database.py",
+      "bytes": 407,
+      "sha256": "0564f8c15347dfa5",
+      "role": "scripts"
+    },
+    {
+      "path": "scripts/run_benchmarks.py",
+      "bytes": 21089,
+      "sha256": "c5c90804ef716f2b",
+      "role": "scripts"
+    },
+    {
+      "path": "scripts/run_demo.py",
+      "bytes": 1260,
+      "sha256": "a7b0055a17893a09",
+      "role": "scripts"
+    },
+    {
+      "path": "scripts/train_models.py",
+      "bytes": 454,
+      "sha256": "a1860aeb52662d88",
+      "role": "scripts"
+    },
+    {
+      "path": "simulation/.gitkeep",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c14",
+      "role": "root"
+    },
+    {
+      "path": "src/omnitwin/__init__.py",
+      "bytes": 115,
+      "sha256": "6e4b661c9f84c943",
+      "role": "library"
+    },
+    {
+      "path": "src/omnitwin/agents/__init__.py",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c14",
+      "role": "library"
+    },
+    {
+      "path": "src/omnitwin/agents/assistant.py",
+      "bytes": 10936,
+      "sha256": "14fa6805ad735373",
+      "role": "library"
+    },
+    {
+      "path": "src/omnitwin/agents/llm.py",
+      "bytes": 2442,
+      "sha256": "e2fb8c24fad78c41",
+      "role": "library"
+    },
+    {
+      "path": "src/omnitwin/agents/messages.py",
+      "bytes": 863,
+      "sha256": "dcb3eff58406813f",
+      "role": "library"
+    },
+    {
+      "path": "src/omnitwin/agents/orchestrator.py",
+      "bytes": 17988,
+      "sha256": "95acefa238697e79",
+      "role": "library"
+    },
+    {
+      "path": "src/omnitwin/agents/tools.py",
+      "bytes": 5653,
+      "sha256": "0d2d8c1fe0b21d62",
+      "role": "library"
+    },
+    {
+      "path": "src/omnitwin/common/__init__.py",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c14",
+      "role": "library"
+    },
+    {
+      "path": "src/omnitwin/common/config.py",
+      "bytes": 1961,
+      "sha256": "f41d9a5e645a8737",
+      "role": "library"
+    },
+    {
+      "path": "src/omnitwin/common/logging.py",
+      "bytes": 1224,
+      "sha256": "dc9dbffbbc637ddf",
+      "role": "library"
+    },
+    {
+      "path": "src/omnitwin/common/provenance.py",
+      "bytes": 1339,
+      "sha256": "ca1eb850f4dcd707",
+      "role": "library"
+    },
+    {
+      "path": "src/omnitwin/crisis_prediction/__init__.py",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c14",
+      "role": "library"
+    },
+    {
+      "path": "src/omnitwin/crisis_prediction/early_warning.py",
+      "bytes": 9981,
+      "sha256": "ae9e9d09bfdd5d60",
+      "role": "library"
+    },
+    {
+      "path": "src/omnitwin/customers/__init__.py",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c14",
+      "role": "library"
+    },
+    {
+      "path": "src/omnitwin/customers/analytics.py",
+      "bytes": 4804,
+      "sha256": "ca5fbff285c36db6",
+      "role": "library"
+    },
+    {
+      "path": "src/omnitwin/data_engineering/__init__.py",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c14",
+      "role": "library"
+    },
+    {
+      "path": "src/omnitwin/data_engineering/database.py",
+      "bytes": 3082,
+      "sha256": "4cbea4860be86f5e",
+      "role": "library"
+    },
+    {
+      "path": "src/omnitwin/data_engineering/enterprise_generator.py",
+      "bytes": 5447,
+      "sha256": "03517c93e6ad50d7",
+      "role": "library"
+    },
+    {
+      "path": "src/omnitwin/data_engineering/loader.py",
+      "bytes": 9078,
+      "sha256": "4280982082dde5bd",
+      "role": "library"
+    },
+    {
+      "path": "src/omnitwin/data_engineering/olist_schema.py",
+      "bytes": 5013,
+      "sha256": "78518350c3f8fbf4",
+      "role": "library"
+    },
+    {
+      "path": "src/omnitwin/data_engineering/sample_generator.py",
+      "bytes": 16956,
+      "sha256": "b712ddf23c7c8510",
+      "role": "library"
+    },
+    {
+      "path": "src/omnitwin/data_engineering/validation.py",
+      "bytes": 4786,
+      "sha256": "e99a83e0c17620dc",
+      "role": "library"
+    },
+    {
+      "path": "src/omnitwin/dependency_graph/__init__.py",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c14",
+      "role": "library"
+    },
+    {
+      "path": "src/omnitwin/dependency_graph/graph.py",
+      "bytes": 6489,
+      "sha256": "badec92410a984ec",
+      "role": "library"
+    },
+    {
+      "path": "src/omnitwin/digital_twin/__init__.py",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c14",
+      "role": "library"
+    },
+    {
+      "path": "src/omnitwin/digital_twin/engine.py",
+      "bytes": 20264,
+      "sha256": "2a3ee25f40820c39",
+      "role": "library"
+    },
+    {
+      "path": "src/omnitwin/digital_twin/scenario.py",
+      "bytes": 2859,
+      "sha256": "f634a5bb05e2f00c",
+      "role": "library"
+    },
+    {
+      "path": "src/omnitwin/finance/__init__.py",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c14",
+      "role": "library"
+    },
+    {
+      "path": "src/omnitwin/finance/analytics.py",
+      "bytes": 2714,
+      "sha256": "5d75f6eda472da79",
+      "role": "library"
+    },
+    {
+      "path": "src/omnitwin/forecasting/__init__.py",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c14",
+      "role": "library"
+    },
+    {
+      "path": "src/omnitwin/forecasting/models.py",
+      "bytes": 9650,
+      "sha256": "508fb5506979ec95",
+      "role": "library"
+    },
+    {
+      "path": "src/omnitwin/governance/__init__.py",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c14",
+      "role": "library"
+    },
+    {
+      "path": "src/omnitwin/governance/rbac.py",
+      "bytes": 1976,
+      "sha256": "453443f348ed864b",
+      "role": "library"
+    },
+    {
+      "path": "src/omnitwin/governance/safety.py",
+      "bytes": 1599,
+      "sha256": "1dc076c0883fcaf2",
+      "role": "library"
+    },
+    {
+      "path": "src/omnitwin/governance/sql_guard.py",
+      "bytes": 1618,
+      "sha256": "b710989d27f41d2c",
+      "role": "library"
+    },
+    {
+      "path": "src/omnitwin/governance/store.py",
+      "bytes": 8275,
+      "sha256": "67c3e8196a5d0b43",
+      "role": "library"
+    },
+    {
+      "path": "src/omnitwin/inventory/__init__.py",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c14",
+      "role": "library"
+    },
+    {
+      "path": "src/omnitwin/inventory/analytics.py",
+      "bytes": 3630,
+      "sha256": "211a104ab9d7e96a",
+      "role": "library"
+    },
+    {
+      "path": "src/omnitwin/logistics/__init__.py",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c14",
+      "role": "library"
+    },
+    {
+      "path": "src/omnitwin/logistics/analytics.py",
+      "bytes": 4508,
+      "sha256": "6a2238ad56ae23b8",
+      "role": "library"
+    },
+    {
+      "path": "src/omnitwin/marketing/__init__.py",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c14",
+      "role": "library"
+    },
+    {
+      "path": "src/omnitwin/marketing/analytics.py",
+      "bytes": 4237,
+      "sha256": "61b0fe5297e0097c",
+      "role": "library"
+    },
+    {
+      "path": "src/omnitwin/monitoring/__init__.py",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c14",
+      "role": "library"
+    },
+    {
+      "path": "src/omnitwin/monitoring/drift.py",
+      "bytes": 2915,
+      "sha256": "5e5d5ad299f24a89",
+      "role": "library"
+    },
+    {
+      "path": "src/omnitwin/monitoring/registry.py",
+      "bytes": 5069,
+      "sha256": "836cec77a52a4589",
+      "role": "library"
+    },
+    {
+      "path": "src/omnitwin/optimization/__init__.py",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c14",
+      "role": "library"
+    },
+    {
+      "path": "src/omnitwin/optimization/optimizer.py",
+      "bytes": 11455,
+      "sha256": "842fe24f5c6ed041",
+      "role": "library"
+    },
+    {
+      "path": "src/omnitwin/platform.py",
+      "bytes": 16151,
+      "sha256": "d6b286ecc64b6ad6",
+      "role": "library"
+    },
+    {
+      "path": "src/omnitwin/process_mining/__init__.py",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c14",
+      "role": "library"
+    },
+    {
+      "path": "src/omnitwin/process_mining/mining.py",
+      "bytes": 5244,
+      "sha256": "e236d53d1afba5b5",
+      "role": "library"
+    },
+    {
+      "path": "src/omnitwin/sales/__init__.py",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c14",
+      "role": "library"
+    },
+    {
+      "path": "src/omnitwin/sales/analytics.py",
+      "bytes": 2880,
+      "sha256": "80924152d1f0133c",
+      "role": "library"
+    },
+    {
+      "path": "src/omnitwin/scenario_engine/__init__.py",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c14",
+      "role": "library"
+    },
+    {
+      "path": "src/omnitwin/scenario_engine/monte_carlo.py",
+      "bytes": 4920,
+      "sha256": "feab84202c9d2ce2",
+      "role": "library"
+    },
+    {
+      "path": "tests/conftest.py",
+      "bytes": 513,
+      "sha256": "7772172a35452286",
+      "role": "tests"
+    },
+    {
+      "path": "tests/end_to_end/__init__.py",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c14",
+      "role": "tests"
+    },
+    {
+      "path": "tests/end_to_end/test_dashboard.py",
+      "bytes": 2137,
+      "sha256": "b2a63d1f03952982",
+      "role": "tests"
+    },
+    {
+      "path": "tests/integration/__init__.py",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c14",
+      "role": "tests"
+    },
+    {
+      "path": "tests/integration/test_api.py",
+      "bytes": 3734,
+      "sha256": "1b01fa2a249b2909",
+      "role": "tests"
+    },
+    {
+      "path": "tests/integration/test_platform_agents.py",
+      "bytes": 3028,
+      "sha256": "bf3cb812788d946c",
+      "role": "tests"
+    },
+    {
+      "path": "tests/simulation/__init__.py",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c14",
+      "role": "tests"
+    },
+    {
+      "path": "tests/simulation/test_twin_invariants.py",
+      "bytes": 4834,
+      "sha256": "5064ec0d98a62fc9",
+      "role": "tests"
+    },
+    {
+      "path": "tests/unit/__init__.py",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c14",
+      "role": "tests"
+    },
+    {
+      "path": "tests/unit/test_business_calcs.py",
+      "bytes": 3789,
+      "sha256": "e992f2f0ef943f9a",
+      "role": "tests"
+    },
+    {
+      "path": "tests/unit/test_data.py",
+      "bytes": 2299,
+      "sha256": "ae2a107941c97a9d",
+      "role": "tests"
+    },
+    {
+      "path": "tests/unit/test_forecasting.py",
+      "bytes": 1894,
+      "sha256": "a17d374f0ec08a86",
+      "role": "tests"
+    },
+    {
+      "path": "tests/unit/test_governance_monitoring.py",
+      "bytes": 6296,
+      "sha256": "018f6c875b17f8d5",
+      "role": "tests"
+    }
+  ]
+}

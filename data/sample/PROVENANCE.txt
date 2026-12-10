@@ -1,0 +1,1 @@
+SYNTHETIC data following the Olist schema. Not real transactions.

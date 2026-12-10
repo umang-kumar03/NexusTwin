@@ -1,0 +1,46 @@
+# OmniTwin default configuration.
+# Every value can be overridden by an environment variable named OMNITWIN_<SECTION>__<KEY>
+# e.g. OMNITWIN_DATABASE__URL=postgresql+psycopg://user:pass@localhost:5432/omnitwin
+
+project:
+  name: OmniTwin
+  default_seed: 42
+
+paths:
+  data_dir: data
+  raw_olist_dir: data/raw/olist
+  sample_dir: data/sample
+  synthetic_dir: data/synthetic
+  processed_dir: data/processed
+  artifacts_dir: artifacts
+  reports_dir: reports
+
+database:
+  # SQLite by default so the core app runs on a laptop with zero services.
+  # PostgreSQL is supported through SQLAlchemy (see docker-compose.yml).
+  url: sqlite:///artifacts/omnitwin.db
+
+sample_data:
+  # Size of the synthetic Olist-schema sample used when real Olist CSVs are absent.
+  n_orders: 30000
+  start_date: "2016-10-01"
+  end_date: "2018-08-31"
+
+twin:
+  top_categories: 8          # categories modelled explicitly in the digital twin
+  horizon_days: 90
+  default_runs: 60
+
+forecasting:
+  horizon_days: 28
+  test_days: 56
+
+governance:
+  max_agent_steps: 25
+  agent_timeout_seconds: 60
+  sql_row_limit: 500
+
+llm:
+  # Optional. Leave provider empty for fully offline deterministic mode.
+  provider: ""             # "openai" | "anthropic" | ""
+  model: ""

@@ -1,0 +1,5 @@
+# OPTIONAL extras. pm4py is AGPL-3.0: review licence obligations before distributing or serving it.
+pm4py==2.7.23.16
+# psycopg[binary]>=3.2   # PostgreSQL driver for docker-compose 'postgres' profile
+# mlflow>=2.16           # optional experiment tracking
+# kaggle>=1.6            # scripts/download_data.py

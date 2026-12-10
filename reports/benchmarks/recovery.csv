@@ -1,0 +1,5 @@
+context,policy,recovery_days
+supplier_outage,"B1 traditional dashboard (status quo, no simulation)",19.3
+supplier_outage,"B3 twin, manual what-ifs (no optimisation)",20.4
+supplier_outage,B4 rule-based decision system,21.6
+supplier_outage,OmniTwin (twin + forecasting + constrained optimisation),19.3

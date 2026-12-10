@@ -1,0 +1,32 @@
+# Implementation status (2026-12-10)
+
+Legend: ✅ implemented + tested · 🟡 implemented, partial or untested · ❌ not implemented
+
+| Engine / requirement | Status | Notes |
+|---|---|---|
+| 1 Data ingestion, cleaning, validation, lineage, DB | ✅ | real Olist untested (unavailable in sandbox); streaming ❌ |
+| 2 Sales: forecasting, regional, anomalies, seasonality, product | ✅ | |
+| 3 Finance: P&L, cost, cash-flow sim, RaR, ROI | ✅ | costs synthetic |
+| 4 Customers: segmentation, satisfaction, sentiment, CLV/churn proxies | ✅ | churn = proxy (no label); lexicon sentiment only |
+| 5 Inventory: safety stock, ROP, EOQ, stockout prob., LP, supplier dependency | ✅ | |
+| 6 Logistics: delay classifier/regressor, risk classes, capacity | ✅ | alternative delivery strategy only via capacity lever |
+| 7 Marketing: elasticity, discount econ, budget allocation, campaign sim | ✅ | observational elasticity |
+| 8 Process mining: log, DFG, conformance, bottlenecks, variants | ✅ | PM4Py optional path smoke-tested, not in CI |
+| 9 Dependency graph: propagation, criticality, viz | ✅ | Neo4j not justified |
+| 10 Digital twin (SimPy) | ✅ | agent-based (Mesa) ❌ by design; state sync with live data ❌ |
+| 11 Crisis prediction (incl. multiple simultaneous, data-pipeline failure) | ✅/🟡 | pipeline failure = rule-based health check |
+| 12 Scenario engine (all brief levers, CRN, distributions, save/compare) | ✅ | |
+| 13 Optimisation (multi-objective, constraints, trade-offs) | ✅ | |
+| 14 Multi-agent (11 agents) | ✅ | deterministic; LangGraph/LLM planner ❌ |
+| 15 Closed loop observe→…→learn | 🟡 | "learn from feedback" = registry retraining + expected-vs-sandbox comparison; no automatic policy learning |
+| 16 Governance & safety | ✅ | auth is demo-grade |
+| 17 Continuous learning / self-healing | 🟡 | drift, validated promotion, rollback ✅; automatic retraining triggers ❌ |
+| FastAPI | ✅ | 16 endpoints |
+| Streamlit (16 pages) | ✅ | dark theme default, light via settings |
+| Tests | ✅ | 87 passing. See TEST_RESULTS.md. |
+| Benchmarks + ablations | ✅ | simulated |
+| Docker / Compose / CI | 🟡 | local Docker and Compose verification in TEST_RESULTS.md. GitHub Actions pending repository access. |
+| Alembic migrations | ❌ | plain SQL migration 0001 provided |
+| MLflow, Kafka, Spark, Airflow, K8s | ❌ | optional per brief |
+| SHAP | ❌ | gain importance shown |
+| Additional datasets (M5, DataCo, BPI…) | ❌ | documented only |
