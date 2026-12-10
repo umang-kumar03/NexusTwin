@@ -1,0 +1,5 @@
+supplier,capacity_per_day,failure_rate_per_day,mean_outage_days,categories
+SUP-A,9.954532532831289,0.003852298530174344,6.817334867654847,computers_accessories
+SUP-B,11.604198203146714,0.0026496075266773584,6.854229557355603,health_beauty
+SUP-C,44.65695547963373,0.005349069973412552,6.622911513233984,"bed_bath_table,furniture_decor,watches_gifts,garden_tools"
+SUP-D,24.90868360400192,0.0055013255100112455,5.874199848292246,"sports_leisure,housewares"

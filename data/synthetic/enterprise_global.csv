@@ -1,0 +1,2 @@
+warehouse_capacity_per_day,delivery_capacity_per_day,fixed_opex_per_day,freight_cost_per_order,marketing_budget_per_day,initial_cash,promised_delivery_days,base_delivery_days,provenance
+69.61956521739131,66.83478260869565,598.382405,18.0,149.59560125,149595.60125,18.135017530452316,9.135017530452314,synthetic_enterprise_parameters

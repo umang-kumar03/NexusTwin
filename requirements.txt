@@ -1,0 +1,18 @@
+# Tested together on Python 3.13 (Linux, 2 vCPU, no GPU) on 2026-12-10.
+numpy==2.5.3
+pandas==3.0.5
+scipy==1.18.1
+scikit-learn==1.9.1
+lightgbm==4.7.0
+simpy==4.1.2
+networkx==3.7
+ortools==9.15.6755
+SQLAlchemy==2.1.10
+pydantic==2.13.5
+PyYAML==6.0.3
+fastapi==0.166.0
+uvicorn==0.54.0
+httpx==0.29.0
+streamlit==1.68.0
+plotly==7.2.0
+tabulate==0.10.0
