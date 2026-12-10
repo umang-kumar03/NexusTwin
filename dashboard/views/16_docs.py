@@ -13,6 +13,17 @@ about, datasets, library = st.tabs(["About NexusTwin", "Datasets & uploads", "Re
 report = ROOT / "reports" / "real_data"
 evidence_file = report / "experiments.json"
 evidence = json.loads(evidence_file.read_text()) if evidence_file.exists() else {}
+
+
+def read_report(name):
+    path = report / name
+    return json.loads(path.read_text()) if path.exists() else {}
+
+
+calibration = read_report("calibration.json")
+eurostat = read_report("eurostat_electrical_equipment.json")
+procurement = read_report("bpi2019_procurement.json")
+
 with about:
     st.markdown("### Operations decisions under uncertainty")
     st.write(
@@ -24,11 +35,11 @@ with about:
     st.write(
         "Validated data powers the Python platform facade, which connects Streamlit and FastAPI to "
         "LightGBM, scikit-learn, SimPy, NetworkX and OR-Tools. SQLAlchemy supports SQLite and PostgreSQL "
-        "for analytical tables. The twin uses paired Monte Carlo runs with common random numbers. "
-        "Agents propose decisions through audited tools and require human approval before sandbox execution."
+        "for analytical tables. The twin uses paired Monte Carlo runs with common random numbers. LangGraph "
+        "runs deterministic audited tools with human approval before sandbox execution. TreeSHAP explains demand forecasts."
     )
     cards = st.columns(3)
-    cards[0].metric("Real datasets evaluated", len(evidence))
+    cards[0].metric("Real datasets evaluated", len(evidence) + bool(eurostat) + bool(procurement))
     cards[1].metric("Active orders", f"{len(p.data.orders):,}")
     cards[2].metric("Department views", 6)
     st.caption(f"Active data provenance: {p.data.provenance.value}")
@@ -48,6 +59,41 @@ with about:
             f"Olist delivery classifier: AUC {delay['auc']:.3f}, Brier {delay['brier']:.4f} "
             f"(baseline {delay['brier_baseline']:.4f}). Simulated crisis classifier: AUC {warning['auc']:.3f}."
         )
+    if calibration and "regional" in calibration["delivery_simulated"]:
+        st.markdown("#### Current Olist holdout")
+        delivered = calibration["delivery_simulated"]
+        st.dataframe(
+            pd.DataFrame(
+                {
+                    name: {
+                        k: metrics[k] for k in ("avg_delivery_days", "on_time_rate", "distribution_wasserstein_days")
+                    }
+                    for name, metrics in delivered.items()
+                }
+            ).T,
+            width="stretch",
+        )
+        forecast = calibration["forecast"]
+        st.write(
+            f"Nominal 80% intervals covered {forecast['coverage_80']:.1%} of "
+            f"{int(forecast['n_points'])} held-out observations. Mean width was {forecast['interval_width']:.2f} units."
+        )
+    if eurostat:
+        st.markdown("#### Eurostat electrical-equipment orders")
+        st.write(f"{eurostat['observations']:,} monthly observations, with {eurostat['held_out_months']} held out.")
+        st.dataframe(pd.DataFrame(eurostat["metrics"]), width="stretch", hide_index=True)
+    if procurement:
+        st.markdown("#### BPI 2019 procurement process")
+        st.write(
+            f"{procurement['cases']:,} sampled purchase-order item traces, {procurement['events']:,} events and "
+            f"{procurement['directly_follows_edges']:,} activity transitions. The sample gives each variant one trace."
+        )
+    st.markdown(
+        "Research references: [literature and methods in the repository]"
+        "(https://github.com/umang-kumar03/NexusTwin/blob/main/research/literature_review.md), "
+        "[Eurostat benchmark source](https://github.com/robjhyndman/fpp2/blob/master/man/elecequip.Rd) and "
+        "[BPI Challenge 2019](https://doi.org/10.4121/uuid:d06aff4b-79f0-45e6-8ec8-e19730c248f1)."
+    )
     st.markdown("#### Limitations and roadmap")
     st.write(
         "Enterprise financial and capacity inputs include assumptions. Simulation outcomes and crisis histories "

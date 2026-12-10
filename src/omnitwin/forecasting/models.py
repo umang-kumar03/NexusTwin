@@ -171,6 +171,13 @@ class LightGBMGlobal:
         adjustment = getattr(self, "interval_adjustment", 0.0)
         out["lo"] = (out.lo_raw - adjustment).clip(lower=0)
         out["hi"] = out.hi_raw + adjustment
+        out["lo_pooled"], out["hi_pooled"] = out.lo, out.hi
+        exponent = getattr(self, "interval_scale_exponent", 0.0)
+        if exponent:
+            scale = (out.hi_raw - out.lo_raw).clip(lower=1).pow(exponent)
+            padding = self.interval_scaled_adjustment * scale
+            out["lo"] = (out.lo_raw - padding).clip(lower=0)
+            out["hi"] = out.hi_raw + padding
         return out.reset_index(drop=True)
 
     def explain(self, daily: pd.DataFrame, origin: pd.Timestamp, category: str, horizon_day: int) -> pd.Series:
@@ -197,15 +204,30 @@ def fit_calibrated(daily: pd.DataFrame, origin: pd.Timestamp, horizon: int, seed
     if cutoff - daily.index[0] < pd.Timedelta(days=75 + horizon):
         return model.fit(daily.loc[:origin], train_end=origin)
     model.fit(daily.loc[:cutoff], train_end=cutoff)
-    scores = []
+    calibration = []
     actuals = _long(daily.loc[:origin]).rename(columns={"y": "actual"})
     for start in (cutoff, cutoff + pd.Timedelta(days=horizon)):
-        preds = model.predict(daily.loc[:start], start).merge(actuals, on=["date", "category"])
-        scores.extend(np.maximum(preds.lo_raw - preds.actual, preds.actual - preds.hi_raw))
-    scores = np.sort(scores)
-    if len(scores):
+        calibration.append(model.predict(daily.loc[:start], start).merge(actuals, on=["date", "category"]))
+
+    def scales(frame, exponent):
+        return (frame.hi_raw - frame.lo_raw).clip(lower=1).pow(exponent)
+
+    def padding(frame, exponent):
+        scores = np.sort(np.maximum(frame.lo_raw - frame.actual, frame.actual - frame.hi_raw) / scales(frame, exponent))
         rank = min(len(scores), int(np.ceil(0.8 * (len(scores) + 1))))
-        model.interval_adjustment = max(0.0, float(scores[rank - 1]))
+        return max(0.0, float(scores[rank - 1])) if rank else 0.0
+
+    def loss(exponent):
+        first, second = calibration
+        pad = padding(first, exponent) * scales(second, exponent)
+        lo, hi = (second.lo_raw - pad).clip(lower=0), second.hi_raw + pad
+        penalty = (lo - second.actual).clip(lower=0) + (second.actual - hi).clip(lower=0)
+        return float((hi - lo + 10 * penalty).mean())
+
+    combined = pd.concat(calibration, ignore_index=True)
+    model.interval_adjustment = padding(combined, 0.0)
+    model.interval_scale_exponent = min((0.0, 0.25, 0.5, 1.0), key=loss)
+    model.interval_scaled_adjustment = padding(combined, model.interval_scale_exponent)
     return model
 
 
@@ -243,6 +265,9 @@ def evaluate(fc: pd.DataFrame, daily: pd.DataFrame) -> dict[str, float]:
         "RMSE": rmse(m.actual, m.yhat),
         "WAPE": wape(m.actual, m.yhat),
         "coverage_80": float(((m.actual >= m.lo) & (m.actual <= m.hi)).mean()),
+        "interval_score": float(
+            (m.hi - m.lo + 10 * ((m.lo - m.actual).clip(lower=0) + (m.actual - m.hi).clip(lower=0))).mean()
+        ),
         "total_WAPE": wape(tot_a, tot_p),
         "n_points": float(len(m)),
     }
@@ -272,6 +297,10 @@ def rolling_backtest(
         raw = fc.assign(lo=fc.lo_raw, hi=fc.hi_raw) if name == "lightgbm_global" else fc
         met["coverage_raw_80"] = evaluate(raw, daily)["coverage_80"]
         met["interval_width"] = float((fc.hi - fc.lo).mean())
+        pooled = fc.assign(lo=fc.lo_pooled, hi=fc.hi_pooled) if name == "lightgbm_global" else fc
+        met["coverage_pooled_80"] = evaluate(pooled, daily)["coverage_80"]
+        met["interval_width_pooled"] = float((pooled.hi - pooled.lo).mean())
+        met["interval_width_raw"] = float((raw.hi - raw.lo).mean())
         out[name] = ForecastResult(name, fc, met)
         table.append({"model": name, **met})
     return pd.DataFrame(table).set_index("model"), out, model

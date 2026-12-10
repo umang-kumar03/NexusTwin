@@ -1,0 +1,12 @@
+{
+  "source": "https://raw.githubusercontent.com/pm4py/pm4py-core/ee87578a7fa26cdb6880d749667e8387486f169e/tests/compressed_input_data/16_bpic2019_1t_per_variant.xes.gz",
+  "sha256": "9067f9a6b7ae68c2c4eae3f25286bbb39092bcac317df5448344f791b94bc2bc",
+  "upstream": "https://doi.org/10.4121/uuid:d06aff4b-79f0-45e6-8ec8-e19730c248f1",
+  "sampling": "One source trace per variant. Summary describes the sample, not population frequencies.",
+  "cases": 11973,
+  "events": 338247,
+  "distinct_activities": 42,
+  "directly_follows_edges": 498,
+  "distinct_variants": 11973,
+  "sample_median_cycle_days": 84.94583333333334
+}

@@ -196,6 +196,83 @@ def fit_delivery_profile(orders: pd.DataFrame, cutoff: pd.Timestamp) -> tuple[tu
     return tuple(completed.iloc[positions][["delivery_days", "promised_days"]].itertuples(index=False, name=None))
 
 
+def fit_regional_delivery_profile(
+    orders: pd.DataFrame, cutoff: pd.Timestamp
+) -> tuple[tuple[tuple[float, float], ...], tuple[str, ...], int]:
+    """Select a recency window on earlier folds using regional and pooled delivery scores."""
+    completed = observed_delivery_pairs(orders)
+    completed = completed[completed.order_delivered_customer_date.lt(cutoff)].copy()
+    completed["customer_region"] = completed.customer_region.fillna("Unknown")
+
+    def cohort(when, days):
+        known = completed[completed.order_delivered_customer_date.lt(when)]
+        return known[known.purchase_date.ge(when - pd.Timedelta(days=days))]
+
+    def loss(fit, target):
+        from scipy.stats import wasserstein_distance
+
+        def rate(frame):
+            return (frame.delivery_days <= frame.promised_days).mean()
+
+        def delivery_score(training, validation):
+            return (
+                abs(training.delivery_days.mean() - validation.delivery_days.mean())
+                + wasserstein_distance(training.delivery_days, validation.delivery_days)
+                + 14 * abs(rate(training) - rate(validation))
+            )
+
+        regional = [
+            delivery_score(fit.loc[fit.customer_region.eq(region)], group)
+            for region, group in target.groupby("customer_region")
+            if len(group) >= 20 and fit.customer_region.eq(region).sum() >= 20
+        ]
+        return delivery_score(fit, target) + (float(np.mean(regional)) if regional else 0.0)
+
+    folds = []
+    for lag in (84, 56, 28):
+        origin = cutoff - pd.Timedelta(days=lag + 14)
+        target = completed[
+            completed.purchase_date.ge(origin)
+            & completed.purchase_date.lt(origin + pd.Timedelta(days=28))
+            & completed.order_delivered_customer_date.lt(origin + pd.Timedelta(days=42))
+        ]
+        if len(target) >= 100 and len(cohort(origin, 28)) >= 100:
+            folds.append((origin, target))
+    windows = (28, 56, 90, 180)
+    usable = [days for days in windows if len(cohort(cutoff, days)) >= 100]
+    if not usable:
+        return (), (), 0
+    days = (
+        min(usable, key=lambda days: np.mean([loss(cohort(origin, days), target) for origin, target in folds]))
+        if folds
+        else usable[-1]
+    )
+    training = cohort(cutoff, days).sort_values(["customer_region", "delivery_days", "order_id"])
+    sample = training.iloc[np.linspace(0, len(training), min(2048, len(training)), endpoint=False).astype(int)]
+    # Recent completed rows overrepresent fast deliveries. Estimate service rates
+    # from a separate purchase cohort that had at least 28 days to mature.
+    mature = completed[
+        completed.purchase_date.between(
+            cutoff - pd.Timedelta(days=118), cutoff - pd.Timedelta(days=28), inclusive="left"
+        )
+    ]
+    if len(mature) >= 100:
+        sample = sample.copy()
+        overall = float((mature.delivery_days <= mature.promised_days).mean())
+        for region, draws in sample.groupby("customer_region"):
+            observed = mature[mature.customer_region.eq(region)]
+            on_time = (float((observed.delivery_days <= observed.promised_days).sum()) + 50 * overall) / (
+                len(observed) + 50
+            )
+            # Limit regional deviations where service rates can shift sharply between months.
+            on_time = float(np.clip(on_time, overall - 0.02, overall + 0.02))
+            margins = draws.delivery_days - draws.promised_days
+            shift = float(margins.quantile(on_time, interpolation="higher"))
+            sample.loc[draws.index, "promised_days"] = (draws.promised_days + shift).clip(lower=0.25)
+    pairs = tuple(sample[["delivery_days", "promised_days"]].itertuples(index=False, name=None))
+    return pairs, tuple(sample.customer_region), days
+
+
 def load_enterprise_data(
     raw_dir: Path | None = None,
     seed: int | None = None,
@@ -235,7 +312,8 @@ def load_enterprise_data(
     deliv = float(np.nanmedian(orders.delivery_days))
     enterprise = generate_enterprise_params(daily_cat, price, deliv, seed=seed)
     if prov == Provenance.REAL:
-        enterprise.delivery_profile = fit_delivery_profile(orders, daily_cat.index[-1] + pd.Timedelta(days=1))
+        profile, regions, _ = fit_regional_delivery_profile(orders, daily_cat.index[-1] + pd.Timedelta(days=1))
+        enterprise.delivery_profile, enterprise.delivery_regions = profile, regions
     lineage.append(
         LineageStep("enterprise_parameters", ["daily_cat"], ["enterprise_params"], len(enterprise.categories))
     )

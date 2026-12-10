@@ -22,7 +22,7 @@ run with the same seed see the same underlying randomness (paired comparison).
 from __future__ import annotations
 
 from collections import deque
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 import numpy as np
 import pandas as pd
@@ -45,6 +45,7 @@ class RunResult:
     daily: pd.DataFrame
     category: pd.DataFrame
     provenance: str = Provenance.SIMULATED.value
+    delivery_samples: pd.DataFrame = field(default_factory=pd.DataFrame)
 
 
 class _Supplier:
@@ -67,9 +68,12 @@ class EnterpriseTwin:
         scenario: ScenarioConfig,
         seed: int = 0,
         start_date: str | pd.Timestamp = "2018-09-01",
+        capture_delivery: bool = False,
     ):
         self.ent, self.sc, self.seed = ent, scenario, seed
         self.start_date = pd.Timestamp(start_date)
+        self.capture_delivery = capture_delivery
+        self.delivery_samples = []
         cats = ent.categories
         if scenario.category_filter:
             cats = [c for c in cats if c.category in scenario.category_filter]
@@ -275,6 +279,7 @@ class EnterpriseTwin:
         base = self.ent.base_delivery_days
         promise = self.ent.promised_delivery_days
         profile = np.asarray(getattr(self.ent, "delivery_profile", ()))
+        regions = np.asarray(getattr(self.ent, "delivery_regions", ()))
         while True:
             day = self._day()
             cap = self.dl_cap
@@ -285,12 +290,17 @@ class EnterpriseTwin:
                 waited = day - od
                 k = max(int(round(n)), 1)
                 if profile.size:
-                    draws = profile[rng.integers(len(profile), size=min(k, 200))]
+                    indices = rng.integers(len(profile), size=min(k, 200))
+                    draws = profile[indices]
                     total = waited + draws[:, 0]
-                    frac_late = float((total > draws[:, 1]).mean())
+                    late_flags = total > draws[:, 1]
                 else:
                     total = waited + rng.gamma(shape, base / shape, size=min(k, 200))
-                    frac_late = float((total > promise).mean())
+                    late_flags = total > promise
+                if self.capture_delivery:
+                    labels = regions[indices] if regions.size else ["Pooled"] * len(total)
+                    self.delivery_samples.extend(zip(labels, total, ~late_flags, [n / len(total)] * len(total)))
+                frac_late = float(late_flags.mean())
                 shipped += n
                 late += n * frac_late
                 dsum += n * float(total.mean())
@@ -443,8 +453,16 @@ class EnterpriseTwin:
         kpis["operating_margin"] = kpis["profit"] / kpis["revenue"] if kpis["revenue"] else float("nan")
         cat = pd.DataFrame(self.cat_m).T
         cat["fill_rate"] = cat.fulfilled / cat.demand.replace(0, np.nan)
-        return RunResult(kpis, daily, cat)
+        samples = pd.DataFrame(self.delivery_samples, columns=["region", "days", "on_time", "weight"])
+        return RunResult(kpis, daily, cat, delivery_samples=samples)
 
 
-def simulate(ent: EnterpriseParams, scenario: ScenarioConfig, seed: int = 0, start_date="2018-09-01") -> RunResult:
-    return EnterpriseTwin(ent, scenario, seed=seed, start_date=start_date).run()
+def simulate(
+    ent: EnterpriseParams,
+    scenario: ScenarioConfig,
+    seed: int = 0,
+    start_date="2018-09-01",
+    *,
+    capture_delivery: bool = False,
+) -> RunResult:
+    return EnterpriseTwin(ent, scenario, seed=seed, start_date=start_date, capture_delivery=capture_delivery).run()

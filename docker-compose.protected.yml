@@ -1,0 +1,12 @@
+services:
+  dashboard:
+    environment:
+      NEXUSTWIN_AUTH_MODE: protected
+      NEXUSTWIN_OIDC_ROLES: ${NEXUSTWIN_OIDC_ROLES:?Set an issuer and subject allowlist}
+    volumes:
+      - ${NEXUSTWIN_STREAMLIT_SECRETS:?Provide an OIDC secrets.toml path}:/app/.streamlit/secrets.toml:ro
+  api:
+    environment:
+      NEXUSTWIN_AUTH_MODE: protected
+      NEXUSTWIN_API_TOKEN_SHA256: ${NEXUSTWIN_API_TOKEN_SHA256:?Set a service token digest}
+      NEXUSTWIN_API_ROLE: ${NEXUSTWIN_API_ROLE:-viewer}

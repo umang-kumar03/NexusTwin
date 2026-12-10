@@ -12,6 +12,7 @@ from components.core import CSS, get_platform
 
 from omnitwin.common.config import resolve_path, get_config
 from omnitwin.data_engineering.loader import real_olist_available
+from omnitwin.governance.identity import oidc_identity, protected_mode
 
 st.set_page_config(page_title="NexusTwin", page_icon="🧭", layout="wide")
 st.markdown(CSS, unsafe_allow_html=True)
@@ -48,14 +49,40 @@ pages = {
 with st.sidebar:
     st.markdown("<div class='ot-brand'>Nexus<span>Twin</span></div>", unsafe_allow_html=True)
     st.caption("Enterprise digital twin · predictive intelligence · decision optimization")
-    st.session_state.setdefault("role", "manager")
-    st.selectbox(
-        "Demo role",
-        ["viewer", "analyst", "manager", "admin"],
-        key="role",
-        help="Demo RBAC. Approvals need manager/admin. Not a real authentication system.",
-    )
-    st.text_input("User name", value="demo.user", key="user")
+    if protected_mode():
+        if not st.user.is_logged_in:
+            st.session_state.clear()
+            st.info("Sign in to access NexusTwin.")
+            if st.button("Sign in"):
+                st.login()
+            st.stop()
+        identity = oidc_identity(st.user)
+        if identity is None:
+            st.error("This identity has no NexusTwin role.")
+            if st.button("Sign out"):
+                st.session_state.clear()
+                st.logout()
+            st.stop()
+        if st.session_state.get("identity_workspace") != identity.workspace:
+            st.session_state.clear()
+            st.session_state["identity_workspace"] = identity.workspace
+        st.session_state["role"] = identity.role
+        st.session_state["user"] = identity.name
+        st.caption(f"Signed in · {identity.role}")
+        if st.button("Sign out"):
+            st.session_state.clear()
+            st.logout()
+        if identity.role == "viewer":
+            pages = {"Overview": pages["Overview"][:1], "Research": pages["Operate"][-1:]}
+    else:
+        st.session_state.setdefault("role", "manager")
+        st.selectbox(
+            "Demo role",
+            ["viewer", "analyst", "manager", "admin"],
+            key="role",
+            help="Demo RBAC. Approvals need manager/admin. Not a real authentication system.",
+        )
+        st.text_input("User name", value="demo.user", key="user")
     available = ["synthetic"]
     if real_olist_available(resolve_path(get_config()["paths"]["raw_olist_dir"])):
         available.append("olist")

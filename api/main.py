@@ -1,18 +1,20 @@
 """NexusTwin FastAPI backend.
 
 Run:  uvicorn api.main:app --reload --port 8000     (docs at /docs)
-Auth: demo role header `X-Role` (viewer|analyst|manager|admin) and `X-User`.
-      This is a DEMO access model; replace with OAuth2/OIDC before any real deployment.
+Local demo: `X-Role` and `X-User` headers.
+Protected deployment: authenticated bearer service identity behind TLS.
 """
 
 from __future__ import annotations
 
 import math
 import time
+from contextvars import ContextVar
 from datetime import date
+from pathlib import Path
 from functools import lru_cache
 
-from fastapi import Depends, FastAPI, Header, HTTPException, Query
+from fastapi import Depends, FastAPI, Header, HTTPException, Query, Request
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
@@ -20,6 +22,7 @@ from omnitwin import __version__
 from omnitwin.agents.assistant import OmniTwinAssistant
 from omnitwin.agents.orchestrator import EnterpriseAgentGraph
 from omnitwin.digital_twin.scenario import ScenarioConfig
+from omnitwin.governance.identity import Identity, api_identity, protected_mode
 from omnitwin.governance.rbac import AccessDenied, Permission, require
 from omnitwin.optimization.optimizer import Constraints
 from omnitwin.platform import OmniTwinPlatform
@@ -52,9 +55,41 @@ app = FastAPI(
 )
 
 
-@lru_cache(maxsize=1)
-def platform() -> OmniTwinPlatform:
+_principal: ContextVar[Identity | None] = ContextVar("principal", default=None)
+
+
+@app.middleware("http")
+async def require_protected_identity(request: Request, call_next):
+    if not protected_mode():
+        return await call_next(request)
+    if request.url.path == "/health":
+        return JSONResponse({"status": "ok"})
+    identity = api_identity(request.headers.get("authorization", ""))
+    if identity is None:
+        return JSONResponse(
+            {"detail": "Authentication required"}, status_code=401, headers={"WWW-Authenticate": "Bearer"}
+        )
+    handle = _principal.set(identity)
+    try:
+        return await call_next(request)
+    finally:
+        _principal.reset(handle)
+
+
+@lru_cache(maxsize=2)
+def _platform(workspace: str) -> OmniTwinPlatform:
+    if workspace:
+        from omnitwin.common.config import PROJECT_ROOT
+
+        instance = OmniTwinPlatform(artifacts_dir=Path(PROJECT_ROOT) / "artifacts" / "identities" / workspace)
+        instance.ensure_database()
+        return instance
     return OmniTwinPlatform()
+
+
+def platform() -> OmniTwinPlatform:
+    identity = _principal.get()
+    return _platform(identity.workspace if identity else "")
 
 
 class Caller(BaseModel):
@@ -63,6 +98,9 @@ class Caller(BaseModel):
 
 
 def caller(x_role: str = Header("viewer"), x_user: str = Header("anonymous")) -> Caller:
+    identity = _principal.get()
+    if identity:
+        return Caller(user=identity.name, role=identity.role)
     return Caller(user=x_user, role=x_role)
 
 

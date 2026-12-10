@@ -13,13 +13,13 @@ Legend: ✅ implemented + tested · 🟡 implemented, partial or untested · ❌
 | 7 Marketing: elasticity, discount econ, budget allocation, campaign sim | ✅ | observational elasticity |
 | 8 Process mining: log, DFG, conformance, bottlenecks, variants | ✅ | PM4Py optional path smoke-tested, not in CI |
 | 9 Dependency graph: propagation, criticality, viz | ✅ | Neo4j not justified |
-| 10 Digital twin (SimPy) | ✅ | agent-based (Mesa) ❌ by design; state sync with live data ❌ |
+| 10 Digital twin (SimPy) | ✅ | regional Olist holdout evaluated; state sync with live data ❌ |
 | 11 Crisis prediction (incl. multiple simultaneous, data-pipeline failure) | ✅/🟡 | pipeline failure = rule-based health check |
 | 12 Scenario engine (all brief levers, CRN, distributions, save/compare) | ✅ | |
 | 13 Optimisation (multi-objective, constraints, trade-offs) | ✅ | |
 | 14 Multi-agent (11 agents) | ✅ | LangGraph with deterministic tools, validated recommendations and sequential offline fallback |
 | 15 Closed loop observe→…→learn | 🟡 | "learn from feedback" = registry retraining + expected-vs-sandbox comparison; no automatic policy learning |
-| 16 Governance & safety | ✅ | auth is demo-grade |
+| 16 Governance & safety | ✅ | protected OIDC dashboard and bearer API, plus loopback demo |
 | 17 Continuous learning / self-healing | 🟡 | drift, validated promotion, rollback ✅; automatic retraining triggers ❌ |
 | FastAPI | ✅ | 16 endpoints |
 | Streamlit (16 pages) | ✅ | dark theme default, light via settings |
@@ -29,6 +29,6 @@ Legend: ✅ implemented + tested · 🟡 implemented, partial or untested · ❌
 | Alembic migrations | ❌ | plain SQL migration 0001 provided |
 | MLflow, Kafka, Spark, Airflow, K8s | ❌ | optional per brief |
 | SHAP | ✅ | Exact LightGBM TreeSHAP for demand point forecasts |
-| Additional datasets | 🟡 | U.S. retail and Eurostat electrical-equipment benchmarks. M5 and DataCo remain blocked. |
+| Additional datasets | 🟡 | U.S. retail, Eurostat electrical equipment, BPI 2019 procurement sample. M5 and DataCo remain blocked. |
 
 The local integration uses Python 3.13 and SQLite. Interactive SQL requires SQLite. The CI workflow now checks formatting, lint, dependencies, tests, and Docker service startup. See TEST_RESULTS.md for executed checks.

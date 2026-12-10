@@ -58,3 +58,19 @@ Install the PostgreSQL driver with `pip install -r requirements-postgres.txt -e 
 Optional assistant narration uses `NEXUSTWIN_LLM__PROVIDER`, `NEXUSTWIN_LLM__MODEL` and `NEXUSTWIN_LLM_API_KEY`. Store the key in the hosting platform's secrets or the process environment. The app sends only the generated analytical reply after explicit opt-in, uses no provider tools, and falls back to the offline response on request or validation failure. Provider calls need outbound HTTPS to the configured provider. Never commit secrets or a filled `.env`.
 
 For a private Streamlit Community Cloud instance, point the authorized host at this repository and `dashboard/app.py`, choose Python 3.13 and set optional provider credentials securely. The checked-in benchmark report and the synthetic enterprise sample work without fetching Olist. Olist use requires approved noncommercial access and privately mounted source files. Demo roles make a private test deployment the appropriate configuration until an identity provider is integrated.
+
+## Protected private deployment for v0.2.0
+
+The default Compose configuration is a loopback demonstration. To configure an authorized private deployment, use the protected overlay.
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.protected.yml up --build -d
+```
+
+The overlay requires `NEXUSTWIN_STREAMLIT_SECRETS` (absolute path to a private Streamlit secrets file), `NEXUSTWIN_OIDC_ROLES` (JSON mapping issuer to subject to role), and `NEXUSTWIN_API_TOKEN_SHA256` (the SHA-256 digest of a randomly generated, high-entropy service token). Set `NEXUSTWIN_API_ROLE` only when the service needs privileges above viewer. Supply the plaintext token only to the authorized API consumer. Protected API requests use the Authorization Bearer header. Its unauthenticated health endpoint returns only liveness. Demo identity headers cannot override protected roles.
+
+Configure the Streamlit secrets file privately with an `[auth]` section containing `redirect_uri`, `cookie_secret`, `client_id`, `client_secret`, and `server_metadata_url`. Register the dashboard's exact HTTPS `/oauth2callback` with the identity provider. The role map uses opaque OIDC subjects and exact issuers. A missing match denies entry. Each identity and dataset gets a distinct workspace. The bearer API has a separate service workspace. Different sessions for the same authorized identity may share that identity's persistent workspace.
+
+Keep the API behind private ingress, terminate TLS at a trusted proxy, and mount a persistent volume for the artifacts. The dashboard and API both publish to loopback in the supplied Compose configuration. Use separate credentials and storage for each deployment. The minimum account-owner action is to authorize a reachable private container host for the repository and create or authorize an OIDC client for that host's dashboard callback, then inject the deployment secrets through that host's protected configuration. No paid resources were provisioned.
+
+GitHub reports no existing deployment records or configured Pages site. GitHub Pages serves static files and cannot run Streamlit or FastAPI. Streamlit Community Cloud, Hugging Face Spaces, Render, Railway and the earlier Fly.io probe were blocked by cloud egress. GHCR responded with an authentication challenge and is a registry rather than an application host.

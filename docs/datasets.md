@@ -64,3 +64,7 @@ Both Olist and the demo use synthetic unit costs, stocking rules, supplier capac
 ### Euro-area electrical-equipment benchmark
 
 The [Eurostat series documented by fpp2](https://github.com/robjhyndman/fpp2/blob/master/man/elecequip.Rd) contains 195 monthly observations for January 1996 through March 2012. `python scripts/benchmark_eurostat.py` downloads a commit-pinned Rdatasets copy, checks SHA-256 and evaluates the last 24 months using trailing observations only. The resulting aggregate metrics are in [the Eurostat report](../reports/real_data/eurostat_electrical_equipment.json). This indexed series is a forecast benchmark and does not populate enterprise transactions.
+
+### BPI Challenge 2019 procurement
+
+A pinned [PM4Py public test sample](https://github.com/pm4py/pm4py-core/tree/ee87578a7fa26cdb6880d749667e8387486f169e/tests/compressed_input_data) of the [BPI Challenge 2019 purchase-order event log](https://doi.org/10.4121/uuid:d06aff4b-79f0-45e6-8ec8-e19730c248f1) provides one trace per process variant. The aggregate benchmark covers procurement and process mining. It does not estimate production frequencies, inventory stock levels, supplier failure rates, or actual service commitments. The original 4TU portal and UCI inventory-related sources returned proxy errors. No raw event log or identifiers are included in the release. Reproduce the sample aggregates with `python scripts/benchmark_procurement.py`.

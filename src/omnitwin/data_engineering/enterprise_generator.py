@@ -55,13 +55,20 @@ class EnterpriseParams:
     base_delivery_days: float
     provenance: str = Provenance.SYNTHETIC_ENTERPRISE.value
     delivery_profile: tuple[tuple[float, float], ...] = ()
+    delivery_regions: tuple[str, ...] = ()
 
     def to_frames(self) -> dict[str, pd.DataFrame]:
         return {
             "categories": pd.DataFrame([asdict(c) for c in self.categories]),
             "suppliers": pd.DataFrame([{**asdict(s), "categories": ",".join(s.categories)} for s in self.suppliers]),
             "global": pd.DataFrame(
-                [{k: v for k, v in asdict(self).items() if k not in {"categories", "suppliers", "delivery_profile"}}]
+                [
+                    {
+                        k: v
+                        for k, v in asdict(self).items()
+                        if k not in {"categories", "suppliers", "delivery_profile", "delivery_regions"}
+                    }
+                ]
             ),
         }
 

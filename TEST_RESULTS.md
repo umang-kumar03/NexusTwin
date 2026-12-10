@@ -45,3 +45,10 @@ Hosted GitHub Actions, PostgreSQL, Streamlit Community Cloud, real Olist data an
 - Ruff format, lint and installed compatibility checks passed. PyPI dependency audit reported zero known advisories for 86 installed third-party packages.
 - Hosted [baseline CI](https://github.com/umang-kumar03/NexusTwin/actions/runs/48572138707) passed tests, dependency audit and Docker smoke. Follow-up verification was performed locally.
 - Headless Chromium verified the Sales chart, ran a paired Scenario Lab comparison, completed the War Room with the LangGraph backend and opened the TreeSHAP explanation in MLOps.
+
+## v0.2.0 release verification
+
+- The full local suite passed 92 tests with zero failures or skips. It includes protected API header-spoofing, OIDC identity allowlist, LangGraph fallback, interval leakage, TreeSHAP, and scenario-seed tests. The hosted test job provides a JUnit artifact.
+- Headless Chromium opened all 16 dashboard pages in both synthetic and Olist modes and produced 32 screenshots.
+- Reproduction entry points and exact generated outputs are documented in [the release benchmark](docs/release_0_2_benchmarks.md). Hosted CI is recorded in the [main branch runs](https://github.com/umang-kumar03/NexusTwin/actions?query=branch%3Amain).
+- A local OIDC provider verified authorization-code login in Chromium, viewer route restriction, admin access, logout and isolation between two browser contexts. External identity-provider registration remains pending.

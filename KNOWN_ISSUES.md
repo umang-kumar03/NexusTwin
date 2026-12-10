@@ -3,7 +3,7 @@
 ## Data & validity
 1. The original simulation benchmark uses the synthetic Olist-schema sample. Independent Olist and U.S. retail model evaluation is in `reports/real_data`. M5 and DataCo remain pending authorized data access.
 2. Enterprise costs, stock, supplier and capacity parameters are synthetic by necessity; profit and cash are therefore model estimates.
-3. The paired empirical Olist profile improves mean duration on the latest holdout, but worsens on-time-rate error. Regional calibration and separate validation of dispatch handling remain open. See [follow-up verification](docs/scientific_followup.md).
+3. Regional profiles improve duration and distribution error on the documented Olist holdout. Punctuality varies by region and the holdout was examined in prior work. See [benchmark limitations](docs/release_0_2_benchmarks.md).
 4. Elasticities are observational and can be confounded.
 
 ## Models
@@ -18,7 +18,7 @@
 11. ROI for price cuts is shown but not meaningful (documented in UI).
 
 ## Engineering
-12. **Authentication is demo-grade** (`X-Role` header / sidebar role). Replace with OIDC before exposing the API.
+12. Protected mode uses OIDC and per-identity SQLite workspaces for Streamlit and a separate bearer service principal for FastAPI. Keep demo mode on loopback and use TLS/private ingress for protected hosting. Hosted identity integration remains unverified.
 13. The published baseline passed hosted GitHub Actions, including Docker and the dependency audit. See [run 48572138707](https://github.com/umang-kumar03/NexusTwin/actions/runs/48572138707).
 14. Optional LLM narration (`agents/llm.py`) was not exercised against a real provider (no key/network).
 15. In-process caches (Streamlit `cache_resource`, platform MC cache) are per process; multi-worker deployments need a shared cache.

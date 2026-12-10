@@ -31,3 +31,11 @@ See [experiment output](reports/real_data/experiments.json), [source and terms](
 The integration-branch [GitHub Actions run](https://github.com/umang-kumar03/NexusTwin/actions/runs/48571444608) passed the test, dependency-audit, and Docker smoke jobs. See [main-branch CI](https://github.com/umang-kumar03/NexusTwin/actions?query=branch%3Amain) for the published revision and JUnit artifacts.
 
 The app ran in the cloud workspace. Streamlit Community Cloud was unavailable from this environment because the egress proxy returned HTTP 403 for `share.streamlit.io`. There is no verified hosted application URL. [Deployment instructions](DEPLOYMENT.md) describe local, Docker, and private hosted operation.
+
+## v0.2.0 release follow-up
+
+The release integrates science-followup commit `d2e473b` by fast-forward and preserves the published history. The [v0.2.0 benchmark](docs/release_0_2_benchmarks.md) reports delivery-duration and punctuality metrics, regional results, forecast coverage and width, and the procurement event-log evaluation. The About page draws its benchmark numbers from these generated artifacts.
+
+The dashboard supports OIDC with server-assigned roles and identity-specific analytical and governance workspaces. The protected API accepts a server-configured bearer service identity and ignores spoofed demo role headers. Protected API liveness reveals no data. The default developer configuration is restricted to loopback in Compose. See [protected deployment](DEPLOYMENT.md) for the TLS, provider, and host prerequisites.
+
+The published [main CI history](https://github.com/umang-kumar03/NexusTwin/actions?query=branch%3Amain) contains test, dependency audit, and Docker smoke evidence. Release-specific links are provided with the GitHub release. No external deployment or paid resources were provisioned.

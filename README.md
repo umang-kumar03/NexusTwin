@@ -6,6 +6,12 @@ NexusTwin simulates an e-commerce enterprise (sales, inventory, suppliers, wareh
 
 > **Data honesty.** The repository runs out of the box on a **synthetic dataset that follows the Olist schema**. It is not real data. With the licensed Olist snapshot in `data/raw/olist/`, choose Brazilian Olist in the dashboard sidebar. The API and CLI support explicit dataset configuration. Costs, inventory, suppliers and capacities are always **synthetic assumptions** (Olist does not publish them), and every scenario result is **simulated**. Each number in the UI carries its provenance.
 
+## v0.2.0
+
+NexusTwin adds regional Olist delivery calibration, width-aware forecast intervals, exact TreeSHAP explanations, and protected deployment with Streamlit OIDC and a bearer-authenticated service API. LangGraph workflows retain deterministic tools and human approval. The BPI 2019 procurement sample and Eurostat electrical-equipment benchmark complement Olist and U.S. retail data.
+
+See the [release benchmark](docs/release_0_2_benchmarks.md), [verification report](FINAL_VERIFICATION_REPORT.md), and [protected deployment guide](DEPLOYMENT.md).
+
 ## Quick start (laptop, no GPU, no API key)
 ```bash
 python3.13 -m venv .venv && source .venv/bin/activate

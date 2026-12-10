@@ -9,3 +9,5 @@ artifacts
 data/raw
 data/processed
 reports/junit.xml
+
+.streamlit/secrets.toml

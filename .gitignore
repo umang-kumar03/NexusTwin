@@ -16,3 +16,5 @@ reports/junit.xml
 
 data/raw/research/*
 data/raw/olist/*.part
+
+.streamlit/secrets.toml

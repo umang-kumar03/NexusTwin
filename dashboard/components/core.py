@@ -51,17 +51,27 @@ CSS = """
 """
 
 
+@st.cache_resource(show_spinner=False)
+def _enterprise_data(source: str):
+    return load_enterprise_data(source=source)
+
+
 @st.cache_resource(show_spinner="Loading NexusTwin (data, models, governance store)...")
-def _enterprise_platform(source: str) -> OmniTwinPlatform:
-    p = OmniTwinPlatform(data=load_enterprise_data(source=source), artifacts_dir=ROOT / "artifacts" / source)
+def _enterprise_platform(source: str, workspace: str) -> OmniTwinPlatform:
+    location = ROOT / "artifacts" / source
+    if workspace:
+        location = ROOT / "artifacts" / "identities" / workspace / source
+    p = OmniTwinPlatform(data=_enterprise_data(source), artifacts_dir=location)
     p.ensure_database()
-    if not p.registry.index:
+    if not workspace and not p.registry.index:
         p.train_models(early_warning_histories=80)
     return p
 
 
 def get_platform() -> OmniTwinPlatform:
-    return _enterprise_platform(st.session_state.get("enterprise_source", "synthetic"))
+    return _enterprise_platform(
+        st.session_state.get("enterprise_source", "synthetic"), st.session_state.get("identity_workspace", "")
+    )
 
 
 def page_header(title: str, subtitle: str = "", provenance: list[str] | None = None) -> None:

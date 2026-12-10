@@ -2,18 +2,197 @@
   "holdout_first": "2018-07-04",
   "holdout_last": "2018-08-28",
   "delivery_holdout_orders": 11933,
+  "selected_regional_window_days": 28,
   "delivery_observed": {
     "avg_delivery_days": 8.370440008799129,
     "on_time_rate": 0.9220648621469874
   },
   "delivery_simulated": {
     "historical_gamma": {
-      "avg_delivery_days": 10.991029041717008,
-      "on_time_rate": 0.9316902926371302
+      "observed_count": 11933,
+      "observed_mean_days": 8.370440008799129,
+      "observed_on_time": 0.9220648621469874,
+      "avg_delivery_days": 10.991213842772169,
+      "on_time_rate": 0.931689627882376,
+      "mean_error_days": 2.6207738339730398,
+      "on_time_error": 0.009624765735388618,
+      "distribution_wasserstein_days": 2.700933750428537,
+      "regional": {
+        "Center-West": {
+          "observed_count": 678,
+          "observed_mean_days": 10.701096071643176,
+          "observed_on_time": 0.9424778761061947,
+          "avg_delivery_days": 10.991213842772169,
+          "on_time_rate": 0.931689627882376,
+          "mean_error_days": 0.2901177711289922,
+          "on_time_error": 0.010788248223818742,
+          "distribution_wasserstein_days": 0.8521133198817846
+        },
+        "North": {
+          "observed_count": 196,
+          "observed_mean_days": 15.668366047808012,
+          "observed_on_time": 0.9540816326530612,
+          "avg_delivery_days": 10.991213842772169,
+          "on_time_rate": 0.931689627882376,
+          "mean_error_days": 4.677152205035844,
+          "on_time_error": 0.02239200477068526,
+          "distribution_wasserstein_days": 4.677191413252017
+        },
+        "Northeast": {
+          "observed_count": 1045,
+          "observed_mean_days": 13.397497076023392,
+          "observed_on_time": 0.9464114832535885,
+          "avg_delivery_days": 10.991213842772169,
+          "on_time_rate": 0.931689627882376,
+          "mean_error_days": 2.406283233251223,
+          "on_time_error": 0.014721855371212511,
+          "distribution_wasserstein_days": 2.4062832332486463
+        },
+        "South": {
+          "observed_count": 1556,
+          "observed_mean_days": 9.26048711528849,
+          "observed_on_time": 0.962082262210797,
+          "avg_delivery_days": 10.991213842772169,
+          "on_time_rate": 0.931689627882376,
+          "mean_error_days": 1.7307267274836793,
+          "on_time_error": 0.030392634328420987,
+          "distribution_wasserstein_days": 1.7819530887042427
+        },
+        "Southeast": {
+          "observed_count": 8458,
+          "observed_mean_days": 7.229654214616011,
+          "observed_on_time": 0.9093166233152046,
+          "avg_delivery_days": 10.991213842772169,
+          "on_time_rate": 0.931689627882376,
+          "mean_error_days": 3.7615596281561574,
+          "on_time_error": 0.022373004567171395,
+          "distribution_wasserstein_days": 3.8004666783409977
+        }
+      }
     },
-    "paired_empirical": {
-      "avg_delivery_days": 10.423582012325081,
-      "on_time_rate": 0.959009122806349
+    "prior_pooled": {
+      "observed_count": 11933,
+      "observed_mean_days": 8.370440008799129,
+      "observed_on_time": 0.9220648621469874,
+      "avg_delivery_days": 10.423910969846364,
+      "on_time_rate": 0.958998739963268,
+      "mean_error_days": 2.0534709610472355,
+      "on_time_error": 0.03693387781628066,
+      "distribution_wasserstein_days": 2.057743384926949,
+      "regional": {
+        "Center-West": {
+          "observed_count": 678,
+          "observed_mean_days": 10.701096071643176,
+          "observed_on_time": 0.9424778761061947,
+          "avg_delivery_days": 10.423910969846364,
+          "on_time_rate": 0.958998739963268,
+          "mean_error_days": 0.2771851017968121,
+          "on_time_error": 0.016520863857073298,
+          "distribution_wasserstein_days": 1.6614483380487948
+        },
+        "North": {
+          "observed_count": 196,
+          "observed_mean_days": 15.668366047808012,
+          "observed_on_time": 0.9540816326530612,
+          "avg_delivery_days": 10.423910969846364,
+          "on_time_rate": 0.958998739963268,
+          "mean_error_days": 5.244455077961648,
+          "on_time_error": 0.004917107310206781,
+          "distribution_wasserstein_days": 5.274046626135447
+        },
+        "Northeast": {
+          "observed_count": 1045,
+          "observed_mean_days": 13.397497076023392,
+          "observed_on_time": 0.9464114832535885,
+          "avg_delivery_days": 10.423910969846364,
+          "on_time_rate": 0.958998739963268,
+          "mean_error_days": 2.9735861061770272,
+          "on_time_error": 0.012587256709679528,
+          "distribution_wasserstein_days": 2.9779183741675253
+        },
+        "South": {
+          "observed_count": 1556,
+          "observed_mean_days": 9.26048711528849,
+          "observed_on_time": 0.962082262210797,
+          "avg_delivery_days": 10.423910969846364,
+          "on_time_rate": 0.958998739963268,
+          "mean_error_days": 1.163423854557875,
+          "on_time_error": 0.003083522247528947,
+          "distribution_wasserstein_days": 1.933866639417883
+        },
+        "Southeast": {
+          "observed_count": 8458,
+          "observed_mean_days": 7.229654214616011,
+          "observed_on_time": 0.9093166233152046,
+          "avg_delivery_days": 10.423910969846364,
+          "on_time_rate": 0.958998739963268,
+          "mean_error_days": 3.194256755230353,
+          "on_time_error": 0.049682116648063435,
+          "distribution_wasserstein_days": 3.196132367546415
+        }
+      }
+    },
+    "regional": {
+      "observed_count": 11933,
+      "observed_mean_days": 8.370440008799129,
+      "observed_on_time": 0.9220648621469874,
+      "avg_delivery_days": 7.5271257740270165,
+      "on_time_rate": 0.9125834627407897,
+      "mean_error_days": 0.8433142347721123,
+      "on_time_error": 0.009481399406197633,
+      "distribution_wasserstein_days": 0.8433142347701266,
+      "regional": {
+        "Center-West": {
+          "observed_count": 678,
+          "observed_mean_days": 10.701096071643176,
+          "observed_on_time": 0.9424778761061947,
+          "avg_delivery_days": 9.825581126353404,
+          "on_time_rate": 0.8889879237699071,
+          "mean_error_days": 0.8755149452897726,
+          "on_time_error": 0.053489952336287616,
+          "distribution_wasserstein_days": 0.894669610204226
+        },
+        "North": {
+          "observed_count": 196,
+          "observed_mean_days": 15.668366047808012,
+          "observed_on_time": 0.9540816326530612,
+          "avg_delivery_days": 14.878339130043633,
+          "on_time_rate": 0.8984159979140864,
+          "mean_error_days": 0.7900269177643793,
+          "on_time_error": 0.05566563473897479,
+          "distribution_wasserstein_days": 1.5125553057072247
+        },
+        "Northeast": {
+          "observed_count": 1045,
+          "observed_mean_days": 13.397497076023392,
+          "observed_on_time": 0.9464114832535885,
+          "avg_delivery_days": 12.523251740918626,
+          "on_time_rate": 0.8833344835898554,
+          "mean_error_days": 0.8742453351047654,
+          "on_time_error": 0.06307699966373304,
+          "distribution_wasserstein_days": 0.9307766566923283
+        },
+        "South": {
+          "observed_count": 1556,
+          "observed_mean_days": 9.26048711528849,
+          "observed_on_time": 0.962082262210797,
+          "avg_delivery_days": 9.40658908611797,
+          "on_time_rate": 0.9173414594432648,
+          "mean_error_days": 0.14610197082948062,
+          "on_time_error": 0.04474080276753212,
+          "distribution_wasserstein_days": 0.6231215716578308
+        },
+        "Southeast": {
+          "observed_count": 8458,
+          "observed_mean_days": 7.229654214616011,
+          "observed_on_time": 0.9093166233152046,
+          "avg_delivery_days": 6.620799647483574,
+          "on_time_rate": 0.9155931957747957,
+          "mean_error_days": 0.608854567132437,
+          "on_time_error": 0.006276572459591123,
+          "distribution_wasserstein_days": 0.6088545671311547
+        }
+      }
     }
   },
   "forecast": {
@@ -21,9 +200,13 @@
     "RMSE": 8.595273572339407,
     "WAPE": 0.38603440356076635,
     "coverage_80": 0.7321428571428571,
+    "interval_score": 30.576736863998356,
     "total_WAPE": 0.27676619975294825,
     "n_points": 448.0,
     "coverage_raw_80": 0.4888392857142857,
-    "interval_width": 18.229051074748742
+    "interval_width": 18.119489302223947,
+    "coverage_pooled_80": 0.7321428571428571,
+    "interval_width_pooled": 18.229051074748742,
+    "interval_width_raw": 11.610522949861192
   }
 }

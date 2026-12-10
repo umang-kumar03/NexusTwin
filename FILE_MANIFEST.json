@@ -1,12 +1,12 @@
 {
  "project": "NexusTwin",
- "version": "0.1.0",
- "n_files": 199,
+ "version": "0.2.0",
+ "n_files": 205,
  "files": [
   {
    "path": ".dockerignore",
-   "bytes": 116,
-   "sha256": "721d98488238cdab",
+   "bytes": 141,
+   "sha256": "172f472df932c058",
    "role": "root"
   },
   {
@@ -41,8 +41,8 @@
   },
   {
    "path": ".gitignore",
-   "bytes": 237,
-   "sha256": "885f76cdf81c23f0",
+   "bytes": 262,
+   "sha256": "d1d764231f75599c",
    "role": "root"
   },
   {
@@ -65,14 +65,14 @@
   },
   {
    "path": "CHANGELOG.md",
-   "bytes": 1367,
-   "sha256": "1f6fe229bf633e83",
+   "bytes": 1681,
+   "sha256": "5b82926c0abb4718",
    "role": "root"
   },
   {
    "path": "CITATION.cff",
    "bytes": 289,
-   "sha256": "e23d3f64ba16ad8a",
+   "sha256": "3ca1f7e33ef6a1ce",
    "role": "root"
   },
   {
@@ -83,8 +83,8 @@
   },
   {
    "path": "DEPLOYMENT.md",
-   "bytes": 4744,
-   "sha256": "fcd94fc56adfe58e",
+   "bytes": 7086,
+   "sha256": "b0fd3881241aa389",
    "role": "root"
   },
   {
@@ -95,20 +95,20 @@
   },
   {
    "path": "FINAL_VERIFICATION_REPORT.md",
-   "bytes": 4389,
-   "sha256": "429d58318cd8d3be",
+   "bytes": 5512,
+   "sha256": "10da4360feafe43a",
    "role": "root"
   },
   {
    "path": "IMPLEMENTATION_STATUS.md",
-   "bytes": 2880,
-   "sha256": "fec055cde0bb4ab9",
+   "bytes": 2936,
+   "sha256": "5298d0e0b1efd638",
    "role": "root"
   },
   {
    "path": "KNOWN_ISSUES.md",
-   "bytes": 2363,
-   "sha256": "f4422b6bf6ebb5b5",
+   "bytes": 2480,
+   "sha256": "9c21060815742aa4",
    "role": "root"
   },
   {
@@ -131,14 +131,14 @@
   },
   {
    "path": "README.md",
-   "bytes": 5196,
-   "sha256": "2a32bd4dbf6a76c1",
+   "bytes": 5752,
+   "sha256": "f9cf9e4d497e86b1",
    "role": "root"
   },
   {
    "path": "TEST_RESULTS.md",
-   "bytes": 4337,
-   "sha256": "95bf292d24f4b2b9",
+   "bytes": 5210,
+   "sha256": "ec0b4cb564149d42",
    "role": "root"
   },
   {
@@ -149,8 +149,8 @@
   },
   {
    "path": "api/main.py",
-   "bytes": 9776,
-   "sha256": "5e5fedea68babde0",
+   "bytes": 11079,
+   "sha256": "8a1ce4e205204267",
    "role": "backend"
   },
   {
@@ -167,8 +167,8 @@
   },
   {
    "path": "dashboard/app.py",
-   "bytes": 3788,
-   "sha256": "3d917bd6f7081b71",
+   "bytes": 4959,
+   "sha256": "e5afb0d8bcf5aeed",
    "role": "ui"
   },
   {
@@ -185,8 +185,8 @@
   },
   {
    "path": "dashboard/components/core.py",
-   "bytes": 5354,
-   "sha256": "afcd55aff7f74cdd",
+   "bytes": 5678,
+   "sha256": "130d613d15309468",
    "role": "ui"
   },
   {
@@ -287,8 +287,8 @@
   },
   {
    "path": "dashboard/views/16_docs.py",
-   "bytes": 6433,
-   "sha256": "ef30ff47cdcbb5a8",
+   "bytes": 8618,
+   "sha256": "39d767b933a16704",
    "role": "ui"
   },
   {
@@ -412,6 +412,12 @@
    "role": "root"
   },
   {
+   "path": "docker-compose.protected.yml",
+   "bytes": 494,
+   "sha256": "f4a15ff3441b3fe3",
+   "role": "root"
+  },
+  {
    "path": "docker-compose.yml",
    "bytes": 997,
    "sha256": "2febac6212b9c182",
@@ -431,8 +437,8 @@
   },
   {
    "path": "docs/datasets.md",
-   "bytes": 6597,
-   "sha256": "5565d5c805eaa81d",
+   "bytes": 7350,
+   "sha256": "3fb374ddf7de1174",
    "role": "docs"
   },
   {
@@ -472,6 +478,12 @@
    "role": "docs"
   },
   {
+   "path": "docs/release_0_2_benchmarks.md",
+   "bytes": 3452,
+   "sha256": "64c18454377e735e",
+   "role": "docs"
+  },
+  {
    "path": "docs/roadmap.md",
    "bytes": 1106,
    "sha256": "9636b6df21b8f34f",
@@ -485,26 +497,26 @@
   },
   {
    "path": "docs/screenshots/command_center.png",
-   "bytes": 85571,
-   "sha256": "664334222b44f1ce",
+   "bytes": 88640,
+   "sha256": "83de8507b1cb8a2a",
    "role": "docs"
   },
   {
    "path": "docs/screenshots/digital_twin.png",
-   "bytes": 167952,
-   "sha256": "a3f56e4667c8afd1",
+   "bytes": 81056,
+   "sha256": "a1e40de30b913134",
    "role": "docs"
   },
   {
    "path": "docs/screenshots/sales.png",
-   "bytes": 86994,
-   "sha256": "47ae9294a346fdd2",
+   "bytes": 80211,
+   "sha256": "209561e039c0133a",
    "role": "docs"
   },
   {
    "path": "docs/screenshots/scenario_lab.png",
-   "bytes": 132451,
-   "sha256": "627cf96eaa3521f0",
+   "bytes": 132452,
+   "sha256": "b06996c855161c49",
    "role": "docs"
   },
   {
@@ -564,7 +576,7 @@
   {
    "path": "pyproject.toml",
    "bytes": 787,
-   "sha256": "d596fbebf0aa658f",
+   "sha256": "8a3ddb34171b0fe4",
    "role": "root"
   },
   {
@@ -604,9 +616,15 @@
    "role": "generated report"
   },
   {
+   "path": "reports/real_data/bpi2019_procurement.json",
+   "bytes": 619,
+   "sha256": "0c07c215b67ab6fe",
+   "role": "generated report"
+  },
+  {
    "path": "reports/real_data/calibration.json",
-   "bytes": 788,
-   "sha256": "fdf23376a24a4c80",
+   "bytes": 8359,
+   "sha256": "408f5de60c1ba586",
    "role": "generated report"
   },
   {
@@ -659,8 +677,8 @@
   },
   {
    "path": "requirements.txt",
-   "bytes": 358,
-   "sha256": "ffd36f302fba88b0",
+   "bytes": 374,
+   "sha256": "dffd8a3ec1a78521",
    "role": "root"
   },
   {
@@ -712,15 +730,21 @@
    "role": "scripts"
   },
   {
+   "path": "scripts/benchmark_procurement.py",
+   "bytes": 2391,
+   "sha256": "30d86ba342d0d1cc",
+   "role": "scripts"
+  },
+  {
    "path": "scripts/build_manifest.py",
    "bytes": 1516,
-   "sha256": "5fc1e6fed38b7378",
+   "sha256": "967e741a4de284ac",
    "role": "scripts"
   },
   {
    "path": "scripts/check_calibration.py",
-   "bytes": 2422,
-   "sha256": "2e9d86f84c3596c6",
+   "bytes": 3862,
+   "sha256": "61e7d47bf46b545c",
    "role": "scripts"
   },
   {
@@ -780,7 +804,7 @@
   {
    "path": "src/omnitwin/__init__.py",
    "bytes": 116,
-   "sha256": "25c95ade473a95d1",
+   "sha256": "f3495cf59f27e3ce",
    "role": "library"
   },
   {
@@ -881,14 +905,14 @@
   },
   {
    "path": "src/omnitwin/data_engineering/enterprise_generator.py",
-   "bytes": 5556,
-   "sha256": "db5805d620e5f711",
+   "bytes": 5751,
+   "sha256": "58e26ac0b5bc404d",
    "role": "library"
   },
   {
    "path": "src/omnitwin/data_engineering/loader.py",
-   "bytes": 10826,
-   "sha256": "25ca21730dcc3ef1",
+   "bytes": 14705,
+   "sha256": "49f427298c888699",
    "role": "library"
   },
   {
@@ -929,8 +953,8 @@
   },
   {
    "path": "src/omnitwin/digital_twin/engine.py",
-   "bytes": 20568,
-   "sha256": "8ce33b16acfcefad",
+   "bytes": 21377,
+   "sha256": "af5e239374d5554f",
    "role": "library"
   },
   {
@@ -959,8 +983,8 @@
   },
   {
    "path": "src/omnitwin/forecasting/models.py",
-   "bytes": 11870,
-   "sha256": "a287c30fb985d94e",
+   "bytes": 13482,
+   "sha256": "b8539bc88594e422",
    "role": "library"
   },
   {
@@ -973,6 +997,12 @@
    "path": "src/omnitwin/governance/__init__.py",
    "bytes": 0,
    "sha256": "e3b0c44298fc1c14",
+   "role": "library"
+  },
+  {
+   "path": "src/omnitwin/governance/identity.py",
+   "bytes": 1753,
+   "sha256": "90b1c51e7ad2645f",
    "role": "library"
   },
   {
@@ -1141,6 +1171,12 @@
    "path": "tests/integration/test_platform_agents.py",
    "bytes": 3931,
    "sha256": "2fd4f85dd49fa9f2",
+   "role": "tests"
+  },
+  {
+   "path": "tests/integration/test_protected_identity.py",
+   "bytes": 1745,
+   "sha256": "f3907a431f3a36b3",
    "role": "tests"
   },
   {

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.0
+
+- Integrated the science-followup history, LangGraph, TreeSHAP and monitoring.
+- Added regional delivery calibration, forecast interval score selection, and a reproducible BPI 2019 procurement sample benchmark.
+- Added opt-in protected OIDC dashboard and bearer API deployment with separate workspaces.
+
 ## NexusTwin integration
 
 - Renamed the website, configuration and documentation. The existing Python import namespace remains compatible with previously serialized model artifacts.
