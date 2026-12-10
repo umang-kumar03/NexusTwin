@@ -58,7 +58,7 @@ The local repository already has the project history. Use the commands above aft
 `artifacts/` is git-ignored: CI regenerates DB and models. Do not commit Olist CSVs (licence: CC BY-NC-SA; size).
 
 ## CI/CD
-`.github/workflows/ci.yml`: installs dependencies, checks style, audits packages, initializes data, trains models, runs pytest and smoke-tests Compose. Hosted execution awaits private GitHub access.
+`.github/workflows/ci.yml`: installs dependencies, checks style, audits packages, initializes data, trains models, runs pytest and smoke-tests Compose. Hosted execution runs in the authorized NexusTwin repository. See FINAL_VERIFICATION_REPORT.md.
 
 ## Deployment requirements
 2 vCPU, ~1.5 GB RAM, no GPU; persistent volume for `artifacts/`; replace demo auth before public exposure. See DEPLOYMENT.md.

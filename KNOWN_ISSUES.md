@@ -1,7 +1,7 @@
 # Known issues and limitations
 
 ## Data & validity
-1. **All reported metrics come from the synthetic Olist-schema sample.** Real Olist could not be downloaded in the build sandbox (Kaggle blocked). Re-run `make train bench` on real data before quoting numbers.
+1. The original simulation benchmark uses the synthetic Olist-schema sample. Independent Olist and U.S. retail model evaluation is in `reports/real_data`. M5 and DataCo remain pending authorized data access.
 2. Enterprise costs, stock, supplier and capacity parameters are synthetic by necessity; profit and cash are therefore model estimates.
 3. Twin calibration: simulated delivery time ≈ 9.2 days vs 11.4 observed (no regional transit model).
 4. Elasticities are observational and can be confounded.

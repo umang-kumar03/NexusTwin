@@ -6,7 +6,7 @@ _Last updated: 2026-12-10 · version 0.1.0_
 0 research ✅ · 1 foundation/config/DB ✅ · 2 ingestion/validation/EDA ✅ (synthetic) · 3 BI & ML ✅ · 4 forecasting & evaluation ✅ · 5 dependency graph & process mining ✅ · 6 digital twin ✅ · 7 crisis & scenarios ✅ · 8 optimisation ✅ · 9 agents & assistant ✅ · 10 FastAPI ✅ · 11 Streamlit (16 pages) ✅ · 12 governance/monitoring/MLOps ✅ · 13 tests & benchmarks ✅ · 14 docs & packaging ✅ (Docker/CI written, not executed)
 
 ## Current phase
-The synthetic demonstration is integrated on local `main`. Private GitHub repository creation was denied by the connected integration. GitHub Actions and a real-data run remain pending.
+NexusTwin continues the v0.1.0 Git history in the authorized existing repository. Independent Olist and U.S. retail experiments, the enterprise dataset selector, the monthly data upload, and PostgreSQL verification are recorded in FINAL_VERIFICATION_REPORT.md.
 
 ## Architectural decisions (see ARCHITECTURE.md for rationale)
 1. One facade `OmniTwinPlatform` for API, UI and agents.

@@ -4,7 +4,7 @@ Legend: ✅ implemented + tested · 🟡 implemented, partial or untested · ❌
 
 | Engine / requirement | Status | Notes |
 |---|---|---|
-| 1 Data ingestion, cleaning, validation, lineage, DB | ✅ | real Olist untested (unavailable in sandbox); streaming ❌ |
+| 1 Data ingestion, cleaning, validation, lineage, DB | ✅ | Olist and synthetic verified; PostgreSQL ingestion verified; streaming ❌ |
 | 2 Sales: forecasting, regional, anomalies, seasonality, product | ✅ | |
 | 3 Finance: P&L, cost, cash-flow sim, RaR, ROI | ✅ | costs synthetic |
 | 4 Customers: segmentation, satisfaction, sentiment, CLV/churn proxies | ✅ | churn = proxy (no label); lexicon sentiment only |

@@ -1,5 +1,11 @@
 # Changelog
 
+## NexusTwin integration
+
+- Renamed the website, configuration and documentation. The existing Python import namespace remains compatible with previously serialized model artifacts.
+- Evaluated Olist and U.S. retail sales, added an About and research workspace, and verified PostgreSQL and dataset switching.
+- Added aggregate monthly uploads, paired scenario CSV exports, and guardrails on optional assistant narration.
+
 ## 0.1.0 — initial local release
 
 - Imported the digital twin, forecasting and scenario engines, offline agents, FastAPI service and 16-page Streamlit dashboard with synthetic sample data.

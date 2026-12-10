@@ -1,7 +1,7 @@
 {
  "project": "NexusTwin",
  "version": "0.1.0",
- "n_files": 203,
+ "n_files": 194,
  "files": [
   {
    "path": ".dockerignore",
@@ -65,8 +65,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "bytes": 945,
-   "sha256": "9f64e17ab3995359",
+   "bytes": 1367,
+   "sha256": "1f6fe229bf633e83",
    "role": "root"
   },
   {
@@ -77,8 +77,8 @@
   },
   {
    "path": "CODEX_HANDOFF.md",
-   "bytes": 4536,
-   "sha256": "345e03c8d1bef59d",
+   "bytes": 4585,
+   "sha256": "056651a9b359ff57",
    "role": "root"
   },
   {
@@ -94,15 +94,21 @@
    "role": "root"
   },
   {
+   "path": "FINAL_VERIFICATION_REPORT.md",
+   "bytes": 4347,
+   "sha256": "d33e43a33449ada4",
+   "role": "root"
+  },
+  {
    "path": "IMPLEMENTATION_STATUS.md",
-   "bytes": 2713,
-   "sha256": "5e65a72e7eb2311a",
+   "bytes": 2728,
+   "sha256": "0115c8e0723d4671",
    "role": "root"
   },
   {
    "path": "KNOWN_ISSUES.md",
-   "bytes": 1912,
-   "sha256": "266551b0fb17ff3e",
+   "bytes": 1910,
+   "sha256": "3de992fa957f031e",
    "role": "root"
   },
   {
@@ -119,8 +125,8 @@
   },
   {
    "path": "PROJECT_STATE.md",
-   "bytes": 2693,
-   "sha256": "b9dc7a6b0f7ef5d1",
+   "bytes": 2768,
+   "sha256": "ce80d4658a23e087",
    "role": "root"
   },
   {
@@ -295,66 +301,6 @@
    "path": "data/raw/olist/.gitkeep",
    "bytes": 0,
    "sha256": "e3b0c44298fc1c14",
-   "role": "data"
-  },
-  {
-   "path": "data/raw/olist/olist_customers_dataset.csv",
-   "bytes": 9033957,
-   "sha256": "983a422239e1712d",
-   "role": "data"
-  },
-  {
-   "path": "data/raw/olist/olist_geolocation_dataset.csv",
-   "bytes": 61273883,
-   "sha256": "b514f6fc991b9566",
-   "role": "data"
-  },
-  {
-   "path": "data/raw/olist/olist_order_items_dataset.csv",
-   "bytes": 15438671,
-   "sha256": "0bc4d068c4fe38cb",
-   "role": "data"
-  },
-  {
-   "path": "data/raw/olist/olist_order_payments_dataset.csv",
-   "bytes": 5777138,
-   "sha256": "4f713964f2815dbb",
-   "role": "data"
-  },
-  {
-   "path": "data/raw/olist/olist_order_reviews_dataset.csv",
-   "bytes": 14451670,
-   "sha256": "012b61c7593e34f5",
-   "role": "data"
-  },
-  {
-   "path": "data/raw/olist/olist_orders_dataset.csv",
-   "bytes": 17654914,
-   "sha256": "8df58ef3d2d7e994",
-   "role": "data"
-  },
-  {
-   "path": "data/raw/olist/olist_products_dataset.csv",
-   "bytes": 2379446,
-   "sha256": "3e6569628a17fbc7",
-   "role": "data"
-  },
-  {
-   "path": "data/raw/olist/olist_sellers_dataset.csv",
-   "bytes": 174703,
-   "sha256": "1f643d2b950373b8",
-   "role": "data"
-  },
-  {
-   "path": "data/raw/olist/product_category_name_translation.csv",
-   "bytes": 2613,
-   "sha256": "a81f0d1f27b27e72",
-   "role": "data"
-  },
-  {
-   "path": "data/raw/research/us_retail.csv",
-   "bytes": 5279,
-   "sha256": "6556f0683b78362c",
    "role": "data"
   },
   {
@@ -743,8 +689,8 @@
   },
   {
    "path": "scripts/build_manifest.py",
-   "bytes": 1331,
-   "sha256": "72c04ad9f85063e5",
+   "bytes": 1516,
+   "sha256": "5fc1e6fed38b7378",
    "role": "scripts"
   },
   {
@@ -779,8 +725,8 @@
   },
   {
    "path": "scripts/run_real_data_experiments.py",
-   "bytes": 3984,
-   "sha256": "8df45ee7b7b9d2c3",
+   "bytes": 4166,
+   "sha256": "68082fb84e532743",
    "role": "scripts"
   },
   {
@@ -989,8 +935,8 @@
   },
   {
    "path": "src/omnitwin/forecasting/research.py",
-   "bytes": 2962,
-   "sha256": "74cd05c9c8dd8c4b",
+   "bytes": 3144,
+   "sha256": "112de63b1edfb245",
    "role": "library"
   },
   {

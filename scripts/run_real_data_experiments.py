@@ -9,11 +9,12 @@ import urllib.request
 from pathlib import Path
 
 import _bootstrap  # noqa: F401
+import numpy as np
 import pandas as pd
 
 from omnitwin.common.config import PROJECT_ROOT
 from omnitwin.data_engineering.loader import load_enterprise_data
-from omnitwin.forecasting.research import evaluate_monthly, read_demand_csv
+from omnitwin.forecasting.research import evaluate_monthly, monthly_features, read_demand_csv
 from omnitwin.platform import OmniTwinPlatform
 
 RETAIL_URL = (
@@ -76,7 +77,8 @@ def run() -> None:
     artifact = Path(platform.artifacts.parent / "us_retail_model.pkl")
     artifact.write_bytes(pickle.dumps(model))
     restored = pickle.loads(artifact.read_bytes())
-    assert restored.get_params() == model.get_params()
+    restored_predictions = restored.predict(monthly_features(retail).loc[predictions.index]).clip(min=0)
+    np.testing.assert_array_equal(restored_predictions, predictions["hist_gradient_boosting"])
     metadata["us_retail"] = {
         "source": RETAIL_URL,
         "sha256": RETAIL_SHA256,

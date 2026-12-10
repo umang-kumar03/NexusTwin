@@ -34,10 +34,16 @@ def read_demand_csv(payload: bytes) -> pd.Series:
     return series
 
 
-def evaluate_monthly(series: pd.Series) -> tuple[pd.DataFrame, pd.DataFrame, HistGradientBoostingRegressor]:
-    """Train once, then predict the last 24 months using only history known each month."""
+def monthly_features(series: pd.Series) -> pd.DataFrame:
+    """Build one-step features using observed history only."""
     features = pd.DataFrame({f"lag_{lag}": series.shift(lag) for lag in LAGS})
     features["month"] = series.index.month
+    return features
+
+
+def evaluate_monthly(series: pd.Series) -> tuple[pd.DataFrame, pd.DataFrame, HistGradientBoostingRegressor]:
+    """Train once, then predict the last 24 months using only history known each month."""
+    features = monthly_features(series)
     holdout = len(series) - 24
     model = HistGradientBoostingRegressor(max_iter=100, max_leaf_nodes=12, min_samples_leaf=6, random_state=42)
     model.fit(features.iloc[max(LAGS) : holdout], series.iloc[max(LAGS) : holdout])

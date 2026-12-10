@@ -37,6 +37,10 @@ for p in sorted(ROOT.rglob("*")):
     rel = p.relative_to(ROOT)
     if p.is_dir() or any(part in SKIP or part.endswith(".egg-info") for part in rel.parts) or p.suffix == ".pyc":
         continue
+    if (rel.parts[:2] in {("data", "raw"), ("data", "processed")} and p.name != ".gitkeep") or (
+        p.name.startswith(".env.") and p.name != ".env.example"
+    ):
+        continue
     files.append(
         {
             "path": str(rel),

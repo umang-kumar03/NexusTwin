@@ -1,0 +1,33 @@
+# NexusTwin independent verification
+
+## Source and release history
+
+The NexusTwin integration descends from the verified `6b1cf7c` release commit and includes the previous NexusTwin GitHub commit as a merge ancestor. The existing `v0.1.0` tag identifies the original baseline. The owner approved publishing reviewed source and history to the public [NexusTwin repository](https://github.com/umang-kumar03/NexusTwin).
+
+## Data and models
+
+| Check | Method | Result |
+|---|---|---|
+| Olist data integrity | Compared all nine Git blob hashes against two independently hosted copies and verified download contents | Exact matches. 99,441 orders, 112,650 raw items, 112,072 cleaned facts, nine source tables. |
+| Olist quality | Checked columns, primary keys, foreign keys, null rates and timestamps | Required checks passed. 23 carrier timestamp anomalies generated a quality warning. |
+| Olist demand | Two chronological 28-day forecast windows, 448 category-day evaluations | LightGBM WAPE 38.13%, moving average 40.16%, seasonal naive 43.53%. Nominal 80% interval coverage was 48.88%. |
+| Olist delivery | Chronological LightGBM evaluation | AUC 0.646, Brier 0.0571 vs 0.0514 baseline. Candidate was not promoted. |
+| U.S. retail | Pinned Prophet example CSV, SHA-256 verification, final 24 monthly one-step tests | 293 observations. Gradient boosting WAPE 2.57%, annual seasonal naive 3.06%, previous month 6.58%. |
+| Crisis model | LightGBM evaluation on simulated histories | AUC 0.979. This is a simulation result and does not validate real crisis prediction. |
+| M5 and DataCo | Contacted official source routes | Egress proxy returned HTTP 403 for Kaggle, the organizer's Google Drive link, and Mendeley. Neither dataset was trained or integrated. |
+
+See [experiment output](reports/real_data/experiments.json), [source and terms](docs/datasets.md), and the [reproduction notebook](notebooks/experiments/real_data_evaluation.ipynb). Aggregate evidence is stored in Git. The serialized retail model reproduced every held-out prediction after reloading. Olist files and locally trained model binaries stay outside the public repository.
+
+## Application verification
+
+- CPython 3.13.5, **87 automated tests passed**, with zero failures and skips. Covered unit, simulation, integration, browser-independent Streamlit workflows, CSV validation, forecasting leakage protection and mocked provider request handling. Ruff lint and formatting passed. Existing warnings cover the Starlette HTTPX adapter and undefined metrics in a no-shipment simulation.
+- Headless Chromium visited all 16 pages, captured screenshots, checked About, uploaded an invalid and valid CSV, executed the monthly forecast, switched to Olist and checked the light mobile view. The suite additionally exercises scenario runs and saving, refusal of prompt injection, crisis prediction, and the command center. This does not cover every possible widget combination.
+- PostgreSQL 16.16 ingested 14 tables. Direct PostgreSQL SQL confirmed 99,441 orders and 112,072 cleaned order items. FastAPI `/health` and `/kpis` returned HTTP 200 with Olist provenance while configured for PostgreSQL. The application continues to restrict interactive arbitrary SQL to SQLite.
+- Provider transport and safe offline fallback were exercised with mocked OpenAI responses. The workspace had no live provider key and the proxy rejected both provider endpoints. Live OpenAI and Anthropic inference were not verified.
+- Demo roles remain local demonstration controls. Uploads accept only bounded monthly aggregates and do not replace the shared enterprise or governance stores. Model binaries are loaded only from local trusted training artifacts.
+
+## Hosted CI and deployment
+
+The integration-branch [GitHub Actions run](https://github.com/umang-kumar03/NexusTwin/actions/runs/48571444608) passed the test, dependency-audit, and Docker smoke jobs. See [main-branch CI](https://github.com/umang-kumar03/NexusTwin/actions?query=branch%3Amain) for the published revision and JUnit artifacts.
+
+The app ran in the cloud workspace. Streamlit Community Cloud was unavailable from this environment because the egress proxy returned HTTP 403 for `share.streamlit.io`. There is no verified hosted application URL. [Deployment instructions](DEPLOYMENT.md) describe local, Docker, and private hosted operation.
