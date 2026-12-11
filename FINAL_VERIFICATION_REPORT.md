@@ -48,4 +48,10 @@ The [fresh Olist benchmark](docs/fresh_calibration.md) shows results for the reg
 
 ## Public portfolio
 
-The separate [Community Cloud configuration](DEPLOYMENT.md#public-portfolio-on-streamlit-community-cloud) runs `dashboard/portfolio_app.py` as a login-free Streamlit application. It reuses 13 existing views while avoiding enterprise paths, persistent session data, administrative operations and agent routes. The protected enterprise entrypoint keeps its full route set and identity requirements. The portfolio was verified locally in Chromium and automated tests. Public HTTPS verification awaits a repository-authorized Community Cloud deployment session.
+The separate [Community Cloud configuration](DEPLOYMENT.md#public-portfolio-on-streamlit-community-cloud) runs `dashboard/portfolio_app.py` as a login-free Streamlit application. It reuses 13 existing views while avoiding enterprise paths, persistent session data, administrative operations and agent routes. The protected enterprise entrypoint keeps its full route set and identity requirements. The portfolio was verified locally in Chromium and automated tests.
+
+### Community Cloud verification · 2026-12-11
+
+The project owner reported the [public Streamlit deployment](https://nexustwin-qbsudb3xgcnoqrp4wahvm5.streamlit.app). During independent QA, the managed cloud egress proxy returned HTTP 403 to the HTTPS CONNECT request before the request reached Streamlit. The deployment URL is outside the environment's configured network allowlist. No Streamlit application response was observed, so the result does not establish the site's availability or indicate an application error.
+
+Hosted page rendering, KPI and chart completeness, widget interactions, uploads, simulations, desktop and mobile layout, and session isolation remain unverified. The prior local Chromium run covered all 13 pages, mobile access, CSV validation, forecasts, scenario comparison, TreeSHAP, and separate browser sessions. The [portfolio implementation CI](https://github.com/umang-kumar03/NexusTwin/actions/runs/48727260533) passed tests, dependency audit, and Docker checks at `bd3cb69`.

@@ -2,6 +2,8 @@
 
 **Enterprise digital twin · predictive intelligence · decision optimisation · governed AI agents**
 
+[![Launch Live Demo](https://img.shields.io/badge/Launch%20Live%20Demo-Streamlit-FF4B4B?logo=streamlit&logoColor=white)](https://nexustwin-qbsudb3xgcnoqrp4wahvm5.streamlit.app)
+
 NexusTwin simulates an e-commerce enterprise (sales, inventory, suppliers, warehouse, delivery, customers, marketing, finance), predicts problems before they happen, tests decisions in a sandbox, recommends constrained optimal strategies and lets specialised AI agents debate them, while a human approves.
 
 > **Data honesty.** The repository runs out of the box on a **synthetic dataset that follows the Olist schema**. It is not real data. With the licensed Olist snapshot in `data/raw/olist/`, choose Brazilian Olist in the dashboard sidebar. The API and CLI support explicit dataset configuration. Costs, inventory, suppliers and capacities are always **synthetic assumptions** (Olist does not publish them), and every scenario result is **simulated**. Each number in the UI carries its provenance.
@@ -13,6 +15,8 @@ NexusTwin adds regional Olist delivery calibration, width-aware forecast interva
 See the [release benchmark](docs/release_0_2_benchmarks.md), [verification report](FINAL_VERIFICATION_REPORT.md), and [protected deployment guide](DEPLOYMENT.md).
 
 ## Public portfolio
+
+Open the [public Streamlit portfolio](https://nexustwin-qbsudb3xgcnoqrp4wahvm5.streamlit.app).
 
 The separate `dashboard/portfolio_app.py` entrypoint presents 13 existing pages using synthetic data and no sign-in. Uploads and saved comparisons stay in the current session. Run `streamlit run dashboard/portfolio_app.py` locally or use the [Community Cloud configuration](DEPLOYMENT.md#public-portfolio-on-streamlit-community-cloud). The protected enterprise entrypoint retains all 16 pages.
 
