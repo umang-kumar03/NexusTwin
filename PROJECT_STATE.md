@@ -40,3 +40,7 @@ Current gaps include regional delivery calibration, interval coverage under shif
 3. Implement dual-sourcing lever in `digital_twin/engine.py` (+ ScenarioConfig field, optimiser search space, invariant tests).
 4. Regional transit-time model; re-check benchmark §7.
 5. OIDC auth for API/dashboard.
+
+## Public portfolio
+
+The independent anonymous Streamlit entrypoint reuses 13 existing views and uses a synthetic, file-free session platform. The 16-page enterprise application retains its own authentication and persistence. Public hosting awaits Community Cloud authorization.

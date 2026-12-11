@@ -1,6 +1,16 @@
 import plotly.graph_objects as go
 import streamlit as st
-from components.core import SERIES, SEVERITY_COLOR, SEVERITY_ICON, STATUS, get_platform, page_header, show, style
+from components.core import (
+    SERIES,
+    SEVERITY_COLOR,
+    SEVERITY_ICON,
+    STATUS,
+    get_platform,
+    is_portfolio,
+    page_header,
+    show,
+    style,
+)
 
 from omnitwin.digital_twin.scenario import ScenarioConfig
 
@@ -23,8 +33,8 @@ c = st.columns(4)
 ctx = c[0].selectbox(
     "Context", ["Business as usual", "Peak season (+80% demand)", "Supplier under stress", "Economic downturn (-25%)"]
 )
-runs = c[1].slider("Runs", 10, 150, 40, 10)
-horizon = c[2].slider("Horizon (days)", 30, 120, 60, 10)
+runs = c[1].slider("Runs", 10, 40 if is_portfolio() else 150, 40, 10)
+horizon = c[2].slider("Horizon (days)", 30, 90 if is_portfolio() else 120, 60, 10)
 sc = {
     "Business as usual": ScenarioConfig(horizon_days=horizon),
     "Peak season (+80% demand)": ScenarioConfig(horizon_days=horizon, demand_growth=0.8),

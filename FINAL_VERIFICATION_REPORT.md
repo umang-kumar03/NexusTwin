@@ -45,3 +45,7 @@ The published [main CI history](https://github.com/umang-kumar03/NexusTwin/actio
 The Docker host overlay confines FastAPI to its Compose network, fixes the service role at viewer, and preserves artifacts on an external volume. The dashboard is loopback-bound behind the supplied HTTPS proxy template. The automated host check verifies API isolation and authorization, app health, and volume persistence through API container replacement. The external URL and real identity-provider callback remain pending authorization for a reachable host and OIDC client. No external service was provisioned.
 
 The [fresh Olist benchmark](docs/fresh_calibration.md) shows results for the regional cohort calibration and integer-aligned forecast bounds. The older v0.2.0 evaluation is preserved at its original report path and tag. Chromium exercised all 16 pages in each dataset mode and OIDC authorization-code login against a local test provider.
+
+## Public portfolio
+
+The separate [Community Cloud configuration](DEPLOYMENT.md#public-portfolio-on-streamlit-community-cloud) runs `dashboard/portfolio_app.py` as a login-free Streamlit application. It reuses 13 existing views while avoiding enterprise paths, persistent session data, administrative operations and agent routes. The protected enterprise entrypoint keeps its full route set and identity requirements. The portfolio was verified locally in Chromium and automated tests. Public HTTPS verification awaits a repository-authorized Community Cloud deployment session.

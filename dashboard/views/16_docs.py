@@ -3,21 +3,22 @@ import json
 import pandas as pd
 import plotly.express as px
 import streamlit as st
-from components.core import ROOT, get_platform, page_header, show
+from components.core import ROOT, get_platform, is_portfolio, page_header, show
 
 from omnitwin.forecasting.research import evaluate_monthly, read_demand_csv
 
 p = get_platform()
+portfolio = is_portfolio()
 page_header("Research & Documentation", "Architecture, methodology, research, datasets, evaluation and limitations.")
 about, datasets, library = st.tabs(["About NexusTwin", "Datasets & uploads", "Research library"])
 report = ROOT / "reports" / "real_data"
 evidence_file = report / "experiments.json"
-evidence = json.loads(evidence_file.read_text()) if evidence_file.exists() else {}
+evidence = json.loads(evidence_file.read_text()) if not portfolio and evidence_file.exists() else {}
 
 
 def read_report(name):
     path = report / name
-    return json.loads(path.read_text()) if path.exists() else {}
+    return json.loads(path.read_text()) if not portfolio and path.exists() else {}
 
 
 calibration = read_report("calibration.json")
@@ -39,7 +40,10 @@ with about:
         "runs deterministic audited tools with human approval before sandbox execution. TreeSHAP explains demand forecasts."
     )
     cards = st.columns(3)
-    cards[0].metric("Real datasets evaluated", len(evidence) + bool(eurostat) + bool(procurement))
+    if portfolio:
+        cards[0].metric("Enterprise source", "Synthetic")
+    else:
+        cards[0].metric("Real datasets evaluated", len(evidence) + bool(eurostat) + bool(procurement))
     cards[1].metric("Active orders", f"{len(p.data.orders):,}")
     cards[2].metric("Department views", 6)
     st.caption(f"Active data provenance: {p.data.provenance.value}")
@@ -103,7 +107,13 @@ with about:
     st.caption("Open the Research library for references, methodology, limitations and reproduction details.")
 
 with datasets:
-    st.write("Choose synthetic or Olist enterprise data from the sidebar. Demand-series research runs separately.")
+    if portfolio:
+        st.write(
+            "This upload is separate from the synthetic enterprise and stays in this session. "
+            "Use a synthetic aggregate CSV. Leave out any personal or confidential information."
+        )
+    else:
+        st.write("Choose synthetic or Olist enterprise data from the sidebar. Demand-series research runs separately.")
     sources = ["Upload monthly demand CSV"]
     if evidence:
         sources.insert(0, "U.S. retail sales benchmark")
@@ -124,6 +134,8 @@ with datasets:
         if uploaded:
             try:
                 series = read_demand_csv(uploaded.getvalue())
+                if portfolio and not series.between(0, 1_000_000_000_000).all():
+                    raise ValueError("Portfolio demand values must not exceed 1 trillion units.")
             except (ValueError, pd.errors.ParserError) as exc:
                 st.error(str(exc))
             else:

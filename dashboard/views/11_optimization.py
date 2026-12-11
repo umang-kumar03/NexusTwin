@@ -1,12 +1,13 @@
 import plotly.graph_objects as go
 import streamlit as st
-from components.core import SERIES, STATUS, get_platform, page_header, show, style
+from components.core import SERIES, STATUS, get_platform, is_portfolio, page_header, show, style
 
 from omnitwin.digital_twin.scenario import ScenarioConfig
 from omnitwin.governance.rbac import AccessDenied
 from omnitwin.optimization.optimizer import Constraints
 
 p = get_platform()
+portfolio = is_portfolio()
 page_header(
     "AI Decision Optimization",
     "Simulation-based multi-objective optimisation with user constraints.",
@@ -29,7 +30,7 @@ with st.form("opt"):
     ctx = c[0].selectbox(
         "Planning context", ["Business as usual", "Peak season (+80% demand)", "Supplier under stress"]
     )
-    depth = c[1].selectbox("Search depth", ["Quick (≈20 s)", "Standard (≈60 s)"])
+    depth = c[1].selectbox("Search depth", ["Quick (≈20 s)"] if portfolio else ["Quick (≈20 s)", "Standard (≈60 s)"])
     cap = c[2].slider("Max extra delivery capacity", 0.0, 0.5, 0.25, 0.25)
     go_ = st.form_submit_button("🎯 Optimise", type="primary")
 
@@ -131,7 +132,7 @@ st.caption(
     f"Pareto-efficient feasible strategies: {len(res.pareto)}. Screened candidates: "
     f"{int((res.candidates.stage == 'screen').sum())}."
 )
-if res.best is not None and st.button("📨 Submit recommended strategy for approval"):
+if not portfolio and res.best is not None and st.button("📨 Submit recommended strategy for approval"):
     try:
         did = p.gov.propose(
             "Optimised strategy",

@@ -12,6 +12,10 @@ NexusTwin adds regional Olist delivery calibration, width-aware forecast interva
 
 See the [release benchmark](docs/release_0_2_benchmarks.md), [verification report](FINAL_VERIFICATION_REPORT.md), and [protected deployment guide](DEPLOYMENT.md).
 
+## Public portfolio
+
+The separate `dashboard/portfolio_app.py` entrypoint presents 13 existing pages using synthetic data and no sign-in. Uploads and saved comparisons stay in the current session. Run `streamlit run dashboard/portfolio_app.py` locally or use the [Community Cloud configuration](DEPLOYMENT.md#public-portfolio-on-streamlit-community-cloud). The protected enterprise entrypoint retains all 16 pages.
+
 ## Quick start (laptop, no GPU, no API key)
 ```bash
 python3.13 -m venv .venv && source .venv/bin/activate

@@ -97,3 +97,13 @@ Run [the host verifier](deployment/verify_host.sh) with `NEXUSTWIN_DEPLOY_ENV` p
 ### Hosting authorization
 
 The connected GitHub repository has no configured deployment environment or deployment records. GitHub Pages cannot run the application. This cloud instance has no configured outbound deployment identity. Streamlit Community Cloud, Spaces, Render, Railway, and Fly.io returned proxy denials. The minimum owner action is to grant deployment access to one existing reachable Docker host and authorize the OIDC client for its HTTPS callback. Make the resulting credentials available through a protected secret channel. No hosting resource was provisioned.
+
+## Public portfolio on Streamlit Community Cloud
+
+Deploy the repository's `main` branch with **`dashboard/portfolio_app.py`** as the entrypoint and **Python 3.13** as the runtime. The root `requirements.txt` provides the pinned dependencies. Leave the app's visibility public and its secrets empty. This configuration runs only Streamlit, and the separate protected dashboard still starts from `dashboard/app.py`.
+
+The public entrypoint shows 13 existing pages. It has no War Room, Ask, or Audit route. It disables decision submission, registry management, and enterprise SQL. Simulations use a generated 8,000-order synthetic dataset. Scenario comparisons stay in memory for the current Streamlit session, and CSV forecasting is separate from the enterprise dataset. Upload only synthetic aggregates without confidential information. Sessions limit saved comparisons and do not use enterprise databases, model artifacts, or OIDC settings.
+
+After deployment, open the actual HTTPS origin in Chromium without an authenticated session. Verify the synthetic label, all 13 pages, the scenario and TreeSHAP controls, and the absence of login, API, and administrative routes. Test one valid and one invalid synthetic CSV and confirm a second browser context has neither upload nor simulation history. These are the same checks performed locally before publication.
+
+**Hosting authorization.** Authorize the Streamlit Community Cloud GitHub integration for `umang-kumar03/NexusTwin` and make an authenticated Community Cloud deployment session available. The scope is one free public Streamlit app for the portfolio entrypoint. No Docker host, OIDC registration, or cloud credentials are required for this public configuration. The protected enterprise application keeps its separate deployment configuration and identity requirements.

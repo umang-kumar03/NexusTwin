@@ -17,6 +17,7 @@ import streamlit as st
 from omnitwin.data_engineering.loader import load_enterprise_data
 from omnitwin.digital_twin.scenario import ScenarioConfig
 from omnitwin.platform import OmniTwinPlatform
+from omnitwin.portfolio import PortfolioPlatform
 
 # Validated categorical order (dataviz reference palette, dark-surface steps) - fixed, never cycled.
 SERIES = ["#338ced", "#e76624", "#00a888", "#d28e05", "#e24d8b", "#0aac23", "#9887ef", "#eb6263"]
@@ -68,7 +69,20 @@ def _enterprise_platform(source: str, workspace: str) -> OmniTwinPlatform:
     return p
 
 
+@st.cache_resource(show_spinner=False)
+def _portfolio_data():
+    return load_enterprise_data(source="synthetic", n_orders=8000, seed=42)
+
+
+def is_portfolio() -> bool:
+    return st.session_state.get("_nexustwin_portfolio", False)
+
+
 def get_platform() -> OmniTwinPlatform:
+    if is_portfolio():
+        if "_portfolio_platform" not in st.session_state:
+            st.session_state["_portfolio_platform"] = PortfolioPlatform(_portfolio_data())
+        return st.session_state["_portfolio_platform"]
     return _enterprise_platform(
         st.session_state.get("enterprise_source", "synthetic"), st.session_state.get("identity_workspace", "")
     )

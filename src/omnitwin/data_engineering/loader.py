@@ -64,17 +64,17 @@ def load_raw_tables(
     raw_dir: Path | None = None, seed: int | None = None, n_orders: int | None = None, source: str | None = None
 ) -> tuple[dict[str, pd.DataFrame], Provenance]:
     cfg = get_config()
-    raw_dir = raw_dir or resolve_path(cfg["paths"]["raw_olist_dir"])
     source = source or cfg.get("dataset", {}).get("source", "auto")
     if source not in {"auto", "olist", "synthetic"}:
         raise ValueError(f"Unknown enterprise dataset: {source}")
-    available = real_olist_available(raw_dir)
-    if source == "olist" and not available:
-        raise ValueError("Olist selection requires all nine source CSVs.")
-    if source != "synthetic" and available:
-        tables = {k: pd.read_csv(raw_dir / f) for k, f in OLIST_FILES.items()}
-        log_event(log, "loaded real Olist CSVs", source=str(raw_dir))
-        return tables, Provenance.REAL
+    if source != "synthetic":
+        raw_dir = raw_dir or resolve_path(cfg["paths"]["raw_olist_dir"])
+        if real_olist_available(raw_dir):
+            tables = {k: pd.read_csv(raw_dir / f) for k, f in OLIST_FILES.items()}
+            log_event(log, "loaded real Olist CSVs", source=str(raw_dir))
+            return tables, Provenance.REAL
+        if source == "olist":
+            raise ValueError("Olist selection requires all nine source CSVs.")
     spec = SampleSpec(
         n_orders=n_orders or int(cfg["sample_data"]["n_orders"]),
         start_date=cfg["sample_data"]["start_date"],

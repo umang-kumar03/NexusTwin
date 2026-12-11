@@ -1,7 +1,7 @@
 {
  "project": "NexusTwin",
  "version": "0.2.0",
- "n_files": 214,
+ "n_files": 218,
  "files": [
   {
    "path": ".dockerignore",
@@ -83,8 +83,8 @@
   },
   {
    "path": "DEPLOYMENT.md",
-   "bytes": 10151,
-   "sha256": "f8937c70140cb68c",
+   "bytes": 11981,
+   "sha256": "d12d233769ca40b1",
    "role": "root"
   },
   {
@@ -95,14 +95,14 @@
   },
   {
    "path": "FINAL_VERIFICATION_REPORT.md",
-   "bytes": 6411,
-   "sha256": "e273241700e721d8",
+   "bytes": 6991,
+   "sha256": "fd9e14d2f6d8ab12",
    "role": "root"
   },
   {
    "path": "IMPLEMENTATION_STATUS.md",
-   "bytes": 2936,
-   "sha256": "5298d0e0b1efd638",
+   "bytes": 2977,
+   "sha256": "ee46c61c76db87d7",
    "role": "root"
   },
   {
@@ -125,20 +125,20 @@
   },
   {
    "path": "PROJECT_STATE.md",
-   "bytes": 2814,
-   "sha256": "caec37135ca15156",
+   "bytes": 3094,
+   "sha256": "1cef6cd030884d6d",
    "role": "root"
   },
   {
    "path": "README.md",
-   "bytes": 5752,
-   "sha256": "f9cf9e4d497e86b1",
+   "bytes": 6168,
+   "sha256": "fe498cab836010d9",
    "role": "root"
   },
   {
    "path": "TEST_RESULTS.md",
-   "bytes": 5778,
-   "sha256": "3ecd3a066762c5ba",
+   "bytes": 6817,
+   "sha256": "f0f1c08ab520570d",
    "role": "root"
   },
   {
@@ -167,8 +167,8 @@
   },
   {
    "path": "dashboard/app.py",
-   "bytes": 4959,
-   "sha256": "e5afb0d8bcf5aeed",
+   "bytes": 3185,
+   "sha256": "f0d376c93c4a3cfc",
    "role": "ui"
   },
   {
@@ -185,8 +185,20 @@
   },
   {
    "path": "dashboard/components/core.py",
-   "bytes": 5678,
-   "sha256": "130d613d15309468",
+   "bytes": 6187,
+   "sha256": "cf9377995f90b3a9",
+   "role": "ui"
+  },
+  {
+   "path": "dashboard/components/navigation.py",
+   "bytes": 2298,
+   "sha256": "06962d446cb7583b",
+   "role": "ui"
+  },
+  {
+   "path": "dashboard/portfolio_app.py",
+   "bytes": 727,
+   "sha256": "46685128b4b01ddc",
    "role": "ui"
   },
   {
@@ -245,20 +257,20 @@
   },
   {
    "path": "dashboard/views/09_scenario_lab.py",
-   "bytes": 7831,
-   "sha256": "7ad6763eb2bcde1b",
+   "bytes": 8661,
+   "sha256": "34c119419e14bc1a",
    "role": "ui"
   },
   {
    "path": "dashboard/views/10_crisis_center.py",
-   "bytes": 4452,
-   "sha256": "60c41cb8539aa3ec",
+   "bytes": 4559,
+   "sha256": "654e857c4f586580",
    "role": "ui"
   },
   {
    "path": "dashboard/views/11_optimization.py",
-   "bytes": 5817,
-   "sha256": "b72beaff46b3fbc7",
+   "bytes": 5914,
+   "sha256": "2b1b9f60e6becbdb",
    "role": "ui"
   },
   {
@@ -275,8 +287,8 @@
   },
   {
    "path": "dashboard/views/14_mlops.py",
-   "bytes": 4311,
-   "sha256": "63c9db0b769afa4f",
+   "bytes": 4505,
+   "sha256": "b31b537444844e9f",
    "role": "ui"
   },
   {
@@ -287,8 +299,8 @@
   },
   {
    "path": "dashboard/views/16_docs.py",
-   "bytes": 8618,
-   "sha256": "39d767b933a16704",
+   "bytes": 9217,
+   "sha256": "fff73f3de4508be3",
    "role": "ui"
   },
   {
@@ -965,8 +977,8 @@
   },
   {
    "path": "src/omnitwin/data_engineering/loader.py",
-   "bytes": 15854,
-   "sha256": "053411eef4680ec1",
+   "bytes": 15842,
+   "sha256": "d6e17a322ae473fa",
    "role": "library"
   },
   {
@@ -1156,6 +1168,12 @@
    "role": "library"
   },
   {
+   "path": "src/omnitwin/portfolio.py",
+   "bytes": 2023,
+   "sha256": "d5f38a31cab7bff6",
+   "role": "library"
+  },
+  {
    "path": "src/omnitwin/process_mining/__init__.py",
    "bytes": 0,
    "sha256": "e3b0c44298fc1c14",
@@ -1207,6 +1225,12 @@
    "path": "tests/end_to_end/test_dashboard.py",
    "bytes": 2137,
    "sha256": "b2a63d1f03952982",
+   "role": "tests"
+  },
+  {
+   "path": "tests/end_to_end/test_portfolio.py",
+   "bytes": 3205,
+   "sha256": "4ba76a52e2b9f8b0",
    "role": "tests"
   },
   {

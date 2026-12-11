@@ -58,3 +58,10 @@ Hosted GitHub Actions, PostgreSQL, Streamlit Community Cloud, real Olist data an
 - Chromium reopened all 16 pages in each dataset mode and captured 32 screenshots. A separate Chromium flow used a local OIDC provider to check login, viewer restrictions, admin audit access, session separation, and logout.
 - The hosted Docker job exercises the protected host overlay and verifies that API port publication is absent, guarded API calls behave correctly, and storage survives API container recreation.
 - See [chronological calibration evidence](docs/fresh_calibration.md) for the two periods outside the v0.2.0 benchmark.
+
+## Public portfolio entrypoint
+
+- The full local suite passed 96 tests. Four portfolio security regressions verify that synthetic loading skips enterprise paths, public analytical sessions have no governance store or SQL capability, the route allowlist excludes War Room, Ask and Audit, and saved scenario comparisons stay in the current session.
+- Chromium rendered all 13 portfolio views. A separate desktop and mobile browser context verified that upload data and saved comparisons do not cross sessions. Chromium also ran a paired scenario, verified upload validation and opened TreeSHAP without model-management controls.
+- This was a local browser and test-suite verification. Community Cloud was not authenticated or deployed.
+- Additional Chromium checks exercised marketing simulation, finance scenario comparison, crisis prediction and read-only optimization. Direct URLs for nonpublic pages exposed only the portfolio shell, and the API URL returned Streamlit HTML. The configured enterprise entrypoint still required sign-in.

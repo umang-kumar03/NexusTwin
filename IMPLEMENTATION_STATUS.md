@@ -22,7 +22,7 @@ Legend: ✅ implemented + tested · 🟡 implemented, partial or untested · ❌
 | 16 Governance & safety | ✅ | protected OIDC dashboard and bearer API, plus loopback demo |
 | 17 Continuous learning / self-healing | 🟡 | drift, validated promotion, rollback ✅; automatic retraining triggers ❌ |
 | FastAPI | ✅ | 16 endpoints |
-| Streamlit (16 pages) | ✅ | dark theme default, light via settings |
+| Streamlit (16 pages) | ✅ | Protected enterprise and separate 13-page synthetic public portfolio entrypoint |
 | Tests | ✅ | Independent results in TEST_RESULTS.md |
 | Benchmarks + ablations | ✅ | simulated |
 | Docker / compose / CI | 🟡 | Published baseline passed hosted CI, including Docker. See TEST_RESULTS.md for follow-up checks. |

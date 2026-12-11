@@ -1,20 +1,24 @@
 import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
-from components.core import SERIES, STATUS, get_platform, page_header, show, style
+from components.core import SERIES, STATUS, get_platform, is_portfolio, page_header, show, style
 
 from omnitwin.governance.rbac import Permission, has_permission
 from omnitwin.monitoring.drift import drift_report, pipeline_health, window_split
 
 p = get_platform()
+portfolio = is_portfolio()
 page_header(
     "Model Performance & MLOps",
-    "Registry, evaluation, drift, data quality and controlled retraining.",
-    ["registry: local JSON (MLflow optional)", "promotion: only validated + better models"],
+    "Synthetic model evaluation and data quality."
+    if portfolio
+    else "Registry, evaluation, drift, data quality and controlled retraining.",
+    [] if portfolio else ["registry: local JSON (MLflow optional)", "promotion: only validated + better models"],
 )
-reg = pd.DataFrame(p.registry.summary())
-st.markdown("#### Model versions")
-st.dataframe(reg, width="stretch")
+if not portfolio:
+    reg = pd.DataFrame(p.registry.summary())
+    st.markdown("#### Model versions")
+    st.dataframe(reg, width="stretch")
 st.markdown("#### Forecasting performance (chronological backtest)")
 bt = p.backtest_table()
 fig = go.Figure(
@@ -73,6 +77,9 @@ c[1].metric(
 c[2].metric("Missing days", f"{ph['missing_days']:.0f}")
 st.dataframe(p.data.quality.to_frame(), width="stretch", height=240)
 st.dataframe(pd.DataFrame([entry.__dict__ for entry in p.data.lineage]), width="stretch")
+
+if portfolio:
+    st.stop()
 
 st.markdown("#### Retraining & rollback")
 role = st.session_state.get("role", "viewer")

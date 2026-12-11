@@ -3,11 +3,12 @@ import json
 import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
-from components.core import SERIES, STATUS, get_platform, kpi_card, money, page_header, pct, show, style
+from components.core import SERIES, STATUS, get_platform, is_portfolio, kpi_card, money, page_header, pct, show, style
 
 from omnitwin.digital_twin.scenario import Outage, ScenarioConfig
 
 p = get_platform()
+portfolio = is_portfolio()
 page_header(
     "Scenario Simulation Laboratory",
     "Configure levers and shocks, run the SimPy twin, compare to baseline.",
@@ -18,7 +19,7 @@ sups = [s.supplier for s in p.data.enterprise.suppliers]
 with st.form("scenario"):
     st.markdown("**Commercial levers**")
     c = st.columns(4)
-    name = c[0].text_input("Scenario name", "my scenario")
+    name = c[0].text_input("Scenario name", "my scenario", max_chars=80 if portfolio else None)
     disc = c[1].slider("Discount", 0.0, 0.7, 0.0, 0.05, format="%.2f")
     mkt = c[2].slider("Marketing budget (x base)", 0.0, 3.0, 1.0, 0.1)
     growth = c[3].slider("Demand growth", -0.5, 3.0, 0.0, 0.1, help="2.0 = +200%")
@@ -42,8 +43,8 @@ with st.form("scenario"):
     out_len = c[2].number_input("Outage duration (days)", 1, 120, 14)
     st.markdown("**Simulation**")
     c = st.columns(3)
-    horizon = c[0].slider("Duration (days)", 14, 180, 60, 7)
-    runs = c[1].slider("Monte Carlo runs", 5, 150, 30, 5)
+    horizon = c[0].slider("Duration (days)", 14, 90 if portfolio else 180, 60, 7)
+    runs = c[1].slider("Monte Carlo runs", 5, 30 if portfolio else 150, 30, 5)
     seed = c[2].number_input("Random seed", 0, 10_000, 42)
     submitted = st.form_submit_button("▶ Run simulation", type="primary")
 
@@ -75,13 +76,14 @@ if submitted:
         st.stop()
     with st.spinner(f"Running {runs} replications x 2 scenarios..."):
         st.session_state["lab"] = p.compare_to_baseline(sc, runs, seed=int(seed))
-    p.gov.log(
-        st.session_state.get("user", "demo"),
-        st.session_state.get("role", "analyst"),
-        "simulation.run",
-        sc.name,
-        sc.model_dump(),
-    )
+    if not portfolio:
+        p.gov.log(
+            st.session_state.get("user", "demo"),
+            st.session_state.get("role", "analyst"),
+            "simulation.run",
+            sc.name,
+            sc.model_dump(),
+        )
 
 r = st.session_state.get("lab")
 if r is None:
@@ -173,6 +175,17 @@ st.download_button(
     file_name="nexustwin-simulated-comparison.csv",
     mime="text/csv",
 )
+
+if portfolio:
+    if st.button("Save comparison for this session"):
+        recent = st.session_state.get("portfolio_scenarios", [])
+        summary = {key: round(float(cmp_.loc[key, "scenario_mean"]), 2) for key in ("revenue", "profit", "fill_rate")}
+        st.session_state["portfolio_scenarios"] = [*recent, {"Scenario": sc_mc.scenario.name, **summary}][-10:]
+        st.success("Comparison saved for this session.")
+    if st.session_state.get("portfolio_scenarios"):
+        st.markdown("#### Comparisons saved in this session")
+        st.dataframe(pd.DataFrame(st.session_state["portfolio_scenarios"]), hide_index=True, width="stretch")
+    st.stop()
 
 if st.button("💾 Save scenario"):
     sid = p.gov.save_scenario(
