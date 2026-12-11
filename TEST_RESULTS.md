@@ -52,3 +52,9 @@ Hosted GitHub Actions, PostgreSQL, Streamlit Community Cloud, real Olist data an
 - Headless Chromium opened all 16 dashboard pages in both synthetic and Olist modes and produced 32 screenshots.
 - Reproduction entry points and exact generated outputs are documented in [the release benchmark](docs/release_0_2_benchmarks.md). Hosted CI is recorded in the [main branch runs](https://github.com/umang-kumar03/NexusTwin/actions?query=branch%3Amain).
 - A local OIDC provider verified authorization-code login in Chromium, viewer route restriction, admin access, logout and isolation between two browser contexts. External identity-provider registration remains pending.
+
+## Protected-host follow-up
+
+- Chromium reopened all 16 pages in each dataset mode and captured 32 screenshots. A separate Chromium flow used a local OIDC provider to check login, viewer restrictions, admin audit access, session separation, and logout.
+- The hosted Docker job exercises the protected host overlay and verifies that API port publication is absent, guarded API calls behave correctly, and storage survives API container recreation.
+- See [chronological calibration evidence](docs/fresh_calibration.md) for the two periods outside the v0.2.0 benchmark.

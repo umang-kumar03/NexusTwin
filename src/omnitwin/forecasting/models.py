@@ -178,6 +178,9 @@ class LightGBMGlobal:
             padding = self.interval_scaled_adjustment * scale
             out["lo"] = (out.lo_raw - padding).clip(lower=0)
             out["hi"] = out.hi_raw + padding
+        if getattr(self, "interval_centers", None):
+            center = out.category.map(self.interval_centers).fillna(0)
+            out["lo"], out["hi"] = _asymmetric_bounds(out, center, exponent, self.interval_scaled_adjustment)
         return out.reset_index(drop=True)
 
     def explain(self, daily: pd.DataFrame, origin: pd.Timestamp, category: str, horizon_day: int) -> pd.Series:
@@ -197,7 +200,21 @@ class LightGBMGlobal:
         return pd.Series(m.booster_.feature_importance("gain"), index=FEATURES).sort_values(ascending=False)
 
 
-def fit_calibrated(daily: pd.DataFrame, origin: pd.Timestamp, horizon: int, seed: int) -> LightGBMGlobal:
+def discrete_demand_bounds(frame: pd.DataFrame) -> tuple[pd.Series, pd.Series]:
+    """Snap calibrated endpoints to the nearest integer demand, retaining the point estimate."""
+    return np.minimum(frame.lo.round(), frame.yhat), np.maximum(frame.hi.round(), frame.yhat)
+
+
+def _asymmetric_bounds(frame: pd.DataFrame, center: pd.Series, exponent: float, radius: float):
+    scale = (frame.hi_raw - frame.lo_raw).clip(lower=1).pow(exponent)
+    lo = np.minimum(frame.lo_raw + center - radius * scale, frame.yhat).clip(lower=0)
+    hi = np.maximum(frame.hi_raw + center + radius * scale, frame.yhat)
+    return lo, hi
+
+
+def fit_calibrated(
+    daily: pd.DataFrame, origin: pd.Timestamp, horizon: int, seed: int, *, recenter: bool = False
+) -> LightGBMGlobal:
     """Reserve two completed horizons for interval calibration before the forecast origin."""
     cutoff = origin - pd.Timedelta(days=2 * horizon)
     model = LightGBMGlobal(horizon=horizon, seed=seed)
@@ -227,7 +244,26 @@ def fit_calibrated(daily: pd.DataFrame, origin: pd.Timestamp, horizon: int, seed
     combined = pd.concat(calibration, ignore_index=True)
     model.interval_adjustment = padding(combined, 0.0)
     model.interval_scale_exponent = min((0.0, 0.25, 0.5, 1.0), key=loss)
-    model.interval_scaled_adjustment = padding(combined, model.interval_scale_exponent)
+    exponent = model.interval_scale_exponent
+    model.interval_scaled_adjustment = padding(combined, exponent)
+    if recenter:
+        first, second = calibration
+
+        def centers(frame):
+            drift = (frame.actual - frame.yhat).groupby(frame.category).median()
+            return 0.5 * drift
+
+        def recentered(frame, adjustment):
+            offset = frame.category.map(adjustment).fillna(0)
+            return frame.assign(lo_raw=frame.lo_raw + offset, hi_raw=frame.hi_raw + offset)
+
+        candidate = centers(first)
+        radius = padding(recentered(first, candidate), exponent)
+        lo, hi = _asymmetric_bounds(second, second.category.map(candidate).fillna(0), exponent, radius)
+        miss = (lo - second.actual).clip(lower=0) + (second.actual - hi).clip(lower=0)
+        if float((hi - lo + 10 * miss).mean()) < loss(exponent):
+            model.interval_centers = centers(combined).to_dict()
+            model.interval_scaled_adjustment = padding(recentered(combined, model.interval_centers), exponent)
     return model
 
 
@@ -288,7 +324,9 @@ def rolling_backtest(
     for o in origins:
         results["seasonal_naive_7"].append(seasonal_naive(daily, o, horizon))
         results["moving_average_28"].append(moving_average(daily, o, horizon))
-        results["lightgbm_global"].append(model.predict(daily.loc[:o], o))
+        forecast = model.predict(daily.loc[:o], o)
+        forecast["lo"], forecast["hi"] = discrete_demand_bounds(forecast)
+        results["lightgbm_global"].append(forecast)
     out, table = {}, []
     for name, parts in results.items():
         fc = pd.concat(parts, ignore_index=True)
@@ -297,6 +335,7 @@ def rolling_backtest(
         raw = fc.assign(lo=fc.lo_raw, hi=fc.hi_raw) if name == "lightgbm_global" else fc
         met["coverage_raw_80"] = evaluate(raw, daily)["coverage_80"]
         met["interval_width"] = float((fc.hi - fc.lo).mean())
+        met["integer_demand_bounds"] = name == "lightgbm_global"
         pooled = fc.assign(lo=fc.lo_pooled, hi=fc.hi_pooled) if name == "lightgbm_global" else fc
         met["coverage_pooled_80"] = evaluate(pooled, daily)["coverage_80"]
         met["interval_width_pooled"] = float((pooled.hi - pooled.lo).mean())
@@ -310,4 +349,6 @@ def forecast_future(daily: pd.DataFrame, horizon: int = 28, seed: int = 42) -> t
     """Fit and calibrate on observed history and forecast `horizon` days beyond the last observation."""
     origin = daily.index[-1]
     model = fit_calibrated(daily, origin, horizon, seed)
-    return model.predict(daily, origin), model
+    forecast = model.predict(daily, origin)
+    forecast["lo"], forecast["hi"] = discrete_demand_bounds(forecast)
+    return forecast, model

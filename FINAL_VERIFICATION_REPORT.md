@@ -39,3 +39,9 @@ The release integrates science-followup commit `d2e473b` by fast-forward and pre
 The dashboard supports OIDC with server-assigned roles and identity-specific analytical and governance workspaces. The protected API accepts a server-configured bearer service identity and ignores spoofed demo role headers. Protected API liveness reveals no data. The default developer configuration is restricted to loopback in Compose. See [protected deployment](DEPLOYMENT.md) for the TLS, provider, and host prerequisites.
 
 The published [main CI history](https://github.com/umang-kumar03/NexusTwin/actions?query=branch%3Amain) contains test, dependency audit, and Docker smoke evidence. Release-specific links are provided with the GitHub release. No external deployment or paid resources were provisioned.
+
+## Protected-host and calibration follow-up
+
+The Docker host overlay confines FastAPI to its Compose network, fixes the service role at viewer, and preserves artifacts on an external volume. The dashboard is loopback-bound behind the supplied HTTPS proxy template. The automated host check verifies API isolation and authorization, app health, and volume persistence through API container replacement. The external URL and real identity-provider callback remain pending authorization for a reachable host and OIDC client. No external service was provisioned.
+
+The [fresh Olist benchmark](docs/fresh_calibration.md) shows results for the regional cohort calibration and integer-aligned forecast bounds. The older v0.2.0 evaluation is preserved at its original report path and tag. Chromium exercised all 16 pages in each dataset mode and OIDC authorization-code login against a local test provider.

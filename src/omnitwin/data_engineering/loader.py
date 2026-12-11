@@ -196,8 +196,25 @@ def fit_delivery_profile(orders: pd.DataFrame, cutoff: pd.Timestamp) -> tuple[tu
     return tuple(completed.iloc[positions][["delivery_days", "promised_days"]].itertuples(index=False, name=None))
 
 
+def recent_purchase_rates(orders: pd.DataFrame, cutoff: pd.Timestamp) -> pd.Series:
+    """Estimate regional punctuality on recent purchase cohorts with resolved deadlines."""
+    due = orders.order_estimated_delivery_date
+    known = orders.loc[
+        orders.purchase_date.between(cutoff - pd.Timedelta(days=56), cutoff - pd.Timedelta(days=21), inclusive="left")
+        & orders.promised_days.gt(0)
+        & due.lt(cutoff)
+        & orders.order_delivered_carrier_date.lt(cutoff)
+    ]
+    if len(known) < 100:
+        return pd.Series(dtype=float)
+    on_time = known.order_delivered_customer_date.le(known.order_estimated_delivery_date)
+    grouped = on_time.groupby(known.customer_region.fillna("Unknown")).agg(["sum", "size"])
+    supported = grouped[grouped["size"].ge(1000)]
+    return (supported["sum"] + 100 * on_time.mean()) / (supported["size"] + 100)
+
+
 def fit_regional_delivery_profile(
-    orders: pd.DataFrame, cutoff: pd.Timestamp
+    orders: pd.DataFrame, cutoff: pd.Timestamp, *, deadline_calibration: bool = False
 ) -> tuple[tuple[tuple[float, float], ...], tuple[str, ...], int]:
     """Select a recency window on earlier folds using regional and pooled delivery scores."""
     completed = observed_delivery_pairs(orders)
@@ -256,6 +273,7 @@ def fit_regional_delivery_profile(
             cutoff - pd.Timedelta(days=118), cutoff - pd.Timedelta(days=28), inclusive="left"
         )
     ]
+    deadline_rates = recent_purchase_rates(orders, cutoff) if deadline_calibration else pd.Series(dtype=float)
     if len(mature) >= 100:
         sample = sample.copy()
         overall = float((mature.delivery_days <= mature.promised_days).mean())
@@ -266,6 +284,7 @@ def fit_regional_delivery_profile(
             )
             # Limit regional deviations where service rates can shift sharply between months.
             on_time = float(np.clip(on_time, overall - 0.02, overall + 0.02))
+            on_time = (on_time + float(deadline_rates.get(region, on_time))) / 2
             margins = draws.delivery_days - draws.promised_days
             shift = float(margins.quantile(on_time, interpolation="higher"))
             sample.loc[draws.index, "promised_days"] = (draws.promised_days + shift).clip(lower=0.25)
@@ -312,7 +331,9 @@ def load_enterprise_data(
     deliv = float(np.nanmedian(orders.delivery_days))
     enterprise = generate_enterprise_params(daily_cat, price, deliv, seed=seed)
     if prov == Provenance.REAL:
-        profile, regions, _ = fit_regional_delivery_profile(orders, daily_cat.index[-1] + pd.Timedelta(days=1))
+        profile, regions, _ = fit_regional_delivery_profile(
+            orders, daily_cat.index[-1] + pd.Timedelta(days=1), deadline_calibration=True
+        )
         enterprise.delivery_profile, enterprise.delivery_regions = profile, regions
     lineage.append(
         LineageStep("enterprise_parameters", ["daily_cat"], ["enterprise_params"], len(enterprise.categories))

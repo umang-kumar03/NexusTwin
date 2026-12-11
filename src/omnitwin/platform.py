@@ -195,7 +195,7 @@ class OmniTwinPlatform:
         p = self.artifacts / "forecast_backtest.csv"
         if p.exists():
             saved = pd.read_csv(p, index_col=0)
-            if "coverage_raw_80" in saved:
+            if "integer_demand_bounds" in saved:
                 return saved
         table, _, _ = rolling_backtest(self.data.daily_cat, seed=self.seed)
         return table

@@ -1,7 +1,7 @@
 {
  "project": "NexusTwin",
  "version": "0.2.0",
- "n_files": 205,
+ "n_files": 214,
  "files": [
   {
    "path": ".dockerignore",
@@ -35,8 +35,8 @@
   },
   {
    "path": ".github/workflows/ci.yml",
-   "bytes": 1293,
-   "sha256": "cc673df095251da1",
+   "bytes": 1379,
+   "sha256": "c5e851332b822b0b",
    "role": "ci"
   },
   {
@@ -83,8 +83,8 @@
   },
   {
    "path": "DEPLOYMENT.md",
-   "bytes": 7086,
-   "sha256": "b0fd3881241aa389",
+   "bytes": 10151,
+   "sha256": "f8937c70140cb68c",
    "role": "root"
   },
   {
@@ -95,8 +95,8 @@
   },
   {
    "path": "FINAL_VERIFICATION_REPORT.md",
-   "bytes": 5512,
-   "sha256": "10da4360feafe43a",
+   "bytes": 6411,
+   "sha256": "e273241700e721d8",
    "role": "root"
   },
   {
@@ -137,8 +137,8 @@
   },
   {
    "path": "TEST_RESULTS.md",
-   "bytes": 5210,
-   "sha256": "ec0b4cb564149d42",
+   "bytes": 5778,
+   "sha256": "3ecd3a066762c5ba",
    "role": "root"
   },
   {
@@ -209,8 +209,8 @@
   },
   {
    "path": "dashboard/views/03_sales.py",
-   "bytes": 3061,
-   "sha256": "2337c92f737d9512",
+   "bytes": 3050,
+   "sha256": "ddeec4b4d2434eb3",
    "role": "ui"
   },
   {
@@ -412,6 +412,42 @@
    "role": "root"
   },
   {
+   "path": "deployment/Caddyfile.example",
+   "bytes": 59,
+   "sha256": "63bc6a3ddec975b4",
+   "role": "root"
+  },
+  {
+   "path": "deployment/compose.host.yml",
+   "bytes": 623,
+   "sha256": "aefaac791e64867e",
+   "role": "root"
+  },
+  {
+   "path": "deployment/host.env.example",
+   "bytes": 371,
+   "sha256": "0e4504a70205eb66",
+   "role": "root"
+  },
+  {
+   "path": "deployment/streamlit-secrets.toml.example",
+   "bytes": 292,
+   "sha256": "64c4b478e8ac344c",
+   "role": "root"
+  },
+  {
+   "path": "deployment/test_host.sh",
+   "bytes": 1821,
+   "sha256": "e582073b75c24a60",
+   "role": "root"
+  },
+  {
+   "path": "deployment/verify_host.sh",
+   "bytes": 2125,
+   "sha256": "d076b0e03a376a27",
+   "role": "root"
+  },
+  {
    "path": "docker-compose.protected.yml",
    "bytes": 494,
    "sha256": "f4a15ff3441b3fe3",
@@ -445,6 +481,12 @@
    "path": "docs/digital_twin_methodology.md",
    "bytes": 3403,
    "sha256": "87d60945c018ec22",
+   "role": "docs"
+  },
+  {
+   "path": "docs/fresh_calibration.md",
+   "bytes": 3047,
+   "sha256": "6b1668335ba90a37",
    "role": "docs"
   },
   {
@@ -640,6 +682,12 @@
    "role": "generated report"
   },
   {
+   "path": "reports/real_data/fresh_calibration.json",
+   "bytes": 5770,
+   "sha256": "011c32db1256e6ed",
+   "role": "generated report"
+  },
+  {
    "path": "reports/real_data/olist_forecasting.csv",
    "bytes": 396,
    "sha256": "fb87d416c3038bff",
@@ -745,6 +793,12 @@
    "path": "scripts/check_calibration.py",
    "bytes": 3862,
    "sha256": "61e7d47bf46b545c",
+   "role": "scripts"
+  },
+  {
+   "path": "scripts/check_fresh_calibration.py",
+   "bytes": 2857,
+   "sha256": "c1120d83cc19198b",
    "role": "scripts"
   },
   {
@@ -911,8 +965,8 @@
   },
   {
    "path": "src/omnitwin/data_engineering/loader.py",
-   "bytes": 14705,
-   "sha256": "49f427298c888699",
+   "bytes": 15854,
+   "sha256": "053411eef4680ec1",
    "role": "library"
   },
   {
@@ -983,8 +1037,8 @@
   },
   {
    "path": "src/omnitwin/forecasting/models.py",
-   "bytes": 13482,
-   "sha256": "b8539bc88594e422",
+   "bytes": 15575,
+   "sha256": "f81fc3a69f287042",
    "role": "library"
   },
   {
@@ -1097,8 +1151,8 @@
   },
   {
    "path": "src/omnitwin/platform.py",
-   "bytes": 16388,
-   "sha256": "f70da966e3f7e8e5",
+   "bytes": 16394,
+   "sha256": "6cc0b2f7efd8d4ec",
    "role": "library"
   },
   {

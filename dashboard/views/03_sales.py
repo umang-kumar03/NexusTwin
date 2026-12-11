@@ -37,7 +37,7 @@ with c2:
         )
     )
 st.caption(
-    "Category bands use LightGBM quantiles with historical calibration when enough history is available. The sum of category bands is illustrative."
+    "Category bands use historically calibrated LightGBM quantiles snapped to integer demand. The sum of category bands is illustrative."
 )
 
 st.markdown("#### Forecast model performance (chronological backtest, last 56 days held out)")

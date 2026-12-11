@@ -19,9 +19,9 @@ from urllib.request import Request, urlopen
 
 token = sys.stdin.readline().strip()
 base = "http://127.0.0.1:8000"
-def check(path, status, headers=None, host=base):
+def check(path, status, headers=None):
     try:
-        with urlopen(Request(host + path, headers=headers or {}), timeout=30) as response:
+        with urlopen(Request(base + path, headers=headers or {}), timeout=30) as response:
             assert response.status == status, (path, response.status, status)
             return response.read()
     except HTTPError as exc:
@@ -34,8 +34,13 @@ check("/docs", 401)
 auth = {"Authorization": "Bearer " + token, "X-Role": "admin"}
 assert "kpis" in json.loads(check("/kpis", 200, auth))
 check("/audit", 403, auth)
-assert check("/_stcore/health", 200, host="http://dashboard:8501").strip() == b"ok"
-print("Protected API, viewer permissions, and private Streamlit health checks passed.")
+print("Protected API and viewer permissions passed.")
+'
+"${compose[@]}" exec -T dashboard python -c '
+from urllib.request import urlopen
+with urlopen("http://127.0.0.1:8501/_stcore/health", timeout=15) as response:
+    assert response.status == 200 and response.read().strip() == b"ok"
+print("Private Streamlit health passed.")
 '
 if [[ -n "${NEXUSTWIN_VERIFY_URL:-}" ]]; then
   [[ "$NEXUSTWIN_VERIFY_URL" == https://* ]]

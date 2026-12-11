@@ -1,0 +1,204 @@
+{
+  "2018-05-07": {
+    "through": "2018-06-04",
+    "delivery": {
+      "released": {
+        "macro_rate_error": 0.04455181369360073,
+        "weighted_rate_error": 0.04839887682867511,
+        "regions": {
+          "Center-West": {
+            "mean": 0.8972602739726028,
+            "size": 292,
+            "predicted": 0.847457627118644
+          },
+          "North": {
+            "mean": 0.9027777777777778,
+            "size": 72,
+            "predicted": 0.8518518518518519
+          },
+          "Northeast": {
+            "mean": 0.8593073593073594,
+            "size": 462,
+            "predicted": 0.84375
+          },
+          "South": {
+            "mean": 0.9215686274509803,
+            "size": 714,
+            "predicted": 0.8657718120805369
+          },
+          "Southeast": {
+            "mean": 0.9233406808719079,
+            "size": 4083,
+            "predicted": 0.8726643598615917
+          }
+        }
+      },
+      "deadline": {
+        "macro_rate_error": 0.044413405389102475,
+        "weighted_rate_error": 0.04789636828584535,
+        "regions": {
+          "Center-West": {
+            "mean": 0.8972602739726028,
+            "size": 292,
+            "predicted": 0.847457627118644
+          },
+          "North": {
+            "mean": 0.9027777777777778,
+            "size": 72,
+            "predicted": 0.8518518518518519
+          },
+          "Northeast": {
+            "mean": 0.8593073593073594,
+            "size": 462,
+            "predicted": 0.84375
+          },
+          "South": {
+            "mean": 0.9215686274509803,
+            "size": 714,
+            "predicted": 0.8657718120805369
+          },
+          "Southeast": {
+            "mean": 0.9233406808719079,
+            "size": 4083,
+            "predicted": 0.873356401384083
+          }
+        }
+      }
+    },
+    "forecast": {
+      "integer": {
+        "MAE": 7.4388580460146025,
+        "RMSE": 9.301389334110347,
+        "WAPE": 0.4410545797531157,
+        "coverage_80": 0.7232142857142857,
+        "interval_score": 31.973214285714285,
+        "total_WAPE": 0.3498199670233369,
+        "n_points": 224.0,
+        "width": 19.25
+      },
+      "released": {
+        "MAE": 7.4388580460146025,
+        "RMSE": 9.301389334110347,
+        "WAPE": 0.4410545797531157,
+        "coverage_80": 0.6830357142857143,
+        "interval_score": 31.860142626926795,
+        "total_WAPE": 0.3498199670233369,
+        "n_points": 224.0,
+        "width": 19.24550983976888,
+        "recentered": false
+      },
+      "recentered": {
+        "MAE": 7.4388580460146025,
+        "RMSE": 9.301389334110347,
+        "WAPE": 0.4410545797531157,
+        "coverage_80": 0.625,
+        "interval_score": 32.333594469811814,
+        "total_WAPE": 0.3498199670233369,
+        "n_points": 224.0,
+        "width": 17.852431803820576,
+        "recentered": true
+      }
+    }
+  },
+  "2018-06-04": {
+    "through": "2018-07-02",
+    "delivery": {
+      "released": {
+        "macro_rate_error": 0.10431944977804017,
+        "weighted_rate_error": 0.10695830936558086,
+        "regions": {
+          "Center-West": {
+            "mean": 0.9854651162790697,
+            "size": 344,
+            "predicted": 0.8484848484848485
+          },
+          "North": {
+            "mean": 1.0,
+            "size": 94,
+            "predicted": 0.9166666666666666
+          },
+          "Northeast": {
+            "mean": 0.9385245901639344,
+            "size": 488,
+            "predicted": 0.8571428571428571
+          },
+          "South": {
+            "mean": 0.9948453608247423,
+            "size": 776,
+            "predicted": 0.8818181818181818
+          },
+          "Southeast": {
+            "mean": 0.9895183428999251,
+            "size": 4007,
+            "predicted": 0.8826436071649166
+          }
+        }
+      },
+      "deadline": {
+        "macro_rate_error": 0.09666040098248736,
+        "weighted_rate_error": 0.08007986434562979,
+        "regions": {
+          "Center-West": {
+            "mean": 0.9854651162790697,
+            "size": 344,
+            "predicted": 0.8484848484848485
+          },
+          "North": {
+            "mean": 1.0,
+            "size": 94,
+            "predicted": 0.9166666666666666
+          },
+          "Northeast": {
+            "mean": 0.9385245901639344,
+            "size": 488,
+            "predicted": 0.8571428571428571
+          },
+          "South": {
+            "mean": 0.9948453608247423,
+            "size": 776,
+            "predicted": 0.8818181818181818
+          },
+          "Southeast": {
+            "mean": 0.9895183428999251,
+            "size": 4007,
+            "predicted": 0.9209388511426807
+          }
+        }
+      }
+    },
+    "forecast": {
+      "integer": {
+        "MAE": 5.233402573326588,
+        "RMSE": 7.256191437881323,
+        "WAPE": 0.29897530640784387,
+        "coverage_80": 0.8973214285714286,
+        "interval_score": 25.941964285714285,
+        "total_WAPE": 0.14962193481696356,
+        "n_points": 224.0,
+        "width": 20.138392857142858
+      },
+      "released": {
+        "MAE": 5.233402573326588,
+        "RMSE": 7.256191437881323,
+        "WAPE": 0.29897530640784387,
+        "coverage_80": 0.8928571428571429,
+        "interval_score": 25.932535615219003,
+        "total_WAPE": 0.14962193481696356,
+        "n_points": 224.0,
+        "width": 20.137074332760488,
+        "recentered": false
+      },
+      "recentered": {
+        "MAE": 5.233402573326588,
+        "RMSE": 7.256191437881323,
+        "WAPE": 0.29897530640784387,
+        "coverage_80": 0.8928571428571429,
+        "interval_score": 25.932535615219003,
+        "total_WAPE": 0.14962193481696356,
+        "n_points": 224.0,
+        "width": 20.137074332760488,
+        "recentered": false
+      }
+    }
+  }
+}
