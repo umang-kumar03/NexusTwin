@@ -1,0 +1,20 @@
+# Stack this after docker-compose.yml and docker-compose.protected.yml.
+services:
+  initialize:
+    environment:
+      NEXUSTWIN_DATASET__SOURCE: ${NEXUSTWIN_DATASET__SOURCE:-synthetic}
+  dashboard:
+    restart: unless-stopped
+    environment:
+      NEXUSTWIN_AUTH_MODE: protected
+  api:
+    restart: unless-stopped
+    ports: !reset []
+    environment:
+      NEXUSTWIN_AUTH_MODE: protected
+      NEXUSTWIN_API_ROLE: viewer
+      NEXUSTWIN_DATASET__SOURCE: ${NEXUSTWIN_DATASET__SOURCE:-synthetic}
+volumes:
+  artifacts:
+    external: true
+    name: ${NEXUSTWIN_ARTIFACT_VOLUME:?Specify an existing persistent Docker volume}

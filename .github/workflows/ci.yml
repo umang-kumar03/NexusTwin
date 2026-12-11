@@ -49,3 +49,5 @@ jobs:
         run: docker compose logs
       - if: always()
         run: docker compose down
+      - name: Verify protected host overlay
+        run: bash deployment/test_host.sh

@@ -74,3 +74,26 @@ Configure the Streamlit secrets file privately with an `[auth]` section containi
 Keep the API behind private ingress, terminate TLS at a trusted proxy, and mount a persistent volume for the artifacts. The dashboard and API both publish to loopback in the supplied Compose configuration. Use separate credentials and storage for each deployment. The minimum account-owner action is to authorize a reachable private container host for the repository and create or authorize an OIDC client for that host's dashboard callback, then inject the deployment secrets through that host's protected configuration. No paid resources were provisioned.
 
 GitHub reports no existing deployment records or configured Pages site. GitHub Pages serves static files and cannot run Streamlit or FastAPI. Streamlit Community Cloud, Hugging Face Spaces, Render, Railway and the earlier Fly.io probe were blocked by cloud egress. GHCR responded with an authentication challenge and is a registry rather than an application host.
+
+## Single-host HTTPS deployment
+
+Use an existing, authorized Linux Docker host with a DNS name, TLS ingress, Compose v2.24.4 or later, and a persistent Docker volume. [The host overlay](deployment/compose.host.yml) keeps Streamlit published to host loopback and removes FastAPI's host port entirely. Protected FastAPI uses a viewer-scoped service token and is reachable within the Compose network. Run administrative workflows through authorized dashboard identities.
+
+1. Register an OIDC web client on the existing identity provider. Register the exact `https://<dashboard-host>/oauth2callback` URL. Record exact issuer and opaque subjects for the role allowlist.
+2. Create the named persistent volume once. Store real configuration under a private host directory outside the checkout. Copy [the environment template](deployment/host.env.example) and [the Streamlit secrets template](deployment/streamlit-secrets.toml.example) into it. Make the mounted secrets readable by the container's application user while restricting access to the parent host directory. Generate separate random values for the Streamlit cookie secret and API bearer. Store only the bearer digest in the environment file.
+3. Set the host proxy to forward HTTPS and WebSocket traffic to the loopback Streamlit port. [Caddy example](deployment/Caddyfile.example). Keep FastAPI internal and avoid a public proxy route to it.
+4. Start the stack using the three Compose layers.
+
+```bash
+docker compose --env-file /private/nexustwin/host.env \
+  -f docker-compose.yml -f docker-compose.protected.yml -f deployment/compose.host.yml \
+  up -d --build --wait --wait-timeout 240
+```
+
+Back up the external artifact volume, which holds identity-scoped SQLite data, governance state, and models. Retain the volume across deploys and rollbacks. Do not share it between uncoordinated hosts. The example uses a single replica and an existing TLS endpoint.
+
+Run [the host verifier](deployment/verify_host.sh) with `NEXUSTWIN_DEPLOY_ENV` pointing to the same settings file and supply the service bearer through standard input from the private secret source. Optionally set `NEXUSTWIN_VERIFY_URL` to the HTTPS dashboard origin. The verifier checks API port isolation, liveness, viewer privileges, denial without a bearer, resistance to demo-role spoofing, and dashboard health. Complete external verification in Chromium using authorized viewer and admin accounts, checking callback, page access, logout, and separate sessions.
+
+### Hosting authorization
+
+The connected GitHub repository has no configured deployment environment or deployment records. GitHub Pages cannot run the application. This cloud instance has no configured outbound deployment identity. Streamlit Community Cloud, Spaces, Render, Railway, and Fly.io returned proxy denials. The minimum owner action is to grant deployment access to one existing reachable Docker host and authorize the OIDC client for its HTTPS callback. Make the resulting credentials available through a protected secret channel. No hosting resource was provisioned.
